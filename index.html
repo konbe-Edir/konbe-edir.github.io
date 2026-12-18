@@ -465,6 +465,31 @@ tbody tr:last-child td{border-bottom:0}
 }
 </style>
 
+
+<style id="konbe-collapsible-navigation-v1">
+#app>.nav{position:relative}
+#app>.nav .nav-collapse-toggle{display:flex;align-items:center;justify-content:center;gap:8px;min-height:37px;margin:0 0 8px;padding:8px 11px;border:1px solid #dce6dc;border-radius:9px;background:#f6f8f4;color:#315b46;font-size:11px;font-weight:750;cursor:pointer}
+#app>.nav .nav-collapse-toggle:hover{background:#edf3eb}
+#app>.nav .nav-toggle-icon{font-size:19px;line-height:12px}
+#app>.nav .nav-items{display:flex;flex-direction:column;gap:5px;min-width:0}
+@media(min-width:1081px){
+ #app.nav-collapsed{grid-template-columns:68px minmax(0,1fr)}
+ #app.nav-collapsed>.nav{padding:10px 7px;align-items:center}
+ #app.nav-collapsed>.nav:before{content:"MENU";padding:8px 0 12px;text-align:center;font-size:8px;letter-spacing:1px}
+ #app.nav-collapsed>.nav .nav-collapse-toggle{width:100%;padding:7px 4px}
+ #app.nav-collapsed>.nav .nav-toggle-label{display:none}
+ #app.nav-collapsed>.nav .nav-items{width:100%;align-items:center}
+ #app.nav-collapsed>.nav .nav-items button{width:48px;height:45px;min-height:45px;padding:8px 3px;overflow:hidden;font-size:0;text-align:center;white-space:nowrap}
+ #app.nav-collapsed>.nav .nav-items button:before{margin:0;width:7px;height:7px}
+}
+@media(max-width:1080px){
+ #app>.nav .nav-collapse-toggle{flex:0 0 100%;width:100%}
+ #app>.nav .nav-items{display:flex;flex-direction:row;flex-wrap:wrap;width:100%;gap:5px}
+ #app.nav-collapsed>.nav .nav-items{display:none}
+ #app.nav-collapsed>.nav{padding:7px}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">
@@ -509,6 +534,8 @@ tbody tr:last-child td{border-bottom:0}
   </div>
 
   <nav class="nav">
+    <button type="button" id="navCollapseToggle" class="nav-collapse-toggle" aria-expanded="true" aria-controls="appNavigationItems" title="Hide navigation"><span class="nav-toggle-icon" aria-hidden="true">‹</span><span class="nav-toggle-label">Hide menu</span></button>
+    <div id="appNavigationItems" class="nav-items">
     <button id="dashboardNav" class="active">Dashboard</button>
     <button id="membersNav" class="secondary">Members</button>
     <button id="collectionNav" class="secondary">Monthly Collection</button>
@@ -517,6 +544,7 @@ tbody tr:last-child td{border-bottom:0}
     <button id="committeeNav" class="secondary">Committee Review</button>
     <button id="reportsNav" class="secondary">Reports</button>
     <button id="auditNav" class="secondary">Audit Trail</button>
+    </div>
   </nav>
 
   <section id="dashboardSection" class="dashboard-page">
@@ -2784,6 +2812,24 @@ applyUiLanguage();
     else if(data.session)openApp(data.session);
   });
 })();
+
+/* Accessible, reversible navigation collapse control */
+(()=>{
+ const app=document.getElementById('app');
+ const toggle=document.getElementById('navCollapseToggle');
+ const items=document.getElementById('appNavigationItems');
+ if(!app||!toggle||!items)return;
+ toggle.addEventListener('click',()=>{
+   const collapsed=app.classList.toggle('nav-collapsed');
+   toggle.setAttribute('aria-expanded',String(!collapsed));
+   toggle.setAttribute('title',collapsed?'Show navigation':'Hide navigation');
+   const label=toggle.querySelector('.nav-toggle-label');
+   const icon=toggle.querySelector('.nav-toggle-icon');
+   if(label)label.textContent=collapsed?'Show menu':'Hide menu';
+   if(icon)icon.textContent=collapsed?'›':'‹';
+ });
+})();
+
 </script>
 </body>
 </html>

@@ -133,7 +133,7 @@ input[type=number]{width:105px}
 :root{--navy:#173b36;--navy2:#214d45;--teal:#2e7565;--gold:#c69b4b;--ink:#24332f;--muted:#71807a;--line:#e4ebe6;--paper:#f4f7f4;--white:#fff}
 body{background:var(--paper);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5}
 .brand-header{background:linear-gradient(112deg,#173b36,#28584d);color:white;padding:18px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 5px 18px #163b3524}
-.brand-lockup{display:flex;align-items:center;gap:15px}.brand-mark{width:62px;height:62px;border-radius:18px;background:#ffffff15;color:#f1d69c;display:grid;place-items:center;border:1px solid #ffffff2b}.brand-mark svg{width:54px;height:54px}
+.brand-lockup{display:flex;align-items:center;gap:15px}.brand-mark{width:150px;height:96px;flex:0 0 150px;border-radius:10px;background:transparent;display:grid;place-items:center;border:0;overflow:hidden}.brand-mark .official-edir-logo{width:100%;height:100%;object-fit:contain}.brand-copy{display:none}
 .brand-am{font-size:clamp(21px,3vw,29px);font-weight:800;letter-spacing:.2px}.brand-en{font-size:11px;letter-spacing:2.1px;font-weight:700;color:#e5c98d;margin-top:2px}.brand-sub{font-size:12px;color:#d5e2dc;margin-top:2px}.brand-tag{font-size:10px;letter-spacing:1.8px;border:1px solid #ffffff4a;border-radius:30px;padding:8px 13px;color:#e8d6ae}
 main{max-width:1600px;margin:25px auto;padding:0 clamp(12px,2vw,28px)}
 .card{background:var(--white);padding:22px;border:1px solid var(--line);border-radius:16px;margin-bottom:18px;box-shadow:0 4px 18px #193c3010}
@@ -157,7 +157,8 @@ input:focus,select:focus{border-color:#7da99a}
 .dashboard-welcome{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;min-height:205px;padding:30px clamp(20px,4vw,46px);border-radius:18px;background:linear-gradient(115deg,#173b36,#2d6657);color:#fff}
 .dashboard-welcome h1{font-size:32px;margin:5px 0 3px;letter-spacing:-.7px}.dashboard-welcome p{color:#d6e5dd;margin:0}.dashboard-welcome p span{color:#d4b775;padding:0 5px}
 .eyebrow,.section-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:#d7bd84}
-.welcome-emblem{width:170px;height:145px;display:grid;place-items:center;color:#e8cc91;opacity:.95}.welcome-emblem svg{width:100%;height:100%}
+.welcome-emblem{width:230px;height:180px;display:grid;place-items:center;opacity:1;flex:0 0 auto}.welcome-emblem .official-edir-logo{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #071d1530)} 
+@media(max-width:700px){.brand-mark{width:112px;height:76px;flex-basis:112px}.welcome-emblem{width:125px;height:105px}}
 .dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0}
 .dashboard-stats .stat{background:white;border:1px solid var(--line);border-radius:14px;padding:17px 19px;box-shadow:0 3px 12px #193c3009}
 .dashboard-stats .stat span{font-size:12px;color:#687970;font-weight:650}.dashboard-stats .stat strong{font-size:29px;line-height:1.2;margin:7px 0 2px;color:#244a3f}.dashboard-stats .stat small{font-size:11px;color:#91a098}
@@ -259,17 +260,7 @@ main{max-width:1540px;margin:22px auto 42px}#app>.account-bar{border:1px solid #
 <header class="brand-header">
   <div class="brand-lockup">
     <div class="brand-mark" aria-label="Community knot emblem">
-      <svg viewBox="0 0 100 100" role="img" aria-label="Interwoven community emblem inspired by mutual support and an elephant trunk" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M50 13C37 13 28 23 28 36C28 49 39 58 50 68C61 58 72 49 72 36C72 23 63 13 50 13Z"/>
-    <path d="M82 31C75 20 61 18 50 25C39 32 38 46 36 61C51 65 65 68 76 61C87 54 89 42 82 31Z"/>
-    <path d="M18 31C25 20 39 18 50 25C61 32 62 46 64 61C49 65 35 68 24 61C13 54 11 42 18 31Z"/>
-    <path d="M50 68C39 58 26 56 18 65C10 74 14 86 25 90C35 94 46 88 50 78"/>
-    <path d="M50 68C61 58 74 56 82 65C90 74 86 86 75 90C65 94 54 88 50 78"/>
-  </g>
-  <path d="M50 76C50 84 57 88 64 84C68 82 68 76 63 74" fill="none" stroke="#d7b66f" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="50" cy="49" r="5" fill="#f3dfb1"/>
-</svg>
+      <img src="https://raw.githubusercontent.com/konbe-Edir/konbe-edir.github.io/main/assets/Konbe%20Abro%20Adeg%20EDIR%20Emblem%20(1).png" alt="Konbe Abro Adeg Edir official emblem" class="official-edir-logo">
     </div>
     <div class="brand-copy">
       <div class="brand-am">ኮንቤ አብሮ አደግ እድር</div>
@@ -326,17 +317,7 @@ main{max-width:1540px;margin:22px auto 42px}#app>.account-bar{border:1px solid #
         <p>ኮንቤ አብሮ አደግ እድር <span>·</span> Community, responsibility and mutual support.</p>
       </div>
       <div class="welcome-emblem" aria-hidden="true">
-        <svg viewBox="0 0 100 100" role="img" aria-label="Interwoven community emblem inspired by mutual support and an elephant trunk" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M50 13C37 13 28 23 28 36C28 49 39 58 50 68C61 58 72 49 72 36C72 23 63 13 50 13Z"/>
-    <path d="M82 31C75 20 61 18 50 25C39 32 38 46 36 61C51 65 65 68 76 61C87 54 89 42 82 31Z"/>
-    <path d="M18 31C25 20 39 18 50 25C61 32 62 46 64 61C49 65 35 68 24 61C13 54 11 42 18 31Z"/>
-    <path d="M50 68C39 58 26 56 18 65C10 74 14 86 25 90C35 94 46 88 50 78"/>
-    <path d="M50 68C61 58 74 56 82 65C90 74 86 86 75 90C65 94 54 88 50 78"/>
-  </g>
-  <path d="M50 76C50 84 57 88 64 84C68 82 68 76 63 74" fill="none" stroke="#d7b66f" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="50" cy="49" r="5" fill="#f3dfb1"/>
-</svg>
+        <img src="https://raw.githubusercontent.com/konbe-Edir/konbe-edir.github.io/main/assets/Konbe%20Abro%20Adeg%20EDIR%20Emblem%20(1).png" alt="Konbe Abro Adeg Edir official emblem" class="official-edir-logo dashboard-logo">
       </div>
     </div>
     <div class="stats dashboard-stats">

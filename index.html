@@ -638,7 +638,11 @@ tbody tr:hover{background:#f8fbf8}
             <th>Member name</th>
             <th>Status</th>
             <th>Unpaid monthly contributions</th>
-            <th>Outstanding balance</th>
+            <th>Monthly balance</th>
+            <th>Penalties</th>
+            <th>Registration fees</th>
+            <th>Other charges</th>
+            <th>Total outstanding</th>
             <th>Oldest unpaid Ethiopian month</th>
             <th>Last month settled</th>
           </tr>
@@ -1909,11 +1913,32 @@ async function loadOldestUnpaidMonthlyMonths(){
  return oldest;
 }
 
+async function loadArrearsTypeBalances(){
+ const [monthlyRes,otherRes]=await Promise.all([
+  db.from('member_contribution_obligations').select('id,member_id,amount_due,status').eq('status','active'),
+  db.from('member_obligations').select('id,member_id,obligation_type,amount_due,status').eq('status','active')
+ ]);
+ if(monthlyRes.error)throw monthlyRes.error;if(otherRes.error)throw otherRes.error;
+ const monthly=monthlyRes.data||[],other=otherRes.data||[],monthlyIds=monthly.map(x=>x.id),otherIds=other.map(x=>x.id);
+ let monthlyAlloc=[],otherAlloc=[];
+ if(monthlyIds.length){const a=await db.from('payment_allocations').select('obligation_id,amount_allocated').in('obligation_id',monthlyIds).eq('status','active');if(a.error)throw a.error;monthlyAlloc=a.data||[];}
+ if(otherIds.length){const a=await db.from('payment_obligation_allocations').select('obligation_id,amount_allocated').in('obligation_id',otherIds).eq('status','active');if(a.error)throw a.error;otherAlloc=a.data||[];}
+ const monthlyPaid=new Map(),otherPaid=new Map();
+ monthlyAlloc.forEach(a=>monthlyPaid.set(a.obligation_id,(monthlyPaid.get(a.obligation_id)||0)+num(a.amount_allocated)));
+ otherAlloc.forEach(a=>otherPaid.set(a.obligation_id,(otherPaid.get(a.obligation_id)||0)+num(a.amount_allocated)));
+ const byMember=new Map(),get=id=>{if(!byMember.has(id))byMember.set(id,{arrears_monthly:0,arrears_penalty:0,arrears_registration:0,arrears_other:0});return byMember.get(id);};
+ monthly.forEach(o=>{get(o.member_id).arrears_monthly+=Math.max(0,num(o.amount_due)-(monthlyPaid.get(o.id)||0));});
+ other.forEach(o=>{const type=String(o.obligation_type||'other').toLowerCase(),key=type==='penalty'?'arrears_penalty':type==='registration'?'arrears_registration':'arrears_other';get(o.member_id)[key]+=Math.max(0,num(o.amount_due)-(otherPaid.get(o.id)||0));});
+ return byMember;
+}
+
 async function loadArrears(){
  if(!membersLoaded)await loadMembers();msg('arrearsMessage','Calculating arrears...');
  let {data,error}=await db.rpc('get_member_arrears_summary');if(error){msg('arrearsMessage',error.message,'error');return;}
- try{const [latest,oldest]=await Promise.all([loadLatestPaidMonths(),loadOldestUnpaidMonthlyMonths()]);arrearsData=(data||[]).map(x=>({...x,latest_paid_month:latest.get(x.member_id)?.label||'—',oldest_unpaid_month_label:oldest.get(x.member_id)?.label||'—'}));}
- catch(e){msg('arrearsMessage','Could not calculate Ethiopian arrears months: '+errText(e),'error');return;}
+ try{
+  const [latest,oldest,typeBalances]=await Promise.all([loadLatestPaidMonths(),loadOldestUnpaidMonthlyMonths(),loadArrearsTypeBalances()]);
+  arrearsData=(data||[]).map(x=>{const split=typeBalances.get(x.member_id)||{arrears_monthly:0,arrears_penalty:0,arrears_registration:0,arrears_other:0};return {...x,...split,arrears_total:split.arrears_monthly+split.arrears_penalty+split.arrears_registration+split.arrears_other,latest_paid_month:latest.get(x.member_id)?.label||'—',oldest_unpaid_month_label:oldest.get(x.member_id)?.label||'—'};});
+ }catch(e){msg('arrearsMessage','Could not calculate arrears breakdown: '+errText(e),'error');return;}
  const a=arrearsData.filter(x=>num(x.outstanding_balance)>0),months=a.reduce((sum,x)=>sum+Number(x.outstanding_months||0),0),balance=a.reduce((sum,x)=>sum+num(x.outstanding_balance),0);
  const {data:recordedPayments,error:paymentsError}=await db.from('member_payments').select('id,monthly_contribution_amount').eq('status','recorded');
  if(paymentsError){msg('arrearsMessage','Could not calculate unapplied monthly credit: '+paymentsError.message,'error');return;}
@@ -1936,8 +1961,8 @@ function formatEthiopianMonth(value){
 
 function renderArrears(){
  let tb=$('arrearsRows');tb.replaceChildren();const q=$('arrearsSearch').value.toLowerCase().trim();
- arrearsData.filter(x=>num(x.outstanding_balance)>0&&[x.member_code,x.full_name].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>num(b.outstanding_balance)-num(a.outstanding_balance)).forEach(x=>{
-  let tr=document.createElement('tr');[x.member_code,x.full_name,x.member_status||x.status||'',Number(x.outstanding_months||0),money(x.outstanding_balance),x.oldest_unpaid_month_label||'—',x.latest_paid_month||'—'].forEach(v=>{let td=document.createElement('td');td.textContent=v??'';tr.appendChild(td);});tb.appendChild(tr);
+ arrearsData.filter(x=>num(x.arrears_total)>0&&[x.member_code,x.full_name].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>num(b.arrears_total)-num(a.arrears_total)).forEach(x=>{
+  let tr=document.createElement('tr');[x.member_code,x.full_name,x.member_status||x.status||'',Number(x.outstanding_months||0),money(x.arrears_monthly),money(x.arrears_penalty),money(x.arrears_registration),money(x.arrears_other),money(x.arrears_total),x.oldest_unpaid_month_label||'—',x.latest_paid_month||'—'].forEach(v=>{let td=document.createElement('td');td.textContent=v??'';tr.appendChild(td);});tb.appendChild(tr);
  });
 }
 let currentReport={title:'',subtitle:'',headers:[],rows:[],stats:[]};
@@ -1998,8 +2023,9 @@ async function runReport(){
     :[['Receipts',String(ps.length)],['Recorded cash received',money(sum('amount_received'))],['Monthly contributions',money(sum('monthly_contribution_amount'))],['Penalties',money(sum('penalty_amount'))],['Registration',money(sum('registration_amount'))],['Other',money(sum('other_amount'))]];
    currentReport={title:type==='collections'?'Monthly Collection Summary':'Member Contribution / Payment History',subtitle:range.fromLabel+' to '+range.toLabel+(memberId?' — '+(mm.get(memberId)?.full_name||'Selected member'):' — All members'),headers:['Receipt date','Collection month','Receipt number','Member ID','Member name','Status','Monthly contribution','Penalty','Registration','Other','Total received','Other description'],rows:ps.map(p=>{let m=mm.get(p.member_id)||{};return [displayDate(p.payment_date),pm.get(p.collection_period_id)||'—',p.receipt_number,m.member_code||'',m.full_name||'Unknown',p.status,money(p.monthly_contribution_amount),money(p.penalty_amount),money(p.registration_amount),money(p.other_amount),money(p.amount_received),p.other_note||''];}),stats:reportStats};
   }else if(type==='arrears'){
-   let res=await db.rpc('get_member_arrears_summary');if(res.error)throw res.error;const oldestMonths=await loadOldestUnpaidMonthlyMonths();let ar=(res.data||[]).filter(x=>num(x.outstanding_balance)>0);
-   currentReport={title:'Outstanding Contributions / Arrears',subtitle:'Current snapshot as of '+displayDate(localDateString()),headers:['Member ID','Member name','Status','Unpaid monthly contributions','Outstanding balance','Oldest unpaid Ethiopian month'],rows:ar.map(x=>{let m=mm.get(x.member_id)||{},o=oldestMonths.get(x.member_id)?.label||'—';return [m.member_code||x.member_code||'',m.full_name||x.full_name||'',m.status||x.member_status||'',Number(x.outstanding_months||0),money(x.outstanding_balance),o];}),stats:[['Members with arrears',String(ar.length)],['Unpaid monthly contributions',String(ar.reduce((a,x)=>a+Number(x.outstanding_months||0),0))],['Total outstanding balance',money(ar.reduce((a,x)=>a+num(x.outstanding_balance),0))]]};
+   let res=await db.rpc('get_member_arrears_summary');if(res.error)throw res.error;const [oldestMonths,typeBalances]=await Promise.all([loadOldestUnpaidMonthlyMonths(),loadArrearsTypeBalances()]);
+   let ar=(res.data||[]).map(x=>{const split=typeBalances.get(x.member_id)||{arrears_monthly:0,arrears_penalty:0,arrears_registration:0,arrears_other:0};return {...x,...split,arrears_total:split.arrears_monthly+split.arrears_penalty+split.arrears_registration+split.arrears_other};}).filter(x=>x.arrears_total>0);
+   currentReport={title:'Outstanding Contributions / Arrears',subtitle:'Current snapshot as of '+displayDate(localDateString()),headers:['Member ID','Member name','Status','Unpaid monthly contributions','Monthly balance','Penalties','Registration fees','Other charges','Total outstanding','Oldest unpaid Ethiopian month'],rows:ar.map(x=>{let m=mm.get(x.member_id)||{},o=oldestMonths.get(x.member_id)?.label||'—';return [m.member_code||x.member_code||'',m.full_name||x.full_name||'',m.status||x.member_status||'',Number(x.outstanding_months||0),money(x.arrears_monthly),money(x.arrears_penalty),money(x.arrears_registration),money(x.arrears_other),money(x.arrears_total),o];}),stats:[['Members with arrears',String(ar.length)],['Unpaid monthly contributions',String(ar.reduce((a,x)=>a+Number(x.outstanding_months||0),0))],['Monthly contribution balance',money(ar.reduce((a,x)=>a+x.arrears_monthly,0))],['Penalty balance',money(ar.reduce((a,x)=>a+x.arrears_penalty,0))],['Registration balance',money(ar.reduce((a,x)=>a+x.arrears_registration,0))],['Other charges balance',money(ar.reduce((a,x)=>a+x.arrears_other,0))],['Total outstanding',money(ar.reduce((a,x)=>a+x.arrears_total,0))]]};
   }else{
    let q=db.from('committee_reviews').select('member_id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,last_payment_date,status,resolved_at,decision,decision_date,remarks').gte('review_date',from).lt('review_date',toExclusive).order('review_date',{ascending:true}).limit(5000);
    if(memberId)q=q.eq('member_id',memberId);let res=await q;if(res.error)throw res.error;let rs=res.data||[];

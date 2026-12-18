@@ -380,10 +380,10 @@ tbody tr:hover{background:#f8fbf8}
         <section class="profile-data-card profile-summary-card">
           <div class="profile-data-heading"><div><span class="profile-section-kicker">FINANCIAL OVERVIEW</span><h3>Contribution Summary</h3><p>Current position based on recorded obligations and active allocations.</p></div><span class="profile-live-label">LIVE RECORD</span></div>
           <div class="profile-finance-stats">
-            <div class="profile-finance-stat due"><span>Total contributions due</span><strong id="profileTotalDue">—</strong></div>
+            <div class="profile-finance-stat due"><span>Total obligations due</span><strong id="profileTotalDue">—</strong></div>
             <div class="profile-finance-stat paid"><span>Total amount paid</span><strong id="profileTotalPaid">—</strong></div>
             <div class="profile-finance-stat balance"><span>Outstanding balance</span><strong id="profileOutstanding">—</strong></div>
-            <div class="profile-finance-stat months"><span>Unpaid months</span><strong id="profileUnpaidMonths">—</strong></div>
+            <div class="profile-finance-stat months"><span>Unpaid monthly contributions</span><strong id="profileUnpaidMonths">—</strong></div>
           </div>
           <div class="profile-oldest-row"><span>Oldest unpaid Ethiopian month</span><strong id="profileOldestMonth">—</strong></div>
         </section>
@@ -404,7 +404,7 @@ tbody tr:hover{background:#f8fbf8}
         </details>
 
         <details class="profile-accordion" id="profileOtherFinanceAccordion">
-          <summary><span class="profile-accordion-icon">04</span><span class="profile-accordion-title"><b>Other Financial Records</b><small>Registration fees, penalties, other payments and adjustments</small></span><span class="profile-expand-hint">Expand details</span></summary>
+          <summary><span class="profile-accordion-icon">04</span><span class="profile-accordion-title"><b>Other Charges &amp; Assessments</b><small>Non-monthly obligations, penalties, registration fees and other payments</small></span><span class="profile-expand-hint">Expand details</span></summary>
           <div class="profile-accordion-body"><div class="profile-table-wrap"><table class="profile-data-table"><thead><tr><th>Receipt</th><th>Receipt date</th><th>Collection month</th><th>Component</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="profileOtherFinanceRows"><tr><td colspan="7">Loading other financial records…</td></tr></tbody></table></div></div>
         </details>
 
@@ -637,9 +637,9 @@ tbody tr:hover{background:#f8fbf8}
             <th>Member ID</th>
             <th>Member name</th>
             <th>Status</th>
-            <th>Unpaid months</th>
+            <th>Unpaid monthly contributions</th>
             <th>Outstanding balance</th>
-            <th>Oldest unpaid month</th>
+            <th>Oldest unpaid Ethiopian month</th>
             <th>Last month settled</th>
           </tr>
         </thead>
@@ -1012,83 +1012,55 @@ async function loadMemberProfileFinancials(){
  if(!selectedProfileMember)return;
  const memberId=selectedProfileMember.id;
  try{
-  const [obRes,payRes,reviewRes]=await Promise.all([
+  const [obRes,nonObRes,payRes,reviewRes]=await Promise.all([
    db.from('member_contribution_obligations').select('id,contribution_year,contribution_month,amount_due,status').eq('member_id',memberId).order('contribution_year',{ascending:true}).order('contribution_month',{ascending:true}),
+   db.from('member_obligations').select('id,obligation_type,description,amount_due,status').eq('member_id',memberId).order('created_at',{ascending:true}),
    db.from('member_payments').select('id,member_id,collection_period_id,receipt_number,payment_date,amount_received,monthly_contribution_amount,penalty_amount,registration_amount,other_amount,other_note,status,reversal_reason').eq('member_id',memberId).order('payment_date',{ascending:false}).limit(2000),
    db.from('committee_reviews').select('id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,status,decision,decision_date,resolved_at,remarks').eq('member_id',memberId).order('review_date',{ascending:false}).limit(500)
   ]);
-  if(obRes.error)throw obRes.error;if(payRes.error)throw payRes.error;if(reviewRes.error)throw reviewRes.error;
-  const obligations=obRes.data||[],payments=payRes.data||[],reviews=reviewRes.data||[];
-  const obligationIds=obligations.map(o=>o.id),paymentIds=payments.map(p=>p.id);
-  let allocations=[];
-  if(obligationIds.length){
-   const a=await db.from('payment_allocations').select('payment_id,obligation_id,amount_allocated,status').in('obligation_id',obligationIds);
-   if(a.error)throw a.error;allocations=a.data||[];
-  }
-  let periods=[];
-  const periodIds=[...new Set(payments.map(p=>p.collection_period_id).filter(Boolean))];
-  if(periodIds.length){
-   const cp=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',periodIds);
-   if(cp.error)throw cp.error;periods=cp.data||[];
-  }
+  if(obRes.error)throw obRes.error;if(nonObRes.error)throw nonObRes.error;if(payRes.error)throw payRes.error;if(reviewRes.error)throw reviewRes.error;
+  const obligations=obRes.data||[],nonMonthly=nonObRes.data||[],payments=payRes.data||[],reviews=reviewRes.data||[];
+  const obligationIds=obligations.map(o=>o.id),nonMonthlyIds=nonMonthly.map(o=>o.id);
+  let allocations=[],nonMonthlyAllocations=[];
+  if(obligationIds.length){const a=await db.from('payment_allocations').select('payment_id,obligation_id,amount_allocated,status').in('obligation_id',obligationIds);if(a.error)throw a.error;allocations=a.data||[];}
+  if(nonMonthlyIds.length){const a=await db.from('payment_obligation_allocations').select('payment_id,obligation_id,amount_allocated,status').in('obligation_id',nonMonthlyIds);if(a.error)throw a.error;nonMonthlyAllocations=a.data||[];}
+  let periods=[];const periodIds=[...new Set(payments.map(p=>p.collection_period_id).filter(Boolean))];
+  if(periodIds.length){const cp=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',periodIds);if(cp.error)throw cp.error;periods=cp.data||[];}
   const periodMap=new Map(periods.map(p=>[p.id,monthName(p.collection_year,p.collection_month)]));
-  const obligationMap=new Map(obligations.map(o=>[o.id,o]));
-  const paidByObligation=new Map(),allocationsByPayment=new Map();
-  allocations.forEach(a=>{
-   if(a.status==='active')paidByObligation.set(a.obligation_id,(paidByObligation.get(a.obligation_id)||0)+num(a.amount_allocated));
-   if(!allocationsByPayment.has(a.payment_id))allocationsByPayment.set(a.payment_id,[]);
-   allocationsByPayment.get(a.payment_id).push(a);
-  });
-  const activeObligations=obligations.filter(o=>o.status==='active');
-  const totalDue=activeObligations.reduce((sum,o)=>sum+num(o.amount_due),0);
-  const totalPaid=payments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.monthly_contribution_amount),0);
-  const outstanding=activeObligations.reduce((sum,o)=>sum+Math.max(0,num(o.amount_due)-(paidByObligation.get(o.id)||0)),0);
-  const unpaid=activeObligations.filter(o=>num(o.amount_due)-(paidByObligation.get(o.id)||0)>0);
-  $('profileTotalDue').textContent=money(totalDue);$('profileTotalPaid').textContent=money(totalPaid);
-  $('profileOutstanding').textContent=money(outstanding);$('profileUnpaidMonths').textContent=unpaid.length;
+  const obligationMap=new Map(obligations.map(o=>[o.id,o])),nonMonthlyMap=new Map(nonMonthly.map(o=>[o.id,o]));
+  const paidByObligation=new Map(),paidByNonMonthly=new Map(),allocationsByPayment=new Map();
+  allocations.forEach(a=>{if(a.status==='active')paidByObligation.set(a.obligation_id,(paidByObligation.get(a.obligation_id)||0)+num(a.amount_allocated));if(!allocationsByPayment.has(a.payment_id))allocationsByPayment.set(a.payment_id,[]);allocationsByPayment.get(a.payment_id).push({...a,kind:'monthly'});});
+  nonMonthlyAllocations.forEach(a=>{if(a.status==='active')paidByNonMonthly.set(a.obligation_id,(paidByNonMonthly.get(a.obligation_id)||0)+num(a.amount_allocated));if(!allocationsByPayment.has(a.payment_id))allocationsByPayment.set(a.payment_id,[]);allocationsByPayment.get(a.payment_id).push({...a,kind:'other'});});
+  const activeObligations=obligations.filter(o=>o.status==='active'),activeNonMonthly=nonMonthly.filter(o=>o.status==='active');
+  const monthlyDue=activeObligations.reduce((sum,o)=>sum+num(o.amount_due),0),otherDue=activeNonMonthly.reduce((sum,o)=>sum+num(o.amount_due),0);
+  const monthlyOutstanding=activeObligations.reduce((sum,o)=>sum+Math.max(0,num(o.amount_due)-(paidByObligation.get(o.id)||0)),0);
+  const otherOutstanding=activeNonMonthly.reduce((sum,o)=>sum+Math.max(0,num(o.amount_due)-(paidByNonMonthly.get(o.id)||0)),0);
+  const totalDue=monthlyDue+otherDue,totalOutstanding=monthlyOutstanding+otherOutstanding;
+  const totalPaid=payments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.amount_received),0);
+  const unpaid=activeObligations.filter(o=>num(o.amount_due)-(paidByObligation.get(o.id)||0)>0).sort((a,b)=>(Number(a.contribution_year)*12+Number(a.contribution_month))-(Number(b.contribution_year)*12+Number(b.contribution_month)));
+  $('profileTotalDue').textContent=money(totalDue);$('profileTotalPaid').textContent=money(totalPaid);$('profileOutstanding').textContent=money(totalOutstanding);$('profileUnpaidMonths').textContent=unpaid.length;
   const oldest=unpaid[0];$('profileOldestMonth').textContent=oldest?monthName(oldest.contribution_year,oldest.contribution_month):'—';
-
   const monthlyBody=$('profileMonthlyRows');monthlyBody.replaceChildren();
   if(!obligations.length)profileEmptyRow('profileMonthlyRows',5,'No monthly contribution obligations recorded.');
-  else obligations.forEach(o=>{
-   const tr=document.createElement('tr'),paid=o.status==='active'?Math.min(num(o.amount_due),paidByObligation.get(o.id)||0):0,
-   balance=o.status==='active'?Math.max(0,num(o.amount_due)-paid):0;
-   profileCell(tr,monthName(o.contribution_year,o.contribution_month));profileCell(tr,money(o.amount_due));profileCell(tr,money(paid));profileCell(tr,money(balance));profileCell(tr,profileStatusLabel(balance>0?'Outstanding':o.status==='active'?'Settled':o.status));
-   monthlyBody.appendChild(tr);
-  });
-
-  const paymentBody=$('profilePaymentRows');paymentBody.replaceChildren();
-  const otherBody=$('profileOtherFinanceRows');otherBody.replaceChildren();
-  if(!payments.length){profileEmptyRow('profilePaymentRows',7,'No payment receipts recorded for this member.');profileEmptyRow('profileOtherFinanceRows',7,'No other financial records recorded.');}
+  else obligations.forEach(o=>{const tr=document.createElement('tr'),paid=o.status==='active'?Math.min(num(o.amount_due),paidByObligation.get(o.id)||0):0,balance=o.status==='active'?Math.max(0,num(o.amount_due)-paid):0;profileCell(tr,monthName(o.contribution_year,o.contribution_month));profileCell(tr,money(o.amount_due));profileCell(tr,money(paid));profileCell(tr,money(balance));profileCell(tr,profileStatusLabel(balance>0?'Outstanding':o.status==='active'?'Settled':o.status));monthlyBody.appendChild(tr);});
+  const paymentBody=$('profilePaymentRows');paymentBody.replaceChildren();const otherBody=$('profileOtherFinanceRows');otherBody.replaceChildren();
+  if(!payments.length&&!nonMonthly.length){profileEmptyRow('profilePaymentRows',7,'No payment receipts recorded for this member.');profileEmptyRow('profileOtherFinanceRows',7,'No other charges or assessments recorded.');}
   else{
    payments.forEach(p=>{
     const tr=document.createElement('tr'),monthLabel=periodMap.get(p.collection_period_id)||'—';
-    const allocated=(allocationsByPayment.get(p.id)||[]).filter(a=>num(a.amount_allocated)>0).map(a=>{
-     const o=obligationMap.get(a.obligation_id);return o?monthName(o.contribution_year,o.contribution_month)+' ('+money(a.amount_allocated)+')':null;
-    }).filter(Boolean);
+    const allocated=(allocationsByPayment.get(p.id)||[]).filter(a=>a.status==='active'&&num(a.amount_allocated)>0).map(a=>{if(a.kind==='monthly'){const o=obligationMap.get(a.obligation_id);return o?monthName(o.contribution_year,o.contribution_month)+' ('+money(a.amount_allocated)+')':null;}const o=nonMonthlyMap.get(a.obligation_id);return o?(o.obligation_type+' ('+money(a.amount_allocated)+')'):null;}).filter(Boolean);
     profileCell(tr,p.receipt_number);profileCell(tr,displayDate(p.payment_date));profileCell(tr,monthLabel);profileCell(tr,allocated.length?allocated.join(', '):'—');
     profileCell(tr,['Monthly '+money(p.monthly_contribution_amount),'Penalty '+money(p.penalty_amount),'Registration '+money(p.registration_amount),'Other '+money(p.other_amount)].filter((x,i)=>[p.monthly_contribution_amount,p.penalty_amount,p.registration_amount,p.other_amount][i]>0).join(' · ')||'—');
     profileCell(tr,money(p.amount_received));profileCell(tr,p.status==='reversed'?'Reversed: '+(p.reversal_reason||'Reason not recorded'):profileStatusLabel(p.status));paymentBody.appendChild(tr);
-    [['Penalty',p.penalty_amount,''],['Registration fee',p.registration_amount,''],['Other payment',p.other_amount,p.other_note||'']].forEach(([component,amount,description])=>{
-     if(num(amount)<=0)return;const otr=document.createElement('tr');profileCell(otr,p.receipt_number);profileCell(otr,displayDate(p.payment_date));profileCell(otr,monthLabel);profileCell(otr,component);profileCell(otr,description||'—');profileCell(otr,money(amount));profileCell(otr,profileStatusLabel(p.status));otherBody.appendChild(otr);
-    });
+    [['Penalty',p.penalty_amount,''],['Registration fee',p.registration_amount,''],['Other payment',p.other_amount,p.other_note||'']].forEach(([component,amount,description])=>{if(num(amount)<=0)return;const otr=document.createElement('tr');profileCell(otr,p.receipt_number);profileCell(otr,displayDate(p.payment_date));profileCell(otr,monthLabel);profileCell(otr,component);profileCell(otr,description||'—');profileCell(otr,money(amount));profileCell(otr,profileStatusLabel(p.status));otherBody.appendChild(otr);});
    });
-   if(!otherBody.children.length)profileEmptyRow('profileOtherFinanceRows',7,'No penalties, registration fees or other payments recorded.');
+   activeNonMonthly.forEach(o=>{const paid=Math.min(num(o.amount_due),paidByNonMonthly.get(o.id)||0),balance=Math.max(0,num(o.amount_due)-paid),tr=document.createElement('tr');profileCell(tr,'Obligation');profileCell(tr,'—');profileCell(tr,'—');profileCell(tr,(o.obligation_type||'Other').replaceAll('_',' '));profileCell(tr,o.description||'—');profileCell(tr,money(balance));profileCell(tr,balance>0?'Outstanding · '+money(paid)+' paid':'Settled');otherBody.appendChild(tr);});
+   if(!otherBody.children.length)profileEmptyRow('profileOtherFinanceRows',7,'No penalties, registration fees or other charges recorded.');
   }
-
   const reviewBody=$('profileCommitteeRows');reviewBody.replaceChildren();
   if(!reviews.length)profileEmptyRow('profileCommitteeRows',7,'No committee review history recorded.');
-  else reviews.forEach(r=>{
-   const tr=document.createElement('tr'),start=r.default_start_year&&r.default_start_month?monthName(r.default_start_year,r.default_start_month):'—',
-   end=r.default_end_year&&r.default_end_month?monthName(r.default_end_year,r.default_end_month):'—',
-   range=start===end?start:start+' – '+end;
-   profileCell(tr,displayDate(r.review_date));profileCell(tr,range);profileCell(tr,r.missed_months);profileCell(tr,money(r.outstanding_balance));profileCell(tr,r.decision||'—');profileCell(tr,r.remarks||'—');profileCell(tr,profileStatusLabel(r.status));reviewBody.appendChild(tr);
-  });
- }catch(error){
-  ['profileMonthlyRows','profilePaymentRows','profileCommitteeRows','profileOtherFinanceRows'].forEach((id,i)=>profileEmptyRow(id,[5,7,7,7][i], 'Unable to load this section: '+errText(error)));
-  $('profileTotalDue').textContent=$('profileTotalPaid').textContent=$('profileOutstanding').textContent=$('profileUnpaidMonths').textContent='—';
-  $('profileOldestMonth').textContent='Unable to calculate';
- }
+  else reviews.forEach(r=>{const tr=document.createElement('tr'),start=r.default_start_year&&r.default_start_month?monthName(r.default_start_year,r.default_start_month):'—',end=r.default_end_year&&r.default_end_month?monthName(r.default_end_year,r.default_end_month):'—',range=start===end?start:start+' – '+end;profileCell(tr,displayDate(r.review_date));profileCell(tr,range);profileCell(tr,r.missed_months);profileCell(tr,money(r.outstanding_balance));profileCell(tr,r.decision||'—');profileCell(tr,r.remarks||'—');profileCell(tr,profileStatusLabel(r.status));reviewBody.appendChild(tr);});
+ }catch(error){['profileMonthlyRows','profilePaymentRows','profileCommitteeRows','profileOtherFinanceRows'].forEach((id,i)=>profileEmptyRow(id,[5,7,7,7][i],'Unable to load this section: '+errText(error)));$('profileTotalDue').textContent=$('profileTotalPaid').textContent=$('profileOutstanding').textContent=$('profileUnpaidMonths').textContent='—';$('profileOldestMonth').textContent='Unable to calculate';}
 }
 function printMemberStatement(){
  if(!selectedProfileMember)return;
@@ -1928,49 +1900,28 @@ async function loadLatestPaidMonths(){
   return latest;
 }
 
-async function loadArrears(){
-  if(!membersLoaded)await loadMembers();
-  msg('arrearsMessage','Calculating arrears...');
-  let {data,error}=await db.rpc('get_member_arrears_summary');
-  if(error){
-    msg('arrearsMessage',error.message,'error');
-    return;
-  }
-  try{
-    let latest=await loadLatestPaidMonths();
-    arrearsData=(data||[]).map(x=>({...x,latest_paid_month:latest.get(x.member_id)?.label||'—'}));
-  }catch(e){
-    msg('arrearsMessage','Could not calculate latest monthly payment: '+errText(e),'error');
-    return;
-  }
-  let a=arrearsData.filter(x=>Number(x.outstanding_months||0)>0),
-  months=a.reduce((s,x)=>s+Number(x.outstanding_months||0),0),
-  balance=a.reduce((s,x)=>s+Number(x.outstanding_balance||0),0);
-  const {data:recordedPayments,error:paymentsError}=await db.from('member_payments').select('id,monthly_contribution_amount').eq('status','recorded');
-  if(paymentsError){
-    msg('arrearsMessage','Could not calculate unapplied monthly credit: '+paymentsError.message,'error');
-    return;
-  }
-  let unappliedCredit=0;
-  const paymentIds=(recordedPayments||[]).map(p=>p.id);
-  if(paymentIds.length){
-    const {data:activeAllocations,error:allocationsError}=await db.from('payment_allocations').select('payment_id,amount_allocated').in('payment_id',paymentIds).eq('status','active');
-    if(allocationsError){
-      msg('arrearsMessage','Could not calculate unapplied monthly credit: '+allocationsError.message,'error');
-      return;
-    }
-    const allocatedByPayment=new Map();
-    (activeAllocations||[]).forEach(x=>allocatedByPayment.set(x.payment_id,(allocatedByPayment.get(x.payment_id)||0)+num(x.amount_allocated)));
-    unappliedCredit=(recordedPayments||[]).reduce((sum,p)=>sum+Math.max(0,num(p.monthly_contribution_amount)-(allocatedByPayment.get(p.id)||0)),0);
-  }
-  $('arrearsMembersCount').textContent=a.length;
-  $('arrearsMonthsCount').textContent=months;
-  $('arrearsBalance').textContent=money(balance);
-  $('arrearsUnappliedCredit').textContent=money(unappliedCredit);
-  renderArrears();
-  msg('arrearsMessage',arrearsData.length+' member summaries loaded.','success');
+async function loadOldestUnpaidMonthlyMonths(){
+ const {data:obligations,error}=await db.from('member_contribution_obligations').select('id,member_id,contribution_year,contribution_month,amount_due,status').eq('status','active');
+ if(error)throw error;const rows=obligations||[],ids=rows.map(o=>o.id);let allocations=[];
+ if(ids.length){const a=await db.from('payment_allocations').select('obligation_id,amount_allocated,status').in('obligation_id',ids).eq('status','active');if(a.error)throw a.error;allocations=a.data||[];}
+ const paid=new Map();allocations.forEach(a=>paid.set(a.obligation_id,(paid.get(a.obligation_id)||0)+num(a.amount_allocated)));
+ const oldest=new Map();rows.forEach(o=>{if(Math.max(0,num(o.amount_due)-(paid.get(o.id)||0))<=0)return;const key=Number(o.contribution_year)*12+Number(o.contribution_month),cur=oldest.get(o.member_id);if(!cur||key<cur.key)oldest.set(o.member_id,{key,label:monthName(Number(o.contribution_year),Number(o.contribution_month))});});
+ return oldest;
 }
 
+async function loadArrears(){
+ if(!membersLoaded)await loadMembers();msg('arrearsMessage','Calculating arrears...');
+ let {data,error}=await db.rpc('get_member_arrears_summary');if(error){msg('arrearsMessage',error.message,'error');return;}
+ try{const [latest,oldest]=await Promise.all([loadLatestPaidMonths(),loadOldestUnpaidMonthlyMonths()]);arrearsData=(data||[]).map(x=>({...x,latest_paid_month:latest.get(x.member_id)?.label||'—',oldest_unpaid_month_label:oldest.get(x.member_id)?.label||'—'}));}
+ catch(e){msg('arrearsMessage','Could not calculate Ethiopian arrears months: '+errText(e),'error');return;}
+ const a=arrearsData.filter(x=>num(x.outstanding_balance)>0),months=a.reduce((sum,x)=>sum+Number(x.outstanding_months||0),0),balance=a.reduce((sum,x)=>sum+num(x.outstanding_balance),0);
+ const {data:recordedPayments,error:paymentsError}=await db.from('member_payments').select('id,monthly_contribution_amount').eq('status','recorded');
+ if(paymentsError){msg('arrearsMessage','Could not calculate unapplied monthly credit: '+paymentsError.message,'error');return;}
+ let unappliedCredit=0;const paymentIds=(recordedPayments||[]).map(p=>p.id);
+ if(paymentIds.length){const {data:activeAllocations,error:allocationsError}=await db.from('payment_allocations').select('payment_id,amount_allocated').in('payment_id',paymentIds).eq('status','active');if(allocationsError){msg('arrearsMessage','Could not calculate unapplied monthly credit: '+allocationsError.message,'error');return;}const allocatedByPayment=new Map();(activeAllocations||[]).forEach(x=>allocatedByPayment.set(x.payment_id,(allocatedByPayment.get(x.payment_id)||0)+num(x.amount_allocated)));unappliedCredit=(recordedPayments||[]).reduce((sum,p)=>sum+Math.max(0,num(p.monthly_contribution_amount)-(allocatedByPayment.get(p.id)||0)),0);}
+ $('arrearsMembersCount').textContent=a.length;$('arrearsMonthsCount').textContent=months;$('arrearsBalance').textContent=money(balance);$('arrearsUnappliedCredit').textContent=money(unappliedCredit);
+ renderArrears();msg('arrearsMessage',arrearsData.length+' member summaries loaded.','success');
+}
 function formatEthiopianMonth(value){
   if(value===null||value===undefined||value==='')return '—';
   const raw=String(value).trim();
@@ -1984,21 +1935,11 @@ function formatEthiopianMonth(value){
 }
 
 function renderArrears(){
-  let tb=$('arrearsRows');
-  tb.replaceChildren();
-  const q=$('arrearsSearch').value.toLowerCase().trim();
-  arrearsData.filter(x=>Number(x.outstanding_months||0)>0&&[x.member_code,x.full_name].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>Number(b.outstanding_balance||0)-Number(a.outstanding_balance||0)).forEach(x=>{
-    let tr=document.createElement('tr'),oldest=formatEthiopianMonth(x.oldest_outstanding_month);
-    [x.member_code,x.full_name,x.member_status||x.status||'',x.outstanding_months,money(x.outstanding_balance),oldest,x.latest_paid_month||'—'].forEach(v=>{
-      let td=document.createElement('td');
-      td.textContent=v??'';
-      tr.appendChild(td);
-    });
-    tb.appendChild(tr);
-  });
+ let tb=$('arrearsRows');tb.replaceChildren();const q=$('arrearsSearch').value.toLowerCase().trim();
+ arrearsData.filter(x=>num(x.outstanding_balance)>0&&[x.member_code,x.full_name].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>num(b.outstanding_balance)-num(a.outstanding_balance)).forEach(x=>{
+  let tr=document.createElement('tr');[x.member_code,x.full_name,x.member_status||x.status||'',Number(x.outstanding_months||0),money(x.outstanding_balance),x.oldest_unpaid_month_label||'—',x.latest_paid_month||'—'].forEach(v=>{let td=document.createElement('td');td.textContent=v??'';tr.appendChild(td);});tb.appendChild(tr);
+ });
 }
-
-
 let currentReport={title:'',subtitle:'',headers:[],rows:[],stats:[]};
 function populateReportMembers(){
  const sel=$('reportMember'),keep=sel.value;sel.replaceChildren(new Option('All members',''));
@@ -2057,8 +1998,8 @@ async function runReport(){
     :[['Receipts',String(ps.length)],['Recorded cash received',money(sum('amount_received'))],['Monthly contributions',money(sum('monthly_contribution_amount'))],['Penalties',money(sum('penalty_amount'))],['Registration',money(sum('registration_amount'))],['Other',money(sum('other_amount'))]];
    currentReport={title:type==='collections'?'Monthly Collection Summary':'Member Contribution / Payment History',subtitle:range.fromLabel+' to '+range.toLabel+(memberId?' — '+(mm.get(memberId)?.full_name||'Selected member'):' — All members'),headers:['Receipt date','Collection month','Receipt number','Member ID','Member name','Status','Monthly contribution','Penalty','Registration','Other','Total received','Other description'],rows:ps.map(p=>{let m=mm.get(p.member_id)||{};return [displayDate(p.payment_date),pm.get(p.collection_period_id)||'—',p.receipt_number,m.member_code||'',m.full_name||'Unknown',p.status,money(p.monthly_contribution_amount),money(p.penalty_amount),money(p.registration_amount),money(p.other_amount),money(p.amount_received),p.other_note||''];}),stats:reportStats};
   }else if(type==='arrears'){
-   let res=await db.rpc('get_member_arrears_summary');if(res.error)throw res.error;let ar=(res.data||[]).filter(x=>Number(x.outstanding_months||0)>0);
-   currentReport={title:'Outstanding Contributions / Arrears',subtitle:'Current snapshot as of '+displayDate(localDateString()),headers:['Member ID','Member name','Status','Unpaid months','Outstanding balance','Oldest unpaid month'],rows:ar.map(x=>{let m=mm.get(x.member_id)||{},o=formatEthiopianMonth(x.oldest_outstanding_month);return [m.member_code||x.member_code||'',m.full_name||x.full_name||'',m.status||x.member_status||'',x.outstanding_months,money(x.outstanding_balance),o];}),stats:[['Members with arrears',String(ar.length)],['Outstanding months',String(ar.reduce((a,x)=>a+Number(x.outstanding_months||0),0))],['Outstanding balance',money(ar.reduce((a,x)=>a+Number(x.outstanding_balance||0),0))]]};
+   let res=await db.rpc('get_member_arrears_summary');if(res.error)throw res.error;const oldestMonths=await loadOldestUnpaidMonthlyMonths();let ar=(res.data||[]).filter(x=>num(x.outstanding_balance)>0);
+   currentReport={title:'Outstanding Contributions / Arrears',subtitle:'Current snapshot as of '+displayDate(localDateString()),headers:['Member ID','Member name','Status','Unpaid monthly contributions','Outstanding balance','Oldest unpaid Ethiopian month'],rows:ar.map(x=>{let m=mm.get(x.member_id)||{},o=oldestMonths.get(x.member_id)?.label||'—';return [m.member_code||x.member_code||'',m.full_name||x.full_name||'',m.status||x.member_status||'',Number(x.outstanding_months||0),money(x.outstanding_balance),o];}),stats:[['Members with arrears',String(ar.length)],['Unpaid monthly contributions',String(ar.reduce((a,x)=>a+Number(x.outstanding_months||0),0))],['Total outstanding balance',money(ar.reduce((a,x)=>a+num(x.outstanding_balance),0))]]};
   }else{
    let q=db.from('committee_reviews').select('member_id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,last_payment_date,status,resolved_at,decision,decision_date,remarks').gte('review_date',from).lt('review_date',toExclusive).order('review_date',{ascending:true}).limit(5000);
    if(memberId)q=q.eq('member_id',memberId);let res=await q;if(res.error)throw res.error;let rs=res.data||[];
@@ -2365,7 +2306,7 @@ const UI_TRANSLATIONS={
 "Total members":"ጠቅላላ አባላት","Registered members":"የተመዘገቡ አባላት","Active members":"ንቁ አባላት","Currently active":"በአሁኑ ጊዜ ንቁ","Inactive members":"ንቁ ያልሆኑ አባላት","Retained in the register":"በመዝገቡ ውስጥ የተቀመጡ","Monthly contribution":"ወርሃዊ መዋጮ","Standard monthly amount":"መደበኛ ወርሃዊ መጠን","Total cash received":"ጠቅላላ የተቀበለ ገንዘብ","Recorded receipts only":"የተመዘገቡ ደረሰኞች ብቻ","Outstanding contributions":"ያልተከፈለ መዋጮ","Finalized months only":"የተዘጉ ወራት ብቻ","COLLECTION PERFORMANCE":"የመዋጮ አፈጻጸም","Recent collection trend":"የቅርብ ጊዜ የመዋጮ አዝማሚያ","EDIR IDENTITY":"የእድሩ መለያ",
 "Member Register":"የአባላት መዝገብ","Add Member":"አባል ጨምር","Refresh":"አድስ","Total Members":"ጠቅላላ አባላት","Active Members":"ንቁ አባላት","Exited Members":"ከእድሩ የወጡ አባላት","Add a new member":"አዲስ አባል ጨምር","Full name":"ሙሉ ስም","Gender":"ጾታ","Select gender":"ጾታ ይምረጡ","Male":"ወንድ","Female":"ሴት","Other":"ሌላ","Prefer not to say":"መግለጽ አልፈልግም","Phone number":"ስልክ ቁጥር","Joining date (Ethiopian)":"የተቀላቀሉበት ቀን (ኢትዮጵያዊ)","Save Member":"አባሉን መዝግብ","Cancel":"ሰርዝ","Edit Member":"የአባል መረጃ አስተካክል","Save Changes":"ለውጦችን መዝግብ","Member ID":"የአባል መለያ","Member name":"የአባል ስም","No.":"ተ.ቁ","Full Name":"ሙሉ ስም","Phone Number":"ስልክ ቁጥር","Joining Date":"የተቀላቀሉበት ቀን","Status":"ሁኔታ","Action":"ተግባር",
 "Prepare member assessments and cash entries, then finalize the batch.":"የአባላትን ግምቶችና የገንዘብ ግቤቶች አዘጋጅተው የወሩን ሂደት ያጠናቅቁ።","Month":"ወር","Ethiopian year":"የኢትዮጵያ ዓመት","Collection date (Ethiopian)":"የመዋጮ ቀን (ኢትዮጵያዊ)","Load month":"ወሩን ክፈት","Open month":"ወሩን ክፈት","Finalize & close month":"ወሩን አጠናቅቅና ዝጋ","Reopen month":"ወሩን እንደገና ክፈት","Applicable members":"ተገቢነት ያላቸው አባላት","Monthly obligations":"ወርሃዊ ግዴታ","Monthly cash received":"በወሩ የተቀበለ ገንዘብ","Save draft":"ጊዜያዊ መዝግብ","Dues":"ውዝፍ ክፍያ","Assessment":"የክፍያ ግምት","Cash received":"የተቀበለ ገንዘብ","Previous monthly arrears":"ያለፈ ወር ውዝፍ","Current month due":"የዚህ ወር ክፍያ","Total monthly due":"ጠቅላላ ወርሃዊ ክፍያ","Penalty due":"ቅጣት","Registration due":"የምዝገባ ክፍያ","Other due":"ሌላ ክፍያ","Assess penalty":"ቅጣት ገምት","Assess registration":"የምዝገባ ክፍያ ገምት","Assess other":"ሌላ ክፍያ ገምት","Cash monthly contribution":"የወር መዋጮ ገንዘብ","Cash penalty":"የቅጣት ክፍያ","Cash registration":"የምዝገባ ክፍያ","Cash other":"ሌላ የተቀበለ ገንዘብ","Other cash description":"የሌላ ክፍያ መግለጫ",
-"Search official receipts and review any reversals.":"ይፋዊ ደረሰኞችን ይፈልጉ እና የተሰረዙ ደረሰኞችን ይመልከቱ።","Cash only":"ጥሬ ገንዘብ ብቻ","All history":"ሁሉም ታሪክ","Year":"ዓመት","Search receipt or member":"ደረሰኝ ወይም አባል ፈልግ","Refresh receipts":"ደረሰኞችን አድስ","Total receipts":"ጠቅላላ ደረሰኞች","Recorded receipts":"የተመዘገቡ ደረሰኞች","Reversed receipts":"የተሰረዙ ደረሰኞች","Net cash received":"የተጣራ የተቀበለ ገንዘብ","Receipt date":"የደረሰኝ ቀን","Collection month":"የመዋጮ ወር","Receipt":"ደረሰኝ","Member":"አባል","Total":"ጠቅላላ","Monthly":"ወርሃዊ","Penalty":"ቅጣት","Registration":"ምዝገባ","Arrears Summary":"የውዝፍ ክፍያ ማጠቃለያ","Outstanding contributions from finalized collection months.":"ከተዘጉ የመዋጮ ወራት ያልተከፈሉ መዋጮዎች።","Refresh arrears":"ውዝፍ ክፍያን አድስ","Search member":"አባል ፈልግ","Members with arrears":"ውዝፍ ያለባቸው አባላት","Outstanding months":"ያልተከፈሉ ወራት","Outstanding balance":"ያልተከፈለ ቀሪ","Unapplied monthly credit":"ያልተመደበ ወርሃዊ ክፍያ","Unpaid months":"ያልተከፈሉ ወራት","Oldest unpaid month":"ከሁሉ በፊት ያልተከፈለ ወር","Last month settled":"መጨረሻ የተከፈለበት ወር",
+"Search official receipts and review any reversals.":"ይፋዊ ደረሰኞችን ይፈልጉ እና የተሰረዙ ደረሰኞችን ይመልከቱ።","Cash only":"ጥሬ ገንዘብ ብቻ","All history":"ሁሉም ታሪክ","Year":"ዓመት","Search receipt or member":"ደረሰኝ ወይም አባል ፈልግ","Refresh receipts":"ደረሰኞችን አድስ","Total receipts":"ጠቅላላ ደረሰኞች","Recorded receipts":"የተመዘገቡ ደረሰኞች","Reversed receipts":"የተሰረዙ ደረሰኞች","Net cash received":"የተጣራ የተቀበለ ገንዘብ","Receipt date":"የደረሰኝ ቀን","Collection month":"የመዋጮ ወር","Receipt":"ደረሰኝ","Member":"አባል","Total":"ጠቅላላ","Monthly":"ወርሃዊ","Penalty":"ቅጣት","Registration":"ምዝገባ","Arrears Summary":"የውዝፍ ክፍያ ማጠቃለያ","Outstanding contributions from finalized collection months.":"ከተዘጉ የመዋጮ ወራት ያልተከፈሉ መዋጮዎች።","Refresh arrears":"ውዝፍ ክፍያን አድስ","Search member":"አባል ፈልግ","Members with arrears":"ውዝፍ ያለባቸው አባላት","Outstanding months":"ያልተከፈሉ ወራት","Outstanding balance":"ያልተከፈለ ቀሪ","Unapplied monthly credit":"ያልተመደበ ወርሃዊ ክፍያ","Unpaid monthly contributions":"ያልተከፈሉ ወርሃዊ ግዴታዎች","Unpaid months":"ያልተከፈሉ ወራት","Oldest unpaid Ethiopian month":"ከሁሉ በፊት ያልተከፈለ የኢትዮጵያ ወር","Oldest unpaid month":"ከሁሉ በፊት ያልተከፈለ ወር","Last month settled":"መጨረሻ የተከፈለበት ወር",
 "From month":"ከወር","From year (Ethiopian)":"ከዓመት (ኢትዮጵያዊ)","To month":"እስከ ወር","To year (Ethiopian)":"እስከ ዓመት (ኢትዮጵያዊ)","Select complete Ethiopian collection months. The range applies to receipt dates or review dates, depending on the report.":"ሙሉ የኢትዮጵያ የመዋጮ ወራትን ይምረጡ። ክልሉ እንደ ሪፖርቱ አይነት በደረሰኝ ወይም በግምገማ ቀን ላይ ይተገበራል።","Reports & Export":"ሪፖርቶች እና ማውጫ","Prepare collection, member history, arrears and committee review reports.":"የመዋጮ፣ የአባል ታሪክ፣ የውዝፍ ክፍያ እና የኮሚቴ ግምገማ ሪፖርቶችን ያዘጋጁ።","Report type":"የሪፖርት አይነት","Monthly collection summary":"ወርሃዊ የመዋጮ ማጠቃለያ","Member contribution / payment history":"የአባል መዋጮ / የክፍያ ታሪክ","Outstanding contributions / arrears":"ያልተከፈሉ መዋጮዎች / ውዝፍ","Committee default / review history":"የኮሚቴ ግምገማ ታሪክ","From (Ethiopian date)":"ከ (የኢትዮጵያ ቀን)","To (Ethiopian date)":"እስከ (የኢትዮጵያ ቀን)","Member (optional)":"አባል (አማራጭ)","All members":"ሁሉም አባላት","Generate report":"ሪፖርት አዘጋጅ","Report":"ሪፖርት","Export for Excel (CSV)":"ወደ Excel አውጣ (CSV)","Export PDF / Print":"PDF አውጣ / አትም",
 "Members flagged after three consecutive missed applicable months.":"ተከታታይ ሶስት ወራት ያልከፈሉ አባላት።","Show":"አሳይ","Pending reviews":"በመጠባበቅ ላይ ያሉ ግምገማዎች","Decided – awaiting settlement":"ውሳኔ የተሰጣቸው – ክፍያ የሚጠብቁ","Resolved history":"የተፈቱ ጉዳዮች ታሪክ","All review history":"ሁሉም የግምገማ ታሪክ","Check for reviews":"ግምገማ አረጋግጥ","Decided cases":"ውሳኔ የተሰጣቸው ጉዳዮች","Resolved cases":"የተፈቱ ጉዳዮች","Review date":"የግምገማ ቀን","Default period":"የውዝፍ ጊዜ","Missed months":"ያልተከፈሉ ወራት","Last payment":"የመጨረሻ ክፍያ","Resolved date":"የተፈታበት ቀን","Decision / action":"ውሳኔ / እርምጃ",
 "Review recorded changes to important Edir records. Audit entries are read-only.":"በእድሩ መዝገቦች ላይ የተደረጉ ለውጦችን ይመልከቱ። የለውጥ መዝገቡ ሊቀየር አይችልም።","Record type":"የመዝገብ አይነት","All record types":"ሁሉም የመዝገብ አይነቶች","All actions":"ሁሉም ተግባሮች","Create":"መፍጠር","Update":"ማዘመን","Delete":"መሰረዝ","Search":"ፈልግ","Date and time":"ቀን እና ሰዓት","Changed by":"ለውጡን ያደረገ","Previous / new values":"የቀድሞ / አዲስ መረጃ","View changes":"ለውጦችን ይመልከቱ","Previous values:":"የቀድሞ መረጃ፦","New values:":"አዲስ መረጃ፦","No previous record":"የቀድሞ መዝገብ የለም",
@@ -2375,7 +2316,7 @@ const UI_TRANSLATIONS={
 // Application messages and confirmations are translated at the point of display,
 // so dynamically generated alerts follow the selected language too.
 Object.assign(UI_TRANSLATIONS,{
-"FINANCIAL OVERVIEW":"የፋይናንስ አጠቃላይ እይታ","Contribution Summary":"የመዋጮ ማጠቃለያ","Current position based on recorded obligations and active allocations.":"በተመዘገቡ ግዴታዎችና ንቁ የክፍያ ምደባዎች ላይ የተመሰረተ የአሁኑ ሁኔታ።","LIVE RECORD":"ወቅታዊ መዝገብ","Total contributions due":"ጠቅላላ የመዋጮ ግዴታ","Total amount paid":"ጠቅላላ የተከፈለ መጠን","Outstanding balance":"ያልተከፈለ ቀሪ","Unpaid months":"ያልተከፈሉ ወራት","Oldest unpaid Ethiopian month":"ከሁሉ በፊት ያልተከፈለ የኢትዮጵያ ወር","Monthly Contribution History":"ወርሃዊ የመዋጮ ታሪክ","Month-by-month obligations, amounts paid and balances":"የወር ግዴታዎች፣ የተከፈለ መጠንና ቀሪ","Expand details":"ዝርዝሩን ክፈት","Payment and Receipt History":"የክፍያና ደረሰኝ ታሪክ","Receipt date, collection month, allocation months and reversals":"የደረሰኝ ቀን፣ የመዋጮ ወር፣ የተመደቡ ወራትና ስረዛዎች","Committee Review History":"የኮሚቴ ግምገማ ታሪክ","Defaults, referrals, decisions and follow-up remarks":"ውዝፍ፣ ሪፈራል፣ ውሳኔዎችና የክትትል ማስታወሻዎች","Other Financial Records":"ሌሎች የፋይናንስ መዝገቦች","Registration fees, penalties, other payments and adjustments":"የምዝገባ ክፍያዎች፣ ቅጣቶች፣ ሌሎች ክፍያዎችና ማስተካከያዎች","MEMBER REPORT":"የአባል ሪፖርት","Member Statement":"የአባል መግለጫ","Printable consolidated financial and contribution history for this member.":"የዚህ አባል የፋይናንስና የመዋጮ ታሪክ የተጠቃለለ ለማተም የሚዘጋጅ ሰነድ።","Print / Save as PDF":"አትም / እንደ PDF አስቀምጥ","Unable to load this section: ":"ይህን ክፍል መጫን አልተቻለም፦ ","No monthly contribution obligations recorded.":"የወርሃዊ መዋጮ ግዴታ አልተመዘገበም።","No payment receipts recorded for this member.":"ለዚህ አባል የክፍያ ደረሰኝ አልተመዘገበም።","No committee review history recorded.":"የኮሚቴ ግምገማ ታሪክ አልተመዘገበም።","No other financial records recorded.":"ሌሎች የፋይናንስ መዝገቦች አልተመዘገቡም።"
+"FINANCIAL OVERVIEW":"የፋይናንስ አጠቃላይ እይታ","Contribution Summary":"የመዋጮ ማጠቃለያ","Current position based on recorded obligations and active allocations.":"በተመዘገቡ ግዴታዎችና ንቁ የክፍያ ምደባዎች ላይ የተመሰረተ የአሁኑ ሁኔታ።","LIVE RECORD":"ወቅታዊ መዝገብ","Total obligations due":"ጠቅላላ የግዴታ መጠን","Total contributions due":"ጠቅላላ የመዋጮ ግዴታ","Total amount paid":"ጠቅላላ የተከፈለ መጠን","Outstanding balance":"ያልተከፈለ ቀሪ","Unpaid months":"ያልተከፈሉ ወራት","Oldest unpaid Ethiopian month":"ከሁሉ በፊት ያልተከፈለ የኢትዮጵያ ወር","Monthly Contribution History":"ወርሃዊ የመዋጮ ታሪክ","Month-by-month obligations, amounts paid and balances":"የወር ግዴታዎች፣ የተከፈለ መጠንና ቀሪ","Expand details":"ዝርዝሩን ክፈት","Payment and Receipt History":"የክፍያና ደረሰኝ ታሪክ","Receipt date, collection month, allocation months and reversals":"የደረሰኝ ቀን፣ የመዋጮ ወር፣ የተመደቡ ወራትና ስረዛዎች","Committee Review History":"የኮሚቴ ግምገማ ታሪክ","Defaults, referrals, decisions and follow-up remarks":"ውዝፍ፣ ሪፈራል፣ ውሳኔዎችና የክትትል ማስታወሻዎች","Other Charges & Assessments":"ሌሎች ክፍያዎችና ግምገማዎች","Other Financial Records":"ሌሎች የፋይናንስ መዝገቦች","Non-monthly obligations, penalties, registration fees and other payments":"ወርሃዊ ያልሆኑ ግዴታዎች፣ ቅጣቶች፣ የምዝገባ ክፍያዎችና ሌሎች ክፍያዎች","Registration fees, penalties, other payments and adjustments":"የምዝገባ ክፍያዎች፣ ቅጣቶች፣ ሌሎች ክፍያዎችና ማስተካከያዎች","MEMBER REPORT":"የአባል ሪፖርት","Member Statement":"የአባል መግለጫ","Printable consolidated financial and contribution history for this member.":"የዚህ አባል የፋይናንስና የመዋጮ ታሪክ የተጠቃለለ ለማተም የሚዘጋጅ ሰነድ።","Print / Save as PDF":"አትም / እንደ PDF አስቀምጥ","Unable to load this section: ":"ይህን ክፍል መጫን አልተቻለም፦ ","No monthly contribution obligations recorded.":"የወርሃዊ መዋጮ ግዴታ አልተመዘገበም።","No payment receipts recorded for this member.":"ለዚህ አባል የክፍያ ደረሰኝ አልተመዘገበም።","No committee review history recorded.":"የኮሚቴ ግምገማ ታሪክ አልተመዘገበም።","No other financial records recorded.":"ሌሎች የፋይናንስ መዝገቦች አልተመዘገቡም።"
 ,
 "OK":"እሺ","Error":"ስህተት","Please note":"ማስታወሻ","Information":"መረጃ","Completed":"ተጠናቋል","Reason for reversing receipt":"ደረሰኙን ለመሰረዝ ምክንያት",
 "Loading members...":"የአባላት መረጃ በመጫን ላይ...","Could not load members: ":"አባላትን መጫን አልተቻለም፦ "," member records loaded.":" የአባላት መዝገቦች ተጭነዋል።",

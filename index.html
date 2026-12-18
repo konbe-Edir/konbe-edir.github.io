@@ -1,0 +1,2588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konbe Abro Adeg Edir Contribution</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#202b3c;font:15px Arial,sans-serif}
+header{background:#173b60;color:#fff;padding:18px 20px}
+main{max-width:1500px;margin:20px auto;padding:0 14px}
+.card{background:#fff;padding:18px;border-radius:12px;margin-bottom:15px}
+.hidden{display:none!important}
+input,select,button{padding:9px;border:1px solid #ccd3dc;border-radius:7px;font-size:14px}
+.date-picker-wrap{display:flex;gap:6px;align-items:center;position:relative;flex-wrap:wrap}
+.date-picker-wrap input{width:190px;background:#fff;cursor:pointer}
+.calendar-trigger{background:#e8f2ff;color:#173b60;border:1px solid #b8cde0;padding:8px 11px}
+.eth-calendar{position:absolute;z-index:2000;top:calc(100% + 5px);left:0;width:300px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;box-shadow:0 10px 28px #0002}
+.eth-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.eth-calendar-head button{padding:6px 10px}
+.eth-calendar-title{font-weight:700;text-align:center;flex:1}
+.eth-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.eth-calendar-grid button{padding:8px 0;background:#f1f5f9;color:#243447}
+.eth-calendar-grid button.weekday{background:#fff;color:#64748b;font-size:11px;font-weight:bold;cursor:default}
+.eth-calendar-grid button.selected{background:#1765a5;color:#fff}
+.eth-calendar-grid button.today{outline:2px solid #168044}
+.eth-calendar-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#64748b}
+.eth-calendar-foot button{padding:5px 8px;background:#64748b}
+button{background:#1765a5;color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#64748b}
+.danger{background:#b42318}
+.success-btn{background:#168044}
+.muted{color:#64748b}
+.error{color:#b42318}
+.success{color:#168044}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:#eef5fb;padding:13px;border-radius:8px}
+.stat strong{display:block;font-size:21px;margin-top:6px}
+.nav,.controls,.member-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.nav{margin:15px 0}
+.nav button{min-width:125px}
+.nav button.active{background:#123b60;outline:2px solid #8bb9df;outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;color:#526174}
+
+/* Sticky table headings for all five tables */
+.table-wrap{
+  overflow:auto;
+  width:100%;
+  max-height:65vh;
+  position:relative;
+  isolation:isolate;
+}
+
+table{
+  border-collapse:separate;
+  border-spacing:0;
+  width:100%;
+  min-width:850px;
+}
+
+th,td{
+  text-align:left;
+  padding:9px;
+  border-bottom:1px solid #e5e9ef;
+  vertical-align:middle;
+}
+
+th{
+  background:#f7f9fb;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+/* Monthly Collection has two sticky heading rows */
+#collectionSection .table-wrap thead tr:first-child th{
+  position:sticky;
+  top:0;
+  height:38px;
+  z-index:7;
+}
+
+#collectionSection .table-wrap thead tr:nth-child(2) th{
+  position:sticky;
+  top:38px;
+  z-index:6;
+  background:#f7f9fb;
+}
+
+input[type=number]{width:105px}
+.notice{background:#fff7e6;padding:10px;border-radius:8px;color:#805400}
+.panel{background:#f7f9fb;box-shadow:none}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2f7;font-size:12px}
+.small{font-size:12px}
+.member-name{min-width:180px}
+.group-dues-head,.group-dues-cell{background:#e8f2ff!important}
+.group-assess-head,.group-assess-cell{background:#fff3dc!important}
+.group-cash-head,.group-cash-cell{background:#e8f7ee!important}
+.group-dues-cell,.group-assess-cell,.group-cash-cell{border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1}
+.group-dues-head,.group-assess-head,.group-cash-head{font-weight:700;text-align:center;border-left:2px solid #b8c5d3;border-right:2px solid #b8c5d3}
+.group-cash-cell input{border:1px solid #168044;background:#fff}
+.cash-row-total{font-weight:800;color:#1e6849;background:#e1f3e8!important;white-space:nowrap}
+.group-assess-cell input{border:1px solid #c58b24;background:#fff}
+.group-dues-cell{font-weight:700}
+.monthly-group-note{font-size:12px;color:#526174;margin:5px 0 10px}
+.group-cash-cell input.cash-monthly:disabled{background:#d1d5db!important;color:#475569!important;border:2px solid #94a3b8!important;opacity:1!important;cursor:not-allowed}
+.other-payment-btn{background:#d97706!important;color:#fff!important}
+.modal-backdrop{position:fixed;inset:0;background:#0b1b2bb8;display:flex;align-items:center;justify-content:center;padding:18px;z-index:100000}
+.modal{background:white;border-radius:12px;padding:22px;max-width:460px;width:100%;box-shadow:0 12px 45px #0004}
+.modal h3{margin-top:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.status-open{color:#168044;font-weight:bold}
+.status-closed{color:#64748b;font-weight:bold}
+
+/* Existing sticky page headings */
+.page-title{position:static;margin:0;scroll-margin-top:8px}
+#dashboardSection>.page-title{position:sticky;top:0;z-index:30;background:#fff;padding:12px 0;box-shadow:0 3px 5px -5px #334155}
+.top:has(.page-title){position:sticky;top:0;z-index:30;background:#fff;padding:12px 0;box-shadow:0 3px 5px -5px #334155}
+
+@media(max-width:600px){
+  main{margin:10px auto}
+  .card{padding:12px}
+  .nav button{flex:1;min-width:105px}
+}
+</style>
+<style>
+/* Refreshed visual system */
+:root{--navy:#173b36;--navy2:#214d45;--teal:#2e7565;--gold:#c69b4b;--ink:#24332f;--muted:#71807a;--line:#e4ebe6;--paper:#f4f7f4;--white:#fff}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5}
+.brand-header{background:linear-gradient(112deg,#173b36,#28584d);color:white;padding:18px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 5px 18px #163b3524}
+.brand-lockup{display:flex;align-items:center;gap:15px}.brand-mark{width:62px;height:62px;border-radius:18px;background:#ffffff15;color:#f1d69c;display:grid;place-items:center;border:1px solid #ffffff2b}.brand-mark svg{width:54px;height:54px}
+.brand-am{font-size:clamp(21px,3vw,29px);font-weight:800;letter-spacing:.2px}.brand-en{font-size:11px;letter-spacing:2.1px;font-weight:700;color:#e5c98d;margin-top:2px}.brand-sub{font-size:12px;color:#d5e2dc;margin-top:2px}.brand-tag{font-size:10px;letter-spacing:1.8px;border:1px solid #ffffff4a;border-radius:30px;padding:8px 13px;color:#e8d6ae}
+main{max-width:1600px;margin:25px auto;padding:0 clamp(12px,2vw,28px)}
+.card{background:var(--white);padding:22px;border:1px solid var(--line);border-radius:16px;margin-bottom:18px;box-shadow:0 4px 18px #193c3010}
+#app>.account-bar{padding:9px 15px;box-shadow:none;align-items:center;justify-content:flex-end;gap:16px;margin-bottom:10px;background:#fff}
+.account-identity{display:flex;align-items:center;gap:9px;margin-right:auto}.account-dot{width:8px;height:8px;border-radius:50%;background:#2f9367;box-shadow:0 0 0 4px #e8f4ed}.account-email{font-size:12px;font-weight:700;color:#365348}.account-identity small{font-size:10px;color:#8a9890;display:block}
+#userEmail{font-size:12px;margin-top:0}
+button{background:var(--teal);color:#fff;border:1px solid transparent;border-radius:9px;padding:10px 15px;font-weight:650;transition:background .15s,transform .15s}
+button:hover:not(:disabled){background:var(--navy2);transform:translateY(-1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c9a65d66;outline-offset:2px}
+.secondary{background:#edf3ef;color:#35554a;border-color:#dce7e0}.secondary:hover:not(:disabled){background:#e0ebe4;color:#23463a}
+.danger{background:#b84c45}.success-btn{background:#267b5a}
+input,select{border:1px solid #d5dfd8;border-radius:9px;padding:10px 12px;background:white;color:var(--ink)}
+input:focus,select:focus{border-color:#7da99a}
+.field label{font-size:12px;font-weight:700;color:#5d7067}
+.muted{color:var(--muted)}.notice{background:#fff8e9;border:1px solid #f0dfb8;padding:12px 15px;border-radius:10px;color:#765c28}
+.nav{gap:7px;margin:16px 0 18px;padding:7px;background:#e9efea;border-radius:13px}
+.nav button{min-width:0;flex:1;padding:10px 12px;background:transparent;color:#53685e;border:0;font-size:12px}
+.nav button:hover:not(:disabled){background:#dce8df;color:#244c40;transform:none}
+.nav button.active{background:var(--navy);color:white;outline:0;box-shadow:0 3px 8px #173b3628}
+.dashboard-page{margin-bottom:20px}
+.dashboard-welcome{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;min-height:205px;padding:30px clamp(20px,4vw,46px);border-radius:18px;background:linear-gradient(115deg,#173b36,#2d6657);color:#fff}
+.dashboard-welcome h1{font-size:32px;margin:5px 0 3px;letter-spacing:-.7px}.dashboard-welcome p{color:#d6e5dd;margin:0}.dashboard-welcome p span{color:#d4b775;padding:0 5px}
+.eyebrow,.section-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:#d7bd84}
+.welcome-emblem{width:170px;height:145px;display:grid;place-items:center;color:#e8cc91;opacity:.95}.welcome-emblem svg{width:100%;height:100%}
+.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0}
+.dashboard-stats .stat{background:white;border:1px solid var(--line);border-radius:14px;padding:17px 19px;box-shadow:0 3px 12px #193c3009}
+.dashboard-stats .stat span{font-size:12px;color:#687970;font-weight:650}.dashboard-stats .stat strong{font-size:29px;line-height:1.2;margin:7px 0 2px;color:#244a3f}.dashboard-stats .stat small{font-size:11px;color:#91a098}
+.dashboard-stats .stat-accent{background:#f8f2e6;border-color:#eee1c6}.dashboard-stats .stat-accent strong{color:#8b692e}
+.dashboard-lower{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:16px}
+.trend-chart{min-height:210px;display:flex;align-items:flex-end;gap:clamp(8px,2vw,22px);padding:22px 12px 8px;border-bottom:1px solid var(--line)}
+.trend-column{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:190px;gap:8px}
+.trend-value{font-size:10px;color:#62756b;font-weight:700;white-space:nowrap}
+.trend-bar-wrap{height:140px;width:min(100%,42px);display:flex;align-items:flex-end;background:#f1f5f1;border-radius:8px 8px 3px 3px;overflow:hidden}
+.trend-bar{width:100%;min-height:3px;background:linear-gradient(180deg,#4d9a7b,#245d4d);border-radius:7px 7px 2px 2px}
+.trend-label{font-size:10px;color:#6e8076;text-align:center;white-space:nowrap}
+.chart-empty{width:100%;align-self:center;text-align:center;color:#8a9890;font-size:12px;padding:40px 10px}
+.identity-logo{display:flex;align-items:center;gap:10px;margin:13px 0;color:#9a7840;font-weight:800}.identity-logo span{font-size:24px;letter-spacing:1px}.identity-logo small{font-size:10px;color:#89968e;font-weight:500}
+.dashboard-panel,.dashboard-side{background:white;border:1px solid var(--line);border-radius:15px;padding:21px}
+.dashboard-panel .section-kicker,.dashboard-side .section-kicker{color:#9b7a3d}
+.dashboard-panel h3,.dashboard-side h3{font-size:18px;margin:5px 0 15px;color:#29483e}
+.dashboard-side{background:#f9faf7}.dashboard-side h3{margin-bottom:8px}.dashboard-side .identity-amharic{font-size:17px;line-height:1.8;letter-spacing:0;word-break:keep-all}.dashboard-side p{font-size:12px;color:#718078;line-height:1.7}.identity-divider{height:1px;background:#e4e9e1;margin:15px 0}
+.identity-line{display:flex;flex-direction:column;gap:2px;margin:10px 0}.identity-line span{font-size:10px;color:#87948b}.identity-line b{font-size:12px;color:#365347}
+.page-title{font-size:21px;font-weight:750;color:#29483e;scroll-margin-top:8px}
+.top:has(.page-title){position:static;background:transparent;padding:0;box-shadow:none}
+.stats{gap:11px}.stat{background:#f5f8f5;border:1px solid #e8eee9;border-radius:11px;padding:13px;color:#64766c}.stat strong{color:#2c5144;font-size:21px}
+.panel{background:#f7faf7;border:1px solid var(--line)}
+.table-wrap{border:1px solid var(--line);border-radius:11px;max-height:68vh}
+table{min-width:800px}th{background:#f0f5f1;color:#52685d;font-size:11px;text-transform:uppercase;letter-spacing:.35px}td{font-size:12px;color:#40554a}th,td{padding:11px 10px;border-bottom:1px solid #e9efea}
+tbody tr:hover{background:#f8fbf8}
+.pill{background:#edf4ee;color:#476356}.small{font-size:11px}
+.member-profile-panel{padding:0!important;overflow:hidden;border:1px solid #d7e5df!important;background:#f7faf8!important}.member-profile-banner{width:100%;box-sizing:border-box;padding:27px 30px 20px;background:linear-gradient(125deg,#173c36 0%,#245e50 48%,#347d68 100%);color:#fff;position:relative;overflow:hidden}.member-profile-banner:before,.member-profile-banner:after{content:"";position:absolute;border:1px solid #ffffff18;border-radius:50%;pointer-events:none}.member-profile-banner:before{width:460px;height:460px;right:-145px;top:-260px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}.member-profile-banner:after{width:210px;height:210px;right:120px;bottom:-175px}.profile-banner-toolbar,.profile-identity,.profile-membership-band,.profile-navigation{position:relative;z-index:1}.profile-banner-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px}.profile-eyebrow,.profile-section-kicker{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#e6c98b}.profile-banner-toolbar h3{margin:5px 0 0;color:#fff;font-size:21px}.profile-back-button,.profile-nav-button{border:1px solid #ffffff55!important;background:#ffffff12!important;color:#fff!important;border-radius:9px!important;padding:9px 13px!important;font-weight:650}.profile-back-button:hover,.profile-nav-button:hover:not(:disabled){background:#ffffff25!important}.profile-identity{display:flex;align-items:center;gap:17px;margin:25px 0 22px}.profile-avatar{height:62px;width:62px;flex:0 0 62px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#f2d99d,#d6b56d);color:#254c40;font-size:20px;font-weight:850;letter-spacing:1px;box-shadow:0 6px 18px #102e2738}.profile-identity-main{min-width:0;flex:1}.profile-identity-main h2{font-size:clamp(21px,3vw,29px);line-height:1.2;margin:0 0 7px;color:#fff;overflow-wrap:anywhere}.profile-identity-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#dcebe4;font-size:12px}.profile-meta-separator{color:#e6c98b}.membership-status{display:inline-flex;align-items:center;white-space:nowrap;padding:7px 13px;border-radius:30px;background:#d8f1df;color:#20583e;font-size:11px;font-weight:800}.membership-status.exited{background:#fff0d9;color:#80531a}.profile-membership-band{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1px;background:#ffffff24;border:1px solid #ffffff2b;border-radius:13px;overflow:hidden}.profile-membership-band>div{min-width:0;padding:14px 17px;background:#ffffff12}.profile-duration-block{background:#ffffff1b!important}.profile-membership-band span{display:block;font-size:10px;letter-spacing:.8px;color:#d5e8de;margin-bottom:7px}.profile-membership-band strong{display:block;font-size:14px;color:#fff;overflow-wrap:anywhere}.profile-duration-block strong{font-size:clamp(18px,2.4vw,24px);color:#f7e5b9}.profile-navigation{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.profile-nav-button{min-width:145px;display:flex;align-items:center;justify-content:center;gap:8px}.profile-nav-button:disabled{opacity:.35;cursor:not-allowed}.profile-position{font-size:11px;color:#d6e7df;font-weight:650;text-align:center}.profile-information-section{padding:25px 30px 28px;background:linear-gradient(180deg,#f7faf8 0%,#fff 100%)}.profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}.profile-section-heading h3{margin:4px 0;color:#214c3e;font-size:21px}.profile-section-heading p{margin:0;color:#718078;font-size:12px}.profile-section-kicker{color:#a27a36}.profile-count{padding:7px 12px;border-radius:30px;background:#e5f0e9;color:#315e4c;font-size:11px;font-weight:750;white-space:nowrap}.profile-add-area{display:flex;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid #e5ece7}.profile-add-button{border:0!important;border-radius:9px!important;padding:11px 18px!important;background:linear-gradient(110deg,#b68b43,#d4ad67)!important;color:#243e33!important;font-weight:750!important;box-shadow:0 5px 12px #a37a3326}.profile-add-button:hover{filter:brightness(1.04)}@media(max-width:680px){.member-profile-banner{padding:20px 17px 17px}.profile-identity{gap:12px;flex-wrap:wrap}.profile-avatar{height:50px;width:50px;flex-basis:50px}.profile-identity-main{min-width:calc(100% - 70px)}.profile-identity>.membership-status{margin-left:62px}.profile-membership-band{grid-template-columns:1fr}.profile-membership-band>div{padding:11px 14px}.profile-navigation{gap:7px}.profile-nav-button{min-width:0;padding:9px 10px!important;font-size:11px}.profile-position{font-size:10px}.profile-information-section{padding:20px 16px}.profile-section-heading{align-items:flex-start}.profile-section-heading h3{font-size:18px}}.information-entry{border:1px solid var(--line);border-radius:12px;padding:15px;margin:10px 0;background:#fff}.information-entry-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.information-entry h4{margin:0 0 5px;color:#29483e}.information-entry p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}.information-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.information-form .field:last-of-type{grid-column:1/-1}.information-form textarea{width:100%;min-height:130px;resize:vertical;padding:10px 12px;border:1px solid #d5dfd8;border-radius:9px;font:inherit;color:var(--ink)}@media(max-width:600px){.information-form{grid-template-columns:1fr}.information-form .field:last-of-type{grid-column:auto}}
+#loginCard{max-width:430px;margin:7vh auto;padding:28px}
+#loginCard h2{color:#29483e}
+#loginForm input{width:100%}
+.modal{border-radius:16px;padding:25px}.modal h3{color:#29483e}
+.eth-calendar{border-color:var(--line);border-radius:13px;box-shadow:0 14px 40px #203a3026}
+.language-control{display:flex;align-items:center;gap:7px}.language-control select{min-width:105px;padding:7px 9px;font-size:12px}@media(max-width:560px){.language-control label{display:none}.language-control select{min-width:92px;padding:7px}}
+@media(max-width:850px){.dashboard-lower{grid-template-columns:1fr}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{overflow-x:auto;flex-wrap:nowrap}.nav button{flex:0 0 auto}.brand-tag{display:none}}
+@media(max-width:560px){.account-bar{padding:8px 10px!important}.account-email{font-size:11px}.brand-header{padding:13px 15px}.brand-mark{width:50px;height:50px}.brand-mark svg{width:44px;height:44px}.brand-am{font-size:20px}.brand-en{font-size:9px;letter-spacing:1.3px}.brand-sub{font-size:10px}.dashboard-welcome{min-height:165px;padding:22px}.dashboard-welcome h1{font-size:26px}.welcome-emblem{width:95px;height:100px;opacity:.65}.dashboard-stats{gap:8px}.dashboard-stats .stat{padding:12px}.dashboard-stats .stat strong{font-size:24px}.card{padding:14px}.nav button{padding:9px 11px}}
+</style>
+<style>
+/* Full-page member profile visual system */
+.member-profile-panel{background:linear-gradient(145deg,#e6f0eb 0%,#f5eee0 48%,#e8f0f4 100%)!important;border:0!important;box-shadow:0 12px 35px #173b3618!important}
+.member-profile-banner{background:linear-gradient(120deg,#123c35 0%,#246957 55%,#3b8069 100%)}
+.profile-content{display:grid;gap:15px;padding:20px;background:linear-gradient(145deg,#eaf2ed 0%,#f7f2e8 48%,#eaf0f3 100%)}
+.profile-data-card,.profile-accordion,.profile-statement-card{border:1px solid #d8e5dc;border-radius:15px;overflow:hidden;background:linear-gradient(115deg,#fff 0%,#f7fbf8 100%);box-shadow:0 5px 16px #214c3e0b}
+.profile-data-card{padding:20px}.profile-summary-card{background:linear-gradient(115deg,#e7f2ec,#fff8e9);border-color:#cbded2}
+.profile-data-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.profile-data-heading h3,.profile-statement-card h3{margin:4px 0;color:#214c3e;font-size:20px}.profile-data-heading p,.profile-statement-card p{margin:0;color:#718078;font-size:12px}
+.profile-live-label{background:#dceee3;color:#276148;border-radius:30px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
+.profile-finance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-finance-stat{padding:15px;border-radius:12px;border:1px solid transparent;min-width:0}.profile-finance-stat span{display:block;font-size:11px;font-weight:700;color:#5d7166}.profile-finance-stat strong{display:block;margin-top:7px;font-size:clamp(17px,2vw,23px);color:#29483e;overflow-wrap:anywhere}
+.profile-finance-stat.due{background:#e6f0fb;border-color:#d3e2f3}.profile-finance-stat.paid{background:#e4f3e9;border-color:#d0e8d8}.profile-finance-stat.balance{background:#fff0e8;border-color:#f1d9c9}.profile-finance-stat.months{background:#f4eddb;border-color:#e9dfc3}
+.profile-oldest-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #e3e9e3;color:#65766d;font-size:12px}.profile-oldest-row strong{color:#8a6428}
+.profile-accordion{background:linear-gradient(110deg,#f7fbf8,#edf4f0);border-color:#d4e2d9}.profile-accordion:nth-of-type(odd){background:linear-gradient(110deg,#fffaf0,#f8f1e3);border-color:#e8dcc2}
+.profile-accordion summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:13px;padding:17px 19px;min-height:76px}.profile-accordion summary::-webkit-details-marker{display:none}
+.profile-accordion summary:after{content:"＋";font-size:22px;color:#9a783d;font-weight:500;margin-left:8px}.profile-accordion[open] summary:after{content:"−"}
+.profile-accordion-icon{height:36px;width:36px;flex:0 0 36px;border-radius:10px;background:#dcebe2;color:#2e654f;display:grid;place-items:center;font-size:11px;font-weight:850}
+.profile-accordion-title{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.profile-accordion-title b{color:#294b3e;font-size:14px}.profile-accordion-title small{color:#78877e;font-size:11px}.profile-expand-hint{font-size:10px;color:#8b7956;white-space:nowrap}
+.profile-accordion-body{padding:0 16px 17px}.profile-table-wrap{width:100%;overflow-x:auto;border:1px solid #e0e8e2;border-radius:10px;background:#fff}
+.profile-data-table{width:100%;min-width:720px;border-collapse:collapse}.profile-data-table th{position:static;background:#eaf2ec;color:#526b5d;font-size:10px;letter-spacing:.3px;text-transform:uppercase}.profile-data-table td{font-size:11px;color:#40564a;vertical-align:top}.profile-data-table th,.profile-data-table td{padding:10px;border-bottom:1px solid #e9efea}
+.profile-additional-card{background:linear-gradient(115deg,#edf4f7,#fff 55%,#f7f0e3);border-color:#d8e1e5}.profile-additional-card .information-entry{background:#fff;border-color:#dce7e0;box-shadow:0 3px 10px #244d3e0a}
+.profile-statement-card{padding:20px;display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(110deg,#e4efe8,#f8f0df);border-color:#d9dfc9}.profile-statement-button{background:linear-gradient(110deg,#1c5848,#347c65);color:#fff;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.profile-information-section{background:transparent}
+@media(max-width:760px){.profile-content{padding:12px;gap:11px}.profile-data-card{padding:15px}.profile-finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-accordion summary{padding:14px 12px;gap:9px}.profile-expand-hint{display:none}.profile-accordion-body{padding:0 10px 12px}.profile-statement-card{align-items:flex-start;flex-direction:column}.profile-statement-button{width:100%}}
+@media print{.profile-accordion{break-inside:avoid}.profile-accordion summary:after{display:none}}
+</style>
+</head>
+<body>
+<header class="brand-header">
+  <div class="brand-lockup">
+    <div class="brand-mark" aria-label="Elephant logo">
+      <svg viewBox="0 0 180 140" role="img" aria-label="Elephant side profile with a curled trunk" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 83C20 53 42 32 76 32H107C132 32 149 47 153 70L156 91C158 103 149 111 136 111H43C28 111 20 101 20 83Z" fill="currentColor"/>
+  <path d="M48 48C29 53 25 75 36 91C46 106 66 105 78 91C91 76 84 53 67 45C60 42 54 44 48 48Z" fill="#d5b878" stroke="currentColor" stroke-width="5"/>
+  <path d="M118 48C137 45 151 57 153 75C155 88 149 98 140 104" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+  <path d="M140 104C132 111 124 108 124 100C124 94 130 90 136 92" fill="none" stroke="#d5b878" stroke-width="10" stroke-linecap="round"/>
+  <path d="M128 77C137 76 143 81 145 88" fill="none" stroke="#f4e7c8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M112 68C119 69 123 74 124 81C117 80 112 76 112 68Z" fill="#f4e7c8"/>
+  <circle cx="126" cy="55" r="4" fill="#173b36"/>
+  <path d="M35 104L34 127H52L56 108M75 109L76 127H94L96 108M119 108L121 127H139L139 105" fill="currentColor"/>
+  <path d="M28 128H56M72 128H98M116 128H143" stroke="#d5b878" stroke-width="4" stroke-linecap="round"/>
+</svg>
+    </div>
+    <div class="brand-copy">
+      <div class="brand-am">ኮንቤ አብሮ አደግ እድር</div>
+      <div class="brand-en">KONBE ABRO ADEG EDIR</div>
+      <div class="brand-sub">Member Contribution Management</div>
+    </div>
+  </div>
+  <div class="brand-tag">EDIR MANAGEMENT</div>
+</header>
+
+<main>
+<section id="loginCard" class="card">
+  <h2>Sign in</h2>
+  <p class="muted">Use your authorized Edir account.</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email address</label>
+      <input id="email" type="email" required autocomplete="username">
+    </div>
+    <br>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+    </div>
+    <br>
+    <button id="loginButton">Sign in</button>
+  </form>
+  <p id="loginMessage"></p>
+</section>
+
+<section id="app" class="hidden">
+  <div class="card top account-bar">
+    <div class="account-identity"><span class="account-dot"></span><div><div id="userEmail" class="account-email"></div><small>Signed-in account</small></div></div>
+    <div class="language-control"><label for="languageToggle" style="font-size:12px;color:#5d7067;font-weight:700">Language</label><select id="languageToggle" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select></div>
+    <button id="logoutButton" class="secondary">Sign out</button>
+  </div>
+
+  <nav class="nav">
+    <button id="dashboardNav" class="active">Dashboard</button>
+    <button id="membersNav" class="secondary">Members</button>
+    <button id="collectionNav" class="secondary">Monthly Collection</button>
+    <button id="paymentsNav" class="secondary">Payment Register</button>
+    <button id="arrearsNav" class="secondary">Arrears</button>
+    <button id="committeeNav" class="secondary">Committee Review</button>
+    <button id="reportsNav" class="secondary">Reports</button>
+    <button id="auditNav" class="secondary">Audit Trail</button>
+  </nav>
+
+  <section id="dashboardSection" class="dashboard-page">
+    <div class="dashboard-welcome">
+      <div>
+        <div class="eyebrow">EDIR OVERVIEW</div>
+        <h1>Edir Overview</h1>
+        <p>ኮንቤ አብሮ አደግ እድር <span>·</span> Community, responsibility and mutual support.</p>
+      </div>
+      <div class="welcome-emblem" aria-hidden="true">
+        <svg viewBox="0 0 180 140" role="img" aria-label="Elephant side profile with a curled trunk" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 83C20 53 42 32 76 32H107C132 32 149 47 153 70L156 91C158 103 149 111 136 111H43C28 111 20 101 20 83Z" fill="currentColor"/>
+  <path d="M48 48C29 53 25 75 36 91C46 106 66 105 78 91C91 76 84 53 67 45C60 42 54 44 48 48Z" fill="#d5b878" stroke="currentColor" stroke-width="5"/>
+  <path d="M118 48C137 45 151 57 153 75C155 88 149 98 140 104" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+  <path d="M140 104C132 111 124 108 124 100C124 94 130 90 136 92" fill="none" stroke="#d5b878" stroke-width="10" stroke-linecap="round"/>
+  <path d="M128 77C137 76 143 81 145 88" fill="none" stroke="#f4e7c8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M112 68C119 69 123 74 124 81C117 80 112 76 112 68Z" fill="#f4e7c8"/>
+  <circle cx="126" cy="55" r="4" fill="#173b36"/>
+  <path d="M35 104L34 127H52L56 108M75 109L76 127H94L96 108M119 108L121 127H139L139 105" fill="currentColor"/>
+  <path d="M28 128H56M72 128H98M116 128H143" stroke="#d5b878" stroke-width="4" stroke-linecap="round"/>
+</svg>
+      </div>
+    </div>
+    <div class="stats dashboard-stats">
+      <div class="stat"><span>Total members</span><strong id="totalMembers">—</strong><small>Registered members</small></div>
+      <div class="stat"><span>Active members</span><strong id="activeMembers">—</strong><small>Currently active</small></div>
+      <div class="stat"><span>Inactive members</span><strong id="inactiveMembers">—</strong><small>Retained in the register</small></div>
+      <div class="stat stat-accent"><span>Monthly contribution</span><strong>ETB 200</strong><small>Standard monthly amount</small></div>
+      <div class="stat"><span>Total cash received</span><strong id="dashboardCollected">—</strong><small>Recorded receipts only</small></div>
+      <div class="stat"><span>Outstanding contributions</span><strong id="dashboardOutstanding">—</strong><small>Finalized months only</small></div>
+    </div>
+    <div class="dashboard-lower">
+      <div class="dashboard-panel">
+        <div class="section-kicker">COLLECTION PERFORMANCE</div>
+        <h3>Recent collection trend</h3>
+        <p id="dashboardTrendNote" class="muted small">Recorded receipts by Ethiopian collection month.</p>
+        <div id="dashboardTrend" class="trend-chart" role="img" aria-label="Recent collection trend chart"><div class="chart-empty">Loading collection history…</div></div>
+      </div>
+      <aside class="dashboard-side">
+        <div class="section-kicker">EDIR IDENTITY</div>
+        <h3 class="identity-amharic">ኮንቤ አብሮ አደግ እድር</h3>
+        <div class="identity-logo"><span>ኩንቢ</span><small>Elephant trunk</small></div>
+        <p>The elephant’s trunk, <b>ኩንቢ</b>, is the emblem’s defining feature.</p>
+        <div class="identity-divider"></div>
+        <div class="identity-line"><span>English name</span><b>Konbe Abro Adeg Edir</b></div>
+        <div class="identity-line"><span>Current standard contribution</span><b>ETB 200 per month</b></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="membersSection" class="card hidden">
+    <div class="top">
+      <h2 class="page-title">Member Register</h2>
+      <div class="member-actions" id="memberActions">
+        <button id="addMemberButton">Add Member</button>
+        <button id="refreshButton" class="secondary">Refresh</button>
+      </div>
+    </div>
+    <div class="stats" id="memberSummaryStats" style="margin:14px 0 18px">
+      <div class="stat"><span>Total Members</span><strong id="memberTotalCount">—</strong></div>
+      <div class="stat"><span>Active Members</span><strong id="memberActiveCount">—</strong></div>
+      <div class="stat"><span>Exited Members</span><strong id="memberExitedCount">—</strong></div>
+    </div>
+    <div id="addMemberPanel" class="card panel hidden">
+      <h3>Add a new member</h3>
+      <form id="addMemberForm" class="controls">
+        <div class="field"><label>Full name</label><input id="newMemberName" type="text" maxlength="200" required style="width:280px"></div>
+        <div class="field"><label>Gender</label><select id="newMemberGender" style="min-width:180px"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+        <div class="field"><label>Phone number</label><input id="newMemberPhone" type="tel" maxlength="40" placeholder="Phone number" style="width:190px"></div>
+        <div class="field"><label>Joining date (Ethiopian)</label><div class="date-picker-wrap"><input id="newMemberJoinDate" type="text" placeholder="Choose Ethiopian date" readonly required><button type="button" class="calendar-trigger" id="newMemberJoinDateCalendar" aria-label="Choose joining date">▦</button></div></div>
+        <button id="saveMemberButton">Save Member</button>
+        <button id="cancelAddMemberButton" type="button" class="secondary">Cancel</button>
+      </form>
+      <p class="muted">Member ID is assigned automatically when saved. Joining date determines the first month for contribution obligations.</p>
+    </div>
+    <div id="editMemberPanel" class="card panel hidden">
+      <h3>Edit Member <span id="editingMemberCode" class="muted"></span></h3>
+      <form id="editMemberForm" class="controls">
+        <div class="field"><label>Full name</label><input id="editMemberName" type="text" maxlength="200" required style="width:280px"></div>
+        <div class="field"><label>Gender</label><select id="editMemberGender" style="min-width:180px"><option value="">Not specified</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+        <div class="field"><label>Phone number</label><input id="editMemberPhone" type="tel" maxlength="40" placeholder="Phone number" style="width:190px"></div>
+        <div class="field"><label>Joining date (Ethiopian)</label><div class="date-picker-wrap"><input id="editMemberJoinDate" type="text" placeholder="Not recorded" readonly><button type="button" class="calendar-trigger" id="editMemberJoinDateCalendar" aria-label="Choose joining date">▦</button></div></div>
+        <button id="saveMemberEditButton">Save Changes</button>
+        <button id="cancelMemberEditButton" type="button" class="secondary">Cancel</button>
+      </form>
+      <p class="muted">Member ID cannot be changed. Leave joining date blank if it is not known.</p>
+    </div>
+    <div id="memberProfilePanel" class="card panel hidden member-profile-panel">
+      <section class="member-profile-banner">
+        <div class="profile-banner-toolbar"><div><span class="profile-eyebrow">KONBE ABRO ADEG EDIR · MEMBER REGISTER</span><h3 id="memberProfileHeading">Member Profile</h3></div><button type="button" id="backToMemberListButton" class="profile-back-button">← Back to Members</button></div>
+        <div class="profile-identity"><div class="profile-avatar" id="profileMemberInitials" aria-hidden="true">—</div><div class="profile-identity-main"><h2 id="profileMemberName">—</h2><div class="profile-identity-meta"><span id="profileMemberCode">—</span><span class="profile-meta-separator">•</span><span id="profileMemberGender">—</span><span class="profile-meta-separator">•</span><span id="profileMemberPhone">—</span></div></div><span id="profileMembershipStatus" class="membership-status">Active</span></div>
+        <div class="profile-membership-band"><div class="profile-duration-block"><span>TIME IN THE EDIR</span><strong id="profileMembershipDuration">Not available</strong></div><div class="profile-date-block"><span>Joined on</span><strong id="profileMemberJoined">Not recorded</strong></div><div class="profile-date-block"><span>Left on</span><strong id="profileMemberExit">Not exited</strong></div></div>
+        <div class="profile-navigation"><button type="button" id="previousMemberProfileButton" class="profile-nav-button">← <span>Previous member</span></button><span id="profilePosition" class="profile-position">Member 1 of 104</span><button type="button" id="nextMemberProfileButton" class="profile-nav-button"><span>Next member</span> →</button></div>
+      </section>
+      <section class="profile-content">
+        <section class="profile-data-card profile-summary-card">
+          <div class="profile-data-heading"><div><span class="profile-section-kicker">FINANCIAL OVERVIEW</span><h3>Contribution Summary</h3><p>Current position based on recorded obligations and active allocations.</p></div><span class="profile-live-label">LIVE RECORD</span></div>
+          <div class="profile-finance-stats">
+            <div class="profile-finance-stat due"><span>Total contributions due</span><strong id="profileTotalDue">—</strong></div>
+            <div class="profile-finance-stat paid"><span>Total amount paid</span><strong id="profileTotalPaid">—</strong></div>
+            <div class="profile-finance-stat balance"><span>Outstanding balance</span><strong id="profileOutstanding">—</strong></div>
+            <div class="profile-finance-stat months"><span>Unpaid months</span><strong id="profileUnpaidMonths">—</strong></div>
+          </div>
+          <div class="profile-oldest-row"><span>Oldest unpaid Ethiopian month</span><strong id="profileOldestMonth">—</strong></div>
+        </section>
+
+        <details class="profile-accordion" id="profileMonthlyAccordion">
+          <summary><span class="profile-accordion-icon">01</span><span class="profile-accordion-title"><b>Monthly Contribution History</b><small>Month-by-month obligations, amounts paid and balances</small></span><span class="profile-expand-hint">Expand details</span></summary>
+          <div class="profile-accordion-body"><div class="profile-table-wrap"><table class="profile-data-table"><thead><tr><th>Ethiopian month</th><th>Amount due</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody id="profileMonthlyRows"><tr><td colspan="5">Loading monthly history…</td></tr></tbody></table></div></div>
+        </details>
+
+        <details class="profile-accordion" id="profilePaymentsAccordion">
+          <summary><span class="profile-accordion-icon">02</span><span class="profile-accordion-title"><b>Payment and Receipt History</b><small>Receipt date, collection month, allocation months and reversals</small></span><span class="profile-expand-hint">Expand details</span></summary>
+          <div class="profile-accordion-body"><div class="profile-table-wrap"><table class="profile-data-table"><thead><tr><th>Receipt number</th><th>Receipt date</th><th>Collection month</th><th>Months settled</th><th>Components</th><th>Total</th><th>Status / reason</th></tr></thead><tbody id="profilePaymentRows"><tr><td colspan="7">Loading receipt history…</td></tr></tbody></table></div></div>
+        </details>
+
+        <details class="profile-accordion" id="profileCommitteeAccordion">
+          <summary><span class="profile-accordion-icon">03</span><span class="profile-accordion-title"><b>Committee Review History</b><small>Defaults, referrals, decisions and follow-up remarks</small></span><span class="profile-expand-hint">Expand details</span></summary>
+          <div class="profile-accordion-body"><div class="profile-table-wrap"><table class="profile-data-table"><thead><tr><th>Review date</th><th>Default period</th><th>Missed months</th><th>Outstanding</th><th>Decision</th><th>Remarks / follow-up</th><th>Status</th></tr></thead><tbody id="profileCommitteeRows"><tr><td colspan="7">Loading committee history…</td></tr></tbody></table></div></div>
+        </details>
+
+        <details class="profile-accordion" id="profileOtherFinanceAccordion">
+          <summary><span class="profile-accordion-icon">04</span><span class="profile-accordion-title"><b>Other Financial Records</b><small>Registration fees, penalties, other payments and adjustments</small></span><span class="profile-expand-hint">Expand details</span></summary>
+          <div class="profile-accordion-body"><div class="profile-table-wrap"><table class="profile-data-table"><thead><tr><th>Receipt</th><th>Receipt date</th><th>Collection month</th><th>Component</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="profileOtherFinanceRows"><tr><td colspan="7">Loading other financial records…</td></tr></tbody></table></div></div>
+        </details>
+
+        <section class="profile-data-card profile-additional-card">
+          <div class="profile-data-heading"><div><span class="profile-section-kicker">MEMBER RECORD</span><h3>Additional Information</h3><p>Personal, historical and other non-financial information about this member.</p></div><span id="memberInformationCount" class="profile-count">0 entries</span></div>
+          <p id="memberProfileMessage" class="muted"></p><div id="memberInformationEntries"><p class="muted">Loading member information...</p></div>
+          <div class="profile-add-area"><button type="button" id="addMemberInformationButton" class="profile-add-button">＋ Add Information</button></div>
+          <div id="memberInformationFormPanel" class="card panel hidden" style="margin-top:14px"><h4 id="memberInformationFormHeading">Add Information</h4><form id="memberInformationForm" class="information-form">
+            <div class="field"><label for="memberInformationDate">Date (Ethiopian)</label><div class="date-picker-wrap"><input id="memberInformationDate" type="text" placeholder="Choose Ethiopian date" readonly required><button type="button" class="calendar-trigger" id="memberInformationDateCalendar" aria-label="Choose information date">▦</button></div></div>
+            <div class="field"><label for="memberInformationTitle">Title / category</label><input id="memberInformationTitle" type="text" maxlength="200" required placeholder="What is this information about?"></div>
+            <div class="field"><label for="memberInformationText">Information</label><textarea id="memberInformationText" maxlength="10000" required placeholder="Enter the information here..."></textarea></div>
+            <div class="controls"><button type="submit" id="saveMemberInformationButton">Save Information</button><button type="button" id="cancelMemberInformationButton" class="secondary">Cancel</button></div>
+          </form></div>
+        </section>
+
+        <section class="profile-statement-card">
+          <div><span class="profile-section-kicker">MEMBER REPORT</span><h3>Member Statement</h3><p>Printable consolidated financial and contribution history for this member.</p></div>
+          <button type="button" id="printMemberStatementButton" class="profile-statement-button">Print / Save as PDF</button>
+        </section>
+      </section>
+    </div>
+    <div id="memberListPanel">
+    <input id="memberSearch" type="search" placeholder="Search ID, name or phone number" style="width:100%;max-width:420px">
+    <p id="memberMessage"></p>
+    <div class="table-wrap">
+      <table style="min-width:950px">
+        <thead><tr><th>No.</th><th>Member ID</th><th>Full Name</th><th>Gender</th><th>Phone Number</th><th>Joining Date</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="memberRows"></tbody>
+      </table>
+    </div>
+    </div>
+  </section>
+
+  <section id="collectionSection" class="card hidden">
+    <div class="top">
+      <div>
+        <h2 class="page-title">Monthly Collection</h2>
+        <p class="muted">Prepare member assessments and cash entries, then finalize the batch.</p>
+      </div>
+      <b>Monthly contribution: ETB 200</b>
+    </div>
+
+    <div class="controls" style="margin:14px 0">
+      <div class="field">
+        <label>Month</label>
+        <select id="month"></select>
+      </div>
+      <div class="field">
+        <label>Ethiopian year</label>
+        <input id="year" type="number" min="2019" max="2100" style="width:115px">
+      </div>
+      <div id="collectionDateField" class="field hidden">
+        <label>Collection date (Ethiopian) <span class="required">*</span></label>
+        <div class="date-picker-wrap"><input id="collectionDate" type="text" placeholder="Choose Ethiopian date" readonly><button type="button" class="calendar-trigger" id="collectionDateCalendar" aria-label="Choose collection date">▦</button></div>
+      </div>
+      <button id="loadButton">Load month</button>
+    </div>
+
+    <p id="collectionMessage"></p>
+
+    <div id="editor" class="hidden">
+      <div class="top">
+        <p id="periodStatus" class="muted"></p>
+        <div class="controls">
+          <button id="openPeriodButton" class="success-btn">Open month</button>
+          <button id="closePeriodButton" class="success-btn">Finalize &amp; close month</button>
+          <button id="reopenPeriodButton" class="secondary">Reopen month</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">Applicable members<strong id="applicableCount">0</strong></div>
+        <div class="stat">Monthly obligations<strong id="monthlyTotal">ETB 0</strong></div>
+        <div class="stat"><span id="monthlyCashLabel">Monthly cash received</span><strong id="monthlyCashTotal">ETB 0</strong></div>
+        <div class="stat"><span id="totalCashLabel">Total cash received</span><strong id="cashTotal">ETB 0</strong></div>
+      </div>
+
+      <p class="notice">Monthly dues show previous outstanding arrears separately from the selected month's due. Each paying member receives one official receipt when the batch is finalized. Monthly contributions must be full ETB 200 units and are allocated to the oldest unpaid months first. Record assessed penalty, registration and other dues where applicable.</p>
+
+      <div class="controls" style="margin:12px 0">
+        <div class="controls" style="margin:12px 0;align-items:end">
+        <button type="button" id="downloadCollectionTemplateButton" class="secondary">Download Excel Template</button>
+        <div class="field"><label for="collectionExcelFile">Import Excel collection</label><input id="collectionExcelFile" type="file" accept=".xlsx,.xls" disabled></div>
+        <button type="button" id="previewCollectionImportButton" class="secondary" disabled>Preview Excel</button>
+        <span class="muted small" id="collectionImportStatus">Open the month before importing.</span>
+      </div>
+      <div id="collectionImportPreview" class="card panel hidden" style="margin:12px 0">
+        <div class="top"><div><h3 style="margin:0">Excel Import Preview</h3><p class="muted small" id="collectionImportSummary"></p></div><div class="controls"><button type="button" id="applyCollectionImportButton" class="success-btn" disabled>Apply valid rows</button><button type="button" id="cancelCollectionImportButton" class="secondary">Cancel</button></div></div>
+        <p class="notice small">Applying the file replaces cash amounts for all members in the current on-screen draft with the values in this workbook. Existing assessment entries are retained. Nothing is saved to the database until you select Save draft.</p>
+        <div class="table-wrap"><table style="min-width:950px"><thead><tr><th>Member ID</th><th>Member Name</th><th>Monthly</th><th>Penalty</th><th>Registration</th><th>Other</th><th>Total</th><th>Validation</th></tr></thead><tbody id="collectionImportPreviewRows"></tbody></table></div>
+      </div>
+      <button id="saveBatchDraftButton" class="secondary" disabled>Save draft</button>
+        <span id="batchDraftStatus" class="muted small">Save your entries before finalizing.</span>
+      </div>
+
+      <p class="monthly-group-note">
+        <b style="color:#245b99">Blue:</b> Dues &nbsp;
+        <b style="color:#9a6500">Amber:</b> Assessment &nbsp;
+        <b style="color:#168044">Green:</b> Cash received.
+      </p>
+
+      <div class="table-wrap" style="margin-top:12px">
+        <table style="min-width:2250px">
+          <thead>
+            <tr>
+              <th colspan="4"></th>
+              <th colspan="6" class="group-dues-head">DUES</th>
+              <th colspan="3" class="group-assess-head">ASSESSMENT</th>
+              <th colspan="6" class="group-cash-head">CASH RECEIVED</th>
+            </tr>
+            <tr>
+              <th>No.</th>
+              <th>Member ID</th>
+              <th>Full name</th>
+              <th>Status</th>
+              <th>Previous monthly arrears</th>
+              <th>Current month due</th>
+              <th>Total monthly due</th>
+              <th>Penalty due</th>
+              <th>Registration due</th>
+              <th>Other due</th>
+              <th>Assess penalty</th>
+              <th>Assess registration</th>
+              <th>Assess other</th>
+              <th>Cash monthly contribution</th>
+              <th>Cash penalty</th>
+              <th>Cash registration</th>
+              <th>Cash other</th>
+              <th>Other cash description</th>
+              <th>Total cash received</th>
+            </tr>
+          </thead>
+          <tbody id="collectionRows"></tbody>
+        </table>
+      </div>
+
+      <div class="small muted" style="margin-top:10px">Receipt number format: KAE-YYYYMMDD-001. Daily sequence starts at 001.</div>
+    </div>
+  </section>
+
+  <section id="paymentsSection" class="card hidden">
+    <div class="top">
+      <div>
+        <h2 class="page-title">Payment Register</h2>
+        <p class="muted">Search official receipts and review any reversals.</p>
+      </div>
+      <b>Cash only</b>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label>Receipt date month (Ethiopian)</label>
+        <select id="paymentMonthFilter">
+          <option value="1">መስከረም</option><option value="2">ጥቅምት</option><option value="3">ኅዳር</option><option value="4">ታኅሣሥ</option>
+          <option value="5">ጥር</option><option value="6">የካቲት</option><option value="7">መጋቢት</option><option value="8">ሚያዝያ</option>
+          <option value="9">ግንቦት</option><option value="10">ሰኔ</option><option value="11">ሐምሌ</option><option value="12">ነሐሴ</option>
+          <option value="all">All history</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Year</label>
+        <input id="paymentYearFilter" type="number" min="2019" max="2100" style="width:115px">
+      </div>
+      <div class="field">
+        <label>Search receipt or member</label>
+        <input id="paymentSearch" type="search" placeholder="Receipt, ID or name" style="width:250px">
+      </div>
+      <button id="refreshPaymentsButton" class="secondary">Refresh receipts</button>
+    </div>
+
+    <div class="stats payment-stats" aria-live="polite" style="margin:14px 0">
+      <div class="stat">Total receipts<strong id="paymentTotalCount">0</strong></div>
+      <div class="stat">Recorded receipts<strong id="paymentRecordedCount">0</strong></div>
+      <div class="stat">Reversed receipts<strong id="paymentReversedCount">0</strong></div>
+      <div class="stat">Net cash received<strong id="paymentNetCash">ETB 0</strong></div>
+    </div>
+
+    <p id="paymentsListMessage" class="muted"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt date</th>
+            <th>Collection month</th>
+            <th>Receipt</th>
+            <th>Member</th>
+            <th>Total</th>
+            <th>Monthly</th>
+            <th>Penalty</th>
+            <th>Registration</th>
+            <th>Other</th>
+            <th>Status / action</th>
+          </tr>
+        </thead>
+        <tbody id="paymentRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="arrearsSection" class="card hidden">
+    <div class="top">
+      <div>
+        <h2 class="page-title">Arrears Summary</h2>
+        <p class="muted">Outstanding contributions from finalized collection months.</p>
+      </div>
+      <button id="refreshArrearsButton">Refresh arrears</button>
+    </div>
+
+    <div class="controls" style="margin:12px 0">
+      <div class="field">
+        <label for="arrearsSearch">Search member</label>
+        <input id="arrearsSearch" type="search" placeholder="Member ID or name" style="width:100%;max-width:360px">
+      </div>
+    </div>
+
+    <p id="arrearsMessage" class="muted"></p>
+
+    <div class="stats">
+      <div class="stat">Members with arrears<strong id="arrearsMembersCount">0</strong></div>
+      <div class="stat">Outstanding months<strong id="arrearsMonthsCount">0</strong></div>
+      <div class="stat">Outstanding balance<strong id="arrearsBalance">ETB 0</strong></div>
+      <div class="stat">Unapplied monthly credit<strong id="arrearsUnappliedCredit">ETB 0</strong></div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:14px">
+      <table>
+        <thead>
+          <tr>
+            <th>Member ID</th>
+            <th>Member name</th>
+            <th>Status</th>
+            <th>Unpaid months</th>
+            <th>Outstanding balance</th>
+            <th>Oldest unpaid month</th>
+            <th>Last month settled</th>
+          </tr>
+        </thead>
+        <tbody id="arrearsRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="reportsSection" class="card hidden">
+    <div class="top"><div><h2 class="page-title">Reports &amp; Export</h2><p class="muted">Prepare collection, member history, arrears and committee review reports.</p></div></div>
+    <div class="card panel"><div class="controls">
+      <div class="field"><label>Report type</label><select id="reportType"><option value="collections">Monthly collection summary</option><option value="member">Member contribution / payment history</option><option value="arrears">Outstanding contributions / arrears</option><option value="committee">Committee default / review history</option></select></div>
+      <div class="field"><label>From month</label><select id="reportFromMonth"></select></div>
+      <div class="field"><label>From year (Ethiopian)</label><select id="reportFromYear"></select></div>
+      <div class="field"><label>To month</label><select id="reportToMonth"></select></div>
+      <div class="field"><label>To year (Ethiopian)</label><select id="reportToYear"></select></div>
+      <div class="field" id="reportMemberField"><label>Member (optional)</label><select id="reportMember"><option value="">All members</option></select></div>
+      <button id="runReportButton">Generate report</button>
+    </div><p class="muted small" id="reportFilterNote">Date range applies to receipt dates. Only recorded receipts are included in collection totals.</p></div>
+    <p id="reportMessage" class="muted"></p>
+    <div id="reportOutput" class="hidden"><div class="top" style="margin:10px 0"><div><h3 id="reportTitle" style="margin:0">Report</h3><p id="reportSubtitle" class="muted small"></p></div><div class="controls"><button id="exportCsvButton">Export for Excel (CSV)</button><button id="exportPdfButton" class="secondary">Export PDF / Print</button></div></div>
+    <div class="stats" id="reportStats"></div><div class="table-wrap" style="margin-top:12px"><table style="min-width:900px"><thead id="reportHead"></thead><tbody id="reportRows"></tbody></table></div></div>
+  </section>
+
+  <section id="committeeSection" class="card hidden">
+    <div class="top">
+      <div>
+        <h2 class="page-title">Committee Review</h2>
+        <p class="muted">Members flagged after three consecutive missed applicable months.</p>
+      </div>
+      <div class="controls">
+        <label for="committeeStatusFilter">Show</label>
+        <select id="committeeStatusFilter">
+          <option value="pending">Pending reviews</option>
+          <option value="decided">Decided – awaiting settlement</option>
+          <option value="resolved">Resolved history</option>
+          <option value="all">All review history</option>
+        </select>
+        <button id="generateReviewsButton">Check for reviews</button>
+      </div>
+    </div>
+
+    <div class="stats" style="margin:14px 0">
+      <div class="stat"><span>Pending reviews</span><strong id="committeePendingCount">0</strong></div>
+      <div class="stat"><span>Decided cases</span><strong id="committeeDecidedCount">0</strong></div>
+      <div class="stat"><span>Resolved cases</span><strong id="committeeResolvedCount">0</strong></div>
+    </div>
+    <div class="controls" style="margin:12px 0">
+      <div class="field" style="min-width:240px;flex:1">
+        <label for="committeeSearch">Search member</label>
+        <input id="committeeSearch" type="search" placeholder="Member ID or name">
+      </div>
+    </div>
+
+    <p class="notice">Pending reviews require attention. Decided cases remain active until all outstanding monthly contributions are settled. Resolved cases stay in the member's permanent default history.</p>
+    <p id="committeeMessage" class="muted"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Review date</th>
+            <th>Default period</th>
+            <th>Missed months</th>
+            <th>Outstanding balance</th>
+            <th>Last payment</th>
+            <th>Status</th>
+            <th>Resolved date</th>
+            <th>Decision / action</th>
+          </tr>
+        </thead>
+        <tbody id="committeeRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="auditSection" class="card hidden">
+    <div class="top"><div><h2 class="page-title">Audit Trail</h2><p class="muted">Review recorded changes to important Edir records. Audit entries are read-only.</p></div><button id="refreshAuditButton" class="secondary">Refresh</button></div>
+    <div class="controls" style="margin:12px 0">
+      <div class="field"><label for="auditTableFilter">Record type</label><select id="auditTableFilter"><option value="">All record types</option></select></div>
+      <div class="field"><label for="auditActionFilter">Action</label><select id="auditActionFilter"><option value="">All actions</option><option value="INSERT">Create</option><option value="UPDATE">Update</option><option value="DELETE">Delete</option></select></div>
+      <div class="field"><label for="auditSearch">Search</label><input id="auditSearch" type="search" placeholder="Member name or record type"></div>
+    </div>
+    <p id="auditMessage" class="muted"></p>
+    <div class="table-wrap"><table style="min-width:1100px"><thead><tr><th>Date and time</th><th>Record type</th><th>Member</th><th>Action</th><th>Changed by</th><th>Previous / new values</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+    <p id="auditCount" class="muted small"></p>
+  </section>
+</section>
+</main>
+
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="modalTitle">Notice</h3>
+    <div id="modalText"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+'use strict';const SUPABASE_URL='https://eyxqqfbjfxzxrkbzoesp.supabase.co',
+SUPABASE_KEY='sb_publishable_pfOfWQyDEgNTXZzEV0YJ_A_BSX0TFqI',
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),
+$=id=>document.getElementById(id);
+
+let members=[],membersLoaded=false,period=null,records=[],paymentData=[],arrearsData=[],reviewData=[],receiptLimits=new Map(),periodPayments=[],paymentFilterInitialized=false,batchDirty=false,auditData=[],currentUserId='';
+
+const msg=(id,s,c='')=>{
+  if(c==='error'||c==='success'||c==='warning'||c==='info'){
+    $(id).textContent='';
+    $(id).className='muted';
+    notify(s,c);
+    return;
+  }
+  $(id).textContent=translateAppText(s);
+  $(id).className=c;
+},
+money=n=>'ETB '+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}),
+num=v=>{let n=Number(v);return Number.isFinite(n)&&n>=0?n:0};
+
+function localDateString(d=new Date()){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+const ETH_MONTHS=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
+function ethYearStart(y){
+  let d=new Date(Date.UTC(2026,8,11)),cy=2019;
+  while(cy<y){d.setUTCDate(d.getUTCDate()+(cy%4===3?366:365));cy++;}
+  while(cy>y){cy--;d.setUTCDate(d.getUTCDate()-(cy%4===3?366:365));}
+  return d;
+}
+function ethParts(iso){
+  let p=String(iso).slice(0,10).split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+  let y=2019,start=ethYearStart(y);
+  while(d>=new Date(start.getTime()+(y%4===3?366:365)*86400000)){start.setUTCDate(start.getUTCDate()+(y%4===3?366:365));y++;}
+  while(d<start){y--;start=ethYearStart(y);}
+  let days=Math.floor((d-start)/86400000);
+  return [y,Math.floor(days/30)+1,days%30+1];
+}
+function ethToGregorian(y,m,day=1){
+  let maxDay=m===13?(y%4===3?6:5):30;
+  if(m<1||m>13||day<1||day>maxDay)throw new Error('Invalid Ethiopian date.');
+  let d=ethYearStart(y);d.setUTCDate(d.getUTCDate()+(m-1)*30+day-1);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+}
+function parseEthDate(v){
+  let p=String(v||'').trim().replaceAll('-','/').replaceAll('.','/').split('/');
+  if(p.length!==3 || p.some(x=>x.trim()==='' || !Number.isFinite(Number(x)))) return '';
+  try{return ethToGregorian(Number(p[2]),Number(p[1]),Number(p[0]));}catch(e){return '';}
+}
+function ethDateInput(v){
+  if(!v)return '';
+  let [y,m,d]=ethParts(String(v).slice(0,10));
+  return `${d}/${m}/${y}`;
+}
+function ethCollectionPeriodParts(v){
+  let [y,m]=ethParts(v);
+  return m===13?[y+1,1]:[y,m];
+}
+function displayDate(v){
+  if(!v)return '—';
+  let [y,m,d]=ethParts(String(v).slice(0,10));
+  return `${d} ${ETH_MONTHS[m-1]} ${y} ዓ.ም.`;
+}
+function addisDateString(value=new Date()){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
+ const p=Object.fromEntries(parts.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+ return `${p.year}-${p.month}-${p.day}`;
+}
+function membershipDuration(startValue,endValue){
+ if(!startValue)return 'Not available';
+ const startParts=String(startValue).slice(0,10).split('-').map(Number),endParts=String(endValue||addisDateString()).slice(0,10).split('-').map(Number);
+ if(startParts.length!==3||endParts.length!==3||[...startParts,...endParts].some(x=>!Number.isFinite(x)))return 'Not available';
+ const start=new Date(Date.UTC(startParts[0],startParts[1]-1,startParts[2])),end=new Date(Date.UTC(endParts[0],endParts[1]-1,endParts[2]));
+ if(end<start)return 'Check dates';
+ const addMonths=(date,n)=>{const first=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+n,1));const last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();return new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),Math.min(date.getUTCDate(),last)));};
+ let years=0,months=0;
+ while(addMonths(start,(years+1)*12)<=end)years++;
+ while(addMonths(start,years*12+months+1)<=end)months++;
+ const days=Math.floor((end-addMonths(start,years*12+months))/86400000);
+ const parts=[];
+ if(years)parts.push(years+' '+(years===1?'year':'years'));
+ if(months)parts.push(months+' '+(months===1?'month':'months'));
+ if(days||!parts.length)parts.push(days+' '+(days===1?'day':'days'));
+ return parts.join(', ');
+}
+function monthName(y,m){return `${ETH_MONTHS[m-1]||'Unknown'} ${y}`;}
+
+function attachEthDatePicker(inputId,buttonId){
+  const input=$(inputId),trigger=$(buttonId),wrap=input.parentElement;
+  let visible=false,viewYear=ethParts(localDateString())[0],viewMonth=ethParts(localDateString())[1];
+  const panel=document.createElement('div');
+  panel.className='eth-calendar hidden';
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-label','Ethiopian calendar');
+  wrap.appendChild(panel);
+  function render(){
+    panel.replaceChildren();
+    const head=document.createElement('div');head.className='eth-calendar-head';
+    const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Previous month');
+    prev.onclick=()=>{if(viewMonth===1){viewMonth=13;viewYear--;}else viewMonth--;render();};
+    const title=document.createElement('div');title.className='eth-calendar-title';title.textContent=`${ETH_MONTHS[viewMonth-1]} ${viewYear} ዓ.ም.`;
+    const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Next month');
+    next.onclick=()=>{if(viewMonth===13){viewMonth=1;viewYear++;}else viewMonth++;render();};
+    head.append(prev,title,next);panel.appendChild(head);
+    const grid=document.createElement('div');grid.className='eth-calendar-grid';
+    ['እ','ሰ','ማ','ረ','ሐ','ዓ','ቅ'].forEach(day=>{const b=document.createElement('button');b.type='button';b.className='weekday';b.textContent=day;b.disabled=true;grid.appendChild(b);});
+    const start=ethToGregorian(viewYear,viewMonth,1);
+    const offset=new Date(start+'T00:00:00Z').getUTCDay();
+    const max=viewMonth===13?(viewYear%4===3?6:5):30;
+    for(let i=0;i<offset;i++){const blank=document.createElement('span');grid.appendChild(blank);}
+    const selected=parseEthDate(input.value),today=localDateString();
+    for(let day=1;day<=max;day++){
+      const b=document.createElement('button');b.type='button';b.textContent=day;
+      const iso=ethToGregorian(viewYear,viewMonth,day);
+      if(iso===selected)b.classList.add('selected');
+      if(iso===today)b.classList.add('today');
+      b.onclick=()=>{input.value=`${day}/${viewMonth}/${viewYear}`;input.dispatchEvent(new Event('input',{bubbles:true}));panel.classList.add('hidden');visible=false;};
+      grid.appendChild(b);
+    }
+    panel.appendChild(grid);
+    const foot=document.createElement('div');foot.className='eth-calendar-foot';
+    const hint=document.createElement('span');hint.textContent='Select a day';
+    const todayBtn=document.createElement('button');todayBtn.type='button';todayBtn.textContent='Today';
+    todayBtn.onclick=()=>{const p=ethParts(localDateString());viewYear=p[0];viewMonth=p[1];input.value=ethDateInput(localDateString());input.dispatchEvent(new Event('input',{bubbles:true}));panel.classList.add('hidden');visible=false;};
+    foot.append(hint,todayBtn);panel.appendChild(foot);
+  }
+  function open(){
+    const parsed=parseEthDate(input.value),parts=parsed?ethParts(parsed):ethParts(localDateString());
+    viewYear=parts[0];viewMonth=parts[1];render();panel.classList.remove('hidden');visible=true;
+  }
+  trigger.onclick=()=>{if(visible){panel.classList.add('hidden');visible=false;}else open();};
+  input.onclick=open;
+  input.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+}
+
+
+function showModal(title,text,buttons=[{label:'OK',kind:'primary'}]){
+  return new Promise(resolve=>{
+    $('modalTitle').textContent=translateAppText(title);
+    $('modalText').textContent=translateAppText(text);
+    $('modalActions').replaceChildren();
+    buttons.forEach((x,i)=>{
+      let b=document.createElement('button');
+      b.textContent=translateAppText(x.label);
+      b.className=x.kind==='secondary'?'secondary':x.kind==='danger'?'danger':'';
+      b.onclick=()=>{
+        $('modalBackdrop').classList.add('hidden');
+        resolve(x.value??(i===0));
+      };
+      $('modalActions').appendChild(b);
+    });
+    $('modalBackdrop').classList.remove('hidden');
+  });
+}
+
+function notify(text,kind='success'){
+  showModal(kind==='error'?'Error':kind==='warning'?'Please note':kind==='info'?'Information':'Completed',text);
+}
+
+function errText(e){
+  return e?.message||String(e||'Unknown error');
+}
+
+function renderDashboardTrend(rows){
+  const host=$('dashboardTrend');host.replaceChildren();
+  if(!rows.length){host.innerHTML='<div class="chart-empty">No recorded collection history yet.</div>';return;}
+  const max=Math.max(1,...rows.map(x=>x.amount));
+  rows.forEach(x=>{
+    const col=document.createElement('div');col.className='trend-column';
+    const value=document.createElement('div');value.className='trend-value';value.textContent=money(x.amount);
+    const wrap=document.createElement('div');wrap.className='trend-bar-wrap';
+    const bar=document.createElement('div');bar.className='trend-bar';bar.style.height=Math.max(3,(x.amount/max)*100)+'%';bar.title=x.label+': '+money(x.amount);
+    wrap.appendChild(bar);
+    const label=document.createElement('div');label.className='trend-label';label.textContent=x.label;
+    col.append(value,wrap,label);host.appendChild(col);
+  });
+}
+async function loadDashboardCounts(){
+  const [a,b,c,payments,arrears,periods]=await Promise.all([
+    db.from('members').select('id',{count:'exact',head:true}),
+    db.from('members').select('id',{count:'exact',head:true}).eq('status','active'),
+    db.from('members').select('id',{count:'exact',head:true}).eq('status','inactive'),
+    db.from('member_payments').select('amount_received,collection_period_id').eq('status','recorded').limit(5000),
+    db.rpc('get_member_arrears_summary'),
+    db.from('collection_periods').select('id,collection_year,collection_month').eq('status','closed').order('collection_year',{ascending:false}).order('collection_month',{ascending:false}).limit(6)
+  ]);
+  if(a.error||b.error||c.error){
+    $('totalMembers').textContent=$('activeMembers').textContent=$('inactiveMembers').textContent='—';
+  }else{
+    $('totalMembers').textContent=a.count??0;$('activeMembers').textContent=b.count??0;$('inactiveMembers').textContent=c.count??0;
+  }
+  if(payments.error){$('dashboardCollected').textContent='—';renderDashboardTrend([]);}
+  else{
+    const all=payments.data||[],total=all.reduce((sum,p)=>sum+num(p.amount_received),0);
+    $('dashboardCollected').textContent=money(total);
+    const periodIds=[...new Set(all.map(p=>p.collection_period_id).filter(Boolean))];
+    let periodRows=[];
+    if(periodIds.length){const q=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',periodIds);if(!q.error)periodRows=q.data||[];}
+    const periodMap=new Map(periodRows.map(p=>[p.id,p]));
+    const sums=new Map();
+    all.forEach(p=>{const cp=periodMap.get(p.collection_period_id);if(!cp)return;const key=cp.collection_year+'-'+cp.collection_month;sums.set(key,(sums.get(key)||0)+num(p.amount_received));});
+    let trend=(periods.data||[]).slice().reverse().map(cp=>({label:monthName(cp.collection_year,cp.collection_month),amount:sums.get(cp.collection_year+'-'+cp.collection_month)||0}));
+    renderDashboardTrend(trend);
+  }
+  if(arrears.error)$('dashboardOutstanding').textContent='—';
+  else $('dashboardOutstanding').textContent=money((arrears.data||[]).reduce((sum,x)=>sum+Math.max(0,num(x.outstanding_balance)),0));
+}
+
+async function loadMembers(){
+  msg('memberMessage','Loading members...');
+  let {data,error}=await db.from('members').select('id,member_code,full_name,gender,phone_number,status,joined_on,deactivated_at').order('member_code');
+  if(error){msg('memberMessage','Could not load members: '+error.message,'error');return;}
+  members=data||[];membersLoaded=true;
+  await loadDashboardCounts();renderMembers();
+  msg('memberMessage',members.length+' member records loaded.','success');
+}
+
+function renderMembers(){
+  const q=$('memberSearch').value.toLowerCase().trim(),tb=$('memberRows');
+  tb.replaceChildren();
+  const active=members.filter(m=>m.status==='active').length;
+  $('memberTotalCount').textContent=members.length;
+  $('memberActiveCount').textContent=active;
+  $('memberExitedCount').textContent=members.length-active;
+  members.filter(m=>[m.member_code,m.full_name,m.phone_number].some(v=>String(v||'').toLowerCase().includes(q))).forEach((m,i)=>{
+    const tr=document.createElement('tr');
+    [i+1,m.member_code,m.full_name,m.gender||'—',m.phone_number||'—',displayDate(m.joined_on),m.status==='active'?'Active':'Exited'].forEach(v=>{
+      const td=document.createElement('td');td.textContent=v??'';tr.appendChild(td);
+    });
+    const td=document.createElement('td');
+    const view=document.createElement('button');view.className='secondary';view.textContent='View Profile';view.onclick=()=>openMemberProfile(m);td.appendChild(view);
+    const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.style.marginLeft='6px';edit.onclick=()=>editMember(m);td.appendChild(edit);
+    if(m.status==='active'){const b=document.createElement('button');b.className='danger';b.textContent='Deactivate';b.style.marginLeft='6px';b.onclick=()=>deactivateMember(m);td.appendChild(b);}
+    tr.appendChild(td);tb.appendChild(tr);
+  });
+}
+
+
+let selectedProfileMember=null;
+function memberNameInitials(fullName){const parts=String(fullName||'').trim().split(/\s+/u).filter(Boolean);return parts.length>=2?Array.from(parts[0])[0]+Array.from(parts[1])[0]:(parts[0]?Array.from(parts[0])[0]:'—');}
+async function openMemberProfile(m){
+ selectedProfileMember=m;$('addMemberPanel').classList.add('hidden');$('editMemberPanel').classList.add('hidden');$('memberSummaryStats').classList.add('hidden');$('memberListPanel').classList.add('hidden');$('memberProfilePanel').classList.remove('hidden');$('memberActions').classList.add('hidden');
+ $('memberProfileHeading').textContent='Member Profile';$('profileMemberInitials').textContent=memberNameInitials(m.full_name);$('profileMemberCode').textContent=m.member_code||'—';$('profileMemberName').textContent=m.full_name||'—';$('profileMemberGender').textContent=m.gender||'—';$('profileMemberPhone').textContent=m.phone_number||'—';
+ const isActive=m.status==='active',exitDate=m.deactivated_at?addisDateString(m.deactivated_at):null,endDate=isActive?addisDateString():exitDate;
+ $('profileMembershipStatus').textContent=isActive?'Active':'Exited';$('profileMembershipStatus').classList.toggle('exited',!isActive);
+ $('profileMemberJoined').textContent=translateAppText(m.joined_on?displayDate(m.joined_on):'Not recorded');
+ $('profileMemberExit').textContent=translateAppText(isActive?'Not exited':(exitDate?displayDate(exitDate):'Not recorded'));
+ $('profileMembershipDuration').textContent=translateAppText(m.joined_on?membershipDuration(m.joined_on,endDate):'Not available');
+ const idx=members.findIndex(x=>x.id===m.id);$('profilePosition').textContent='Member '+(idx+1)+' of '+members.length;
+ $('previousMemberProfileButton').disabled=idx<=0;$('nextMemberProfileButton').disabled=idx<0||idx>=members.length-1;
+ resetMemberInformationForm();await Promise.all([loadMemberInformation(),loadMemberProfileFinancials()]);
+}
+async function navigateMemberProfile(step){
+ if(!selectedProfileMember)return;
+ const idx=members.findIndex(x=>x.id===selectedProfileMember.id),next=members[idx+step];
+ if(next)await openMemberProfile(next);
+}
+function closeMemberProfile(){selectedProfileMember=null;$('memberProfilePanel').classList.add('hidden');$('memberSummaryStats').classList.remove('hidden');$('memberListPanel').classList.remove('hidden');$('memberActions').classList.remove('hidden');}
+function resetMemberInformationForm(){$('memberInformationForm').reset();$('memberInformationForm').dataset.entryId='';$('memberInformationDate').value=ethDateInput(localDateString());$('memberInformationFormHeading').textContent='Add Information';$('saveMemberInformationButton').textContent='Save Information';$('memberInformationFormPanel').classList.add('hidden');}
+function profileCell(row,value){
+ const td=document.createElement('td');td.textContent=value??'—';row.appendChild(td);return td;
+}
+function profileEmptyRow(id,colspan,message){
+ const body=$(id);body.replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=colspan;td.textContent=message;tr.appendChild(td);body.appendChild(tr);
+}
+function profileStatusLabel(status){
+ return ({active:'Active',inactive:'Inactive',recorded:'Recorded',reversed:'Reversed',pending:'Pending',decided:'Decided',resolved:'Resolved',cancelled:'Cancelled'})[status]||status||'—';
+}
+async function loadMemberProfileFinancials(){
+ if(!selectedProfileMember)return;
+ const memberId=selectedProfileMember.id;
+ try{
+  const [obRes,payRes,reviewRes]=await Promise.all([
+   db.from('member_contribution_obligations').select('id,contribution_year,contribution_month,amount_due,status').eq('member_id',memberId).order('contribution_year',{ascending:true}).order('contribution_month',{ascending:true}),
+   db.from('member_payments').select('id,member_id,collection_period_id,receipt_number,payment_date,amount_received,monthly_contribution_amount,penalty_amount,registration_amount,other_amount,other_note,status,reversal_reason').eq('member_id',memberId).order('payment_date',{ascending:false}).limit(2000),
+   db.from('committee_reviews').select('id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,status,decision,decision_date,resolved_at,remarks').eq('member_id',memberId).order('review_date',{ascending:false}).limit(500)
+  ]);
+  if(obRes.error)throw obRes.error;if(payRes.error)throw payRes.error;if(reviewRes.error)throw reviewRes.error;
+  const obligations=obRes.data||[],payments=payRes.data||[],reviews=reviewRes.data||[];
+  const obligationIds=obligations.map(o=>o.id),paymentIds=payments.map(p=>p.id);
+  let allocations=[];
+  if(obligationIds.length){
+   const a=await db.from('payment_allocations').select('payment_id,obligation_id,amount_allocated,status').in('obligation_id',obligationIds);
+   if(a.error)throw a.error;allocations=a.data||[];
+  }
+  let periods=[];
+  const periodIds=[...new Set(payments.map(p=>p.collection_period_id).filter(Boolean))];
+  if(periodIds.length){
+   const cp=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',periodIds);
+   if(cp.error)throw cp.error;periods=cp.data||[];
+  }
+  const periodMap=new Map(periods.map(p=>[p.id,monthName(p.collection_year,p.collection_month)]));
+  const obligationMap=new Map(obligations.map(o=>[o.id,o]));
+  const paidByObligation=new Map(),allocationsByPayment=new Map();
+  allocations.forEach(a=>{
+   if(a.status==='active')paidByObligation.set(a.obligation_id,(paidByObligation.get(a.obligation_id)||0)+num(a.amount_allocated));
+   if(!allocationsByPayment.has(a.payment_id))allocationsByPayment.set(a.payment_id,[]);
+   allocationsByPayment.get(a.payment_id).push(a);
+  });
+  const activeObligations=obligations.filter(o=>o.status==='active');
+  const totalDue=activeObligations.reduce((sum,o)=>sum+num(o.amount_due),0);
+  const totalPaid=payments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.monthly_contribution_amount),0);
+  const outstanding=activeObligations.reduce((sum,o)=>sum+Math.max(0,num(o.amount_due)-(paidByObligation.get(o.id)||0)),0);
+  const unpaid=activeObligations.filter(o=>num(o.amount_due)-(paidByObligation.get(o.id)||0)>0);
+  $('profileTotalDue').textContent=money(totalDue);$('profileTotalPaid').textContent=money(totalPaid);
+  $('profileOutstanding').textContent=money(outstanding);$('profileUnpaidMonths').textContent=unpaid.length;
+  const oldest=unpaid[0];$('profileOldestMonth').textContent=oldest?monthName(oldest.contribution_year,oldest.contribution_month):'—';
+
+  const monthlyBody=$('profileMonthlyRows');monthlyBody.replaceChildren();
+  if(!obligations.length)profileEmptyRow('profileMonthlyRows',5,'No monthly contribution obligations recorded.');
+  else obligations.forEach(o=>{
+   const tr=document.createElement('tr'),paid=o.status==='active'?Math.min(num(o.amount_due),paidByObligation.get(o.id)||0):0,
+   balance=o.status==='active'?Math.max(0,num(o.amount_due)-paid):0;
+   profileCell(tr,monthName(o.contribution_year,o.contribution_month));profileCell(tr,money(o.amount_due));profileCell(tr,money(paid));profileCell(tr,money(balance));profileCell(tr,profileStatusLabel(balance>0?'Outstanding':o.status==='active'?'Settled':o.status));
+   monthlyBody.appendChild(tr);
+  });
+
+  const paymentBody=$('profilePaymentRows');paymentBody.replaceChildren();
+  const otherBody=$('profileOtherFinanceRows');otherBody.replaceChildren();
+  if(!payments.length){profileEmptyRow('profilePaymentRows',7,'No payment receipts recorded for this member.');profileEmptyRow('profileOtherFinanceRows',7,'No other financial records recorded.');}
+  else{
+   payments.forEach(p=>{
+    const tr=document.createElement('tr'),monthLabel=periodMap.get(p.collection_period_id)||'—';
+    const allocated=(allocationsByPayment.get(p.id)||[]).filter(a=>num(a.amount_allocated)>0).map(a=>{
+     const o=obligationMap.get(a.obligation_id);return o?monthName(o.contribution_year,o.contribution_month)+' ('+money(a.amount_allocated)+')':null;
+    }).filter(Boolean);
+    profileCell(tr,p.receipt_number);profileCell(tr,displayDate(p.payment_date));profileCell(tr,monthLabel);profileCell(tr,allocated.length?allocated.join(', '):'—');
+    profileCell(tr,['Monthly '+money(p.monthly_contribution_amount),'Penalty '+money(p.penalty_amount),'Registration '+money(p.registration_amount),'Other '+money(p.other_amount)].filter((x,i)=>[p.monthly_contribution_amount,p.penalty_amount,p.registration_amount,p.other_amount][i]>0).join(' · ')||'—');
+    profileCell(tr,money(p.amount_received));profileCell(tr,p.status==='reversed'?'Reversed: '+(p.reversal_reason||'Reason not recorded'):profileStatusLabel(p.status));paymentBody.appendChild(tr);
+    [['Penalty',p.penalty_amount,''],['Registration fee',p.registration_amount,''],['Other payment',p.other_amount,p.other_note||'']].forEach(([component,amount,description])=>{
+     if(num(amount)<=0)return;const otr=document.createElement('tr');profileCell(otr,p.receipt_number);profileCell(otr,displayDate(p.payment_date));profileCell(otr,monthLabel);profileCell(otr,component);profileCell(otr,description||'—');profileCell(otr,money(amount));profileCell(otr,profileStatusLabel(p.status));otherBody.appendChild(otr);
+    });
+   });
+   if(!otherBody.children.length)profileEmptyRow('profileOtherFinanceRows',7,'No penalties, registration fees or other payments recorded.');
+  }
+
+  const reviewBody=$('profileCommitteeRows');reviewBody.replaceChildren();
+  if(!reviews.length)profileEmptyRow('profileCommitteeRows',7,'No committee review history recorded.');
+  else reviews.forEach(r=>{
+   const tr=document.createElement('tr'),start=r.default_start_year&&r.default_start_month?monthName(r.default_start_year,r.default_start_month):'—',
+   end=r.default_end_year&&r.default_end_month?monthName(r.default_end_year,r.default_end_month):'—',
+   range=start===end?start:start+' – '+end;
+   profileCell(tr,displayDate(r.review_date));profileCell(tr,range);profileCell(tr,r.missed_months);profileCell(tr,money(r.outstanding_balance));profileCell(tr,r.decision||'—');profileCell(tr,r.remarks||'—');profileCell(tr,profileStatusLabel(r.status));reviewBody.appendChild(tr);
+  });
+ }catch(error){
+  ['profileMonthlyRows','profilePaymentRows','profileCommitteeRows','profileOtherFinanceRows'].forEach((id,i)=>profileEmptyRow(id,[5,7,7,7][i], 'Unable to load this section: '+errText(error)));
+  $('profileTotalDue').textContent=$('profileTotalPaid').textContent=$('profileOutstanding').textContent=$('profileUnpaidMonths').textContent='—';
+  $('profileOldestMonth').textContent='Unable to calculate';
+ }
+}
+function printMemberStatement(){
+ if(!selectedProfileMember)return;
+ const m=selectedProfileMember;
+ const panel=$('memberProfilePanel'),printWindow=window.open('','_blank','width=1100,height=800');
+ if(!printWindow){notify('Please allow pop-ups to print the member statement.','warning');return;}
+ const clone=panel.cloneNode(true);
+ clone.querySelector('.profile-additional-card')?.remove();clone.querySelector('.profile-statement-card')?.remove();
+ clone.querySelectorAll('button,.profile-navigation,#memberInformationFormPanel,.profile-add-area').forEach(x=>x.remove());
+ clone.querySelectorAll('details').forEach(x=>x.open=true);
+ const styles=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+ printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Member Statement - '+m.member_code+'</title><style>'+styles+'body{background:#fff;padding:20px}.member-profile-panel{box-shadow:none}.profile-content{padding:12px}.profile-accordion{break-inside:avoid}table{min-width:0;width:100%}@media print{button{display:none!important}}</style></head><body></body></html>');
+ printWindow.document.body.appendChild(clone);
+ printWindow.document.close();printWindow.focus();setTimeout(()=>printWindow.print(),400);
+}
+async function loadMemberInformation(){
+ if(!selectedProfileMember)return;$('memberProfileMessage').textContent=translateAppText('Loading member information...');
+ const {data,error}=await db.from('member_information_log').select('id,information_date,title,information,created_at,updated_at').eq('member_id',selectedProfileMember.id).order('information_date',{ascending:false}).order('created_at',{ascending:false});
+ if(error){$('memberProfileMessage').textContent=translateAppText('Could not load member information: '+error.message);return;}
+ const host=$('memberInformationEntries');host.replaceChildren();const rows=data||[];$('memberInformationCount').textContent=rows.length+' '+(rows.length===1?'entry':'entries');
+ if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No additional information has been recorded for this member.';host.appendChild(empty);}
+ rows.forEach(entry=>{const card=document.createElement('article');card.className='information-entry';const head=document.createElement('div');head.className='information-entry-head';const subject=document.createElement('div');const title=document.createElement('h4');title.textContent=entry.title;const date=document.createElement('div');date.className='muted small';date.textContent=displayDate(entry.information_date);subject.append(title,date);const actions=document.createElement('div');actions.className='controls';const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>editMemberInformation(entry);const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>deleteMemberInformation(entry);actions.append(edit,del);head.append(subject,actions);const body=document.createElement('p');body.textContent=entry.information;card.append(head,body);host.appendChild(card);});
+ $('memberProfileMessage').textContent=translateAppText('Information entries: ')+rows.length;
+}
+function editMemberInformation(entry){$('memberInformationForm').dataset.entryId=entry.id;$('memberInformationDate').value=ethDateInput(entry.information_date);$('memberInformationTitle').value=entry.title;$('memberInformationText').value=entry.information;$('memberInformationFormHeading').textContent='Edit Information';$('saveMemberInformationButton').textContent='Save Changes';$('memberInformationFormPanel').classList.remove('hidden');$('memberInformationTitle').focus();}
+async function saveMemberInformation(e){
+ e.preventDefault();if(!selectedProfileMember)return;const date=parseEthDate($('memberInformationDate').value),title=$('memberInformationTitle').value.trim(),information=$('memberInformationText').value.trim();if(!date||!title||!information){notify('Please enter a valid date, title and information.','warning');return;}
+ const b=$('saveMemberInformationButton');b.disabled=true;try{const entryId=$('memberInformationForm').dataset.entryId,payload={member_id:selectedProfileMember.id,information_date:date,title,information};const result=entryId?await db.from('member_information_log').update({...payload,updated_at:new Date().toISOString()}).eq('id',entryId).eq('member_id',selectedProfileMember.id):await db.from('member_information_log').insert(payload);if(result.error)throw result.error;resetMemberInformationForm();await loadMemberInformation();notify(entryId?'Member information updated.':'Member information saved.');}catch(error){notify('Could not save member information: '+error.message,'error');}finally{b.disabled=false;}
+}
+async function deleteMemberInformation(entry){if(!await showModal('Delete information','Delete this information entry? This cannot be undone.',[{label:'Cancel',kind:'secondary',value:false},{label:'Delete',kind:'danger',value:true}]))return;const {error}=await db.from('member_information_log').delete().eq('id',entry.id).eq('member_id',selectedProfileMember.id);if(error){notify('Could not delete member information: '+error.message,'error');return;}await loadMemberInformation();notify('Member information deleted.');}
+
+async function addMember(e){
+  e.preventDefault();
+  const name=$('newMemberName').value.trim(),joined=parseEthDate($('newMemberJoinDate').value);
+  if(!name||!joined||joined>localDateString()){msg('memberMessage','Enter a valid name and joining date.','error');return;}
+  const b=$('saveMemberButton');b.disabled=true;
+  try{
+    const {data,error}=await db.from('members').insert({
+      full_name:name,gender:$('newMemberGender').value||null,
+      phone_number:$('newMemberPhone').value.trim()||null,status:'active',joined_on:joined
+    }).select('member_code').single();
+    if(error)throw error;
+    $('newMemberName').value='';$('newMemberGender').value='';$('newMemberPhone').value='';
+    $('newMemberJoinDate').value=ethDateInput(localDateString());
+    $('addMemberPanel').classList.add('hidden');await loadMembers();
+    notify('New member added: '+data.member_code);
+  }catch(error){msg('memberMessage','Could not add member: '+error.message,'error');}
+  finally{b.disabled=false;}
+}
+
+function editMember(m){
+  $('addMemberPanel').classList.add('hidden');$('editMemberPanel').classList.remove('hidden');
+  $('editingMemberCode').textContent='('+m.member_code+')';
+  $('editMemberName').value=m.full_name||'';$('editMemberGender').value=m.gender||'';
+  $('editMemberPhone').value=m.phone_number||'';
+  $('editMemberJoinDate').value=m.joined_on?ethDateInput(m.joined_on):'';
+  $('saveMemberEditButton').dataset.memberId=m.id;$('editMemberName').focus();
+}
+
+async function saveMemberEdit(e){
+  e.preventDefault();
+  const id=$('saveMemberEditButton').dataset.memberId,name=$('editMemberName').value.trim();
+  const dateText=$('editMemberJoinDate').value.trim(),joined=dateText?parseEthDate(dateText):null;
+  if(!id||!name||(dateText&&(!joined||joined>localDateString()))){msg('memberMessage','Enter a valid member name and joining date.','error');return;}
+  const b=$('saveMemberEditButton');b.disabled=true;
+  try{
+    const {error}=await db.from('members').update({
+      full_name:name,gender:$('editMemberGender').value||null,
+      phone_number:$('editMemberPhone').value.trim()||null,joined_on:joined
+    }).eq('id',id);
+    if(error)throw error;
+    $('editMemberPanel').classList.add('hidden');await loadMembers();notify('Member details updated.');
+  }catch(error){msg('memberMessage','Could not update member: '+error.message,'error');}
+  finally{b.disabled=false;}
+}
+
+async function deactivateMember(m){
+  if(!await showModal('Confirm deactivation','Deactivate '+m.member_code+'? Existing obligations and payment history will be retained.',[
+    {label:'Cancel',kind:'secondary',value:false},{label:'Deactivate',kind:'danger',value:true}
+  ]))return;
+  let {error}=await db.from('members').update({status:'inactive',deactivated_at:new Date().toISOString()}).eq('id',m.id).eq('status','active');
+  if(error){msg('memberMessage',error.message,'error');return;}
+  await loadMembers();notify(m.member_code+' deactivated.');
+}
+
+/* Calculate all active monthly obligations through the selected month. Existing active allocations reduce each obligation. */
+async function getLimits(memberId){
+  const {data:rpcData,error:rpcError}=await db.rpc('get_member_receipt_limits',{p_member_id:memberId,p_collection_period_id:period?.id||null});
+  if(rpcError)throw rpcError;
+  const x=Array.isArray(rpcData)?rpcData[0]:rpcData;
+  let previousArrears=0,currentMonth=0,hasCurrentObligation=false;
+  if(period){
+    const {data:obligations,error:obligationError}=await db.from('member_contribution_obligations')
+      .select('id,contribution_year,contribution_month,amount_due')
+      .eq('member_id',memberId).eq('status','active')
+      .order('contribution_year',{ascending:true})
+      .order('contribution_month',{ascending:true});
+    if(obligationError)throw obligationError;
+    const selectedKey=Number(period.collection_year)*12+Number(period.collection_month),
+    eligible=(obligations||[]).filter(o=>Number(o.contribution_year)*12+Number(o.contribution_month)<=selectedKey);
+    if(eligible.length){
+      const ids=eligible.map(o=>o.id);
+      const {data:allocations,error:allocationError}=await db.from('payment_allocations')
+        .select('obligation_id,amount_allocated').in('obligation_id',ids).eq('status','active');
+      if(allocationError)throw allocationError;
+      const paid=new Map();
+      (allocations||[]).forEach(a=>paid.set(a.obligation_id,(paid.get(a.obligation_id)||0)+num(a.amount_allocated)));
+      eligible.forEach(o=>{
+        const outstanding=Math.max(0,num(o.amount_due)-(paid.get(o.id)||0)),
+        key=Number(o.contribution_year)*12+Number(o.contribution_month);
+        if(key===selectedKey){currentMonth+=outstanding;hasCurrentObligation=true;}
+        else if(key<selectedKey)previousArrears+=outstanding;
+      });
+    }
+    const member=members.find(m=>m.id===memberId),
+    joined=member?.joined_on?ethCollectionPeriodParts(member.joined_on):[2019,1],
+    joinedKey=Number(joined[0])*12+Number(joined[1]);
+    if((period.status==='draft'||period.status==='open')&&member?.status==='active'&&joinedKey<=selectedKey&&!hasCurrentObligation){
+      currentMonth=200;
+    }
+  }
+  return {
+    previousArrears,
+    currentMonth,
+    monthly:previousArrears+currentMonth,
+    penalty:num(x?.penalty_available),
+    registration:num(x?.registration_available),
+    other:num(x?.other_available)
+  };
+}
+
+async function loadPeriodRecords(){
+  let {data,error}=await db.from('collection_records').select('*').eq('period_id',period.id);
+  if(error)throw error;
+  records=data||[];
+}
+
+async function loadMonth(){
+  if(!membersLoaded){
+    await loadMembers();
+    if(!membersLoaded)return;
+  }
+  let y=Number($('year').value),m=Number($('month').value);
+  if(!Number.isInteger(y)||y<2019||y>2100){
+    msg('collectionMessage','Enter a valid year.','error');
+    return;
+  }
+  if(!Number.isInteger(m)||m<1||m>12)return;
+  $('editor').classList.add('hidden');
+  let r=await db.from('collection_periods').select('*').eq('collection_year',y).eq('collection_month',m).maybeSingle();
+  if(r.error){
+    msg('collectionMessage',r.error.message,'error');
+    return;
+  }
+  period=r.data;
+  if(!period){
+    const prepare=await showModal('Prepare monthly collection',`No collection period exists for ${monthName(y,m)}. Do you want to create a draft period? This will not open the month or create obligations or receipts.`,[
+      {label:'Cancel',kind:'secondary',value:false},
+      {label:'Create draft',kind:'primary',value:true}
+    ]);
+    if(!prepare){
+      period=null;
+      records=[];
+      $('editor').classList.add('hidden');
+      msg('collectionMessage','No draft was created. Select another month or choose Load month again when you are ready to prepare it.','');
+      return;
+    }
+    r=await db.from('collection_periods').insert({collection_year:y,collection_month:m,status:'draft'}).select('*').single();
+    if(r.error){
+      msg('collectionMessage',r.error.message,'error');
+      return;
+    }
+    period=r.data;
+  }
+  try{
+    await loadPeriodRecords();
+    await loadPeriodPayments();
+    batchDirty=false;
+    $('collectionDateField').classList.toggle('hidden',period.status!=='draft');
+    $('collectionDate').value=period.collection_date?ethDateInput(period.collection_date):'';
+    $('collectionDate').disabled=period.status!=='draft';
+    const transactionOpen=period.status==='open'&&!period.correction_locked;
+    const frozen=period.status==='open'&&period.correction_locked;
+    $('periodStatus').textContent=`${monthName(y,m)} — ${frozen?'OPEN · FROZEN FOR CORRECTION':period.status.toUpperCase()}${period.collection_date?' · Collection date: '+displayDate(period.collection_date):''}`;
+    $('periodStatus').className='muted '+(transactionOpen?'status-open':period.status==='closed'?'status-closed':'');
+    $('openPeriodButton').disabled=period.status!=='draft'||!parseEthDate($('collectionDate').value);
+    $('closePeriodButton').disabled=!transactionOpen;
+    $('reopenPeriodButton').disabled=period.status!=='closed';
+    $('collectionExcelFile').disabled=!transactionOpen;
+    $('previewCollectionImportButton').disabled=!transactionOpen;
+    $('downloadCollectionTemplateButton').disabled=!membersLoaded;
+    $('collectionImportStatus').textContent=transactionOpen?'Download the template or preview an Excel file for this open month.':'Open the month before importing.';
+    cancelCollectionImport();
+    await loadReceiptLimits();
+    renderCollection();
+    $('editor').classList.remove('hidden');
+    msg('collectionMessage',transactionOpen?'Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.':frozen?'This month is temporarily frozen while an earlier month is being corrected.':period.status==='closed'?'Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.':'Draft period. Set the collection date and open it to prepare the batch.','success');
+  }catch(e){
+    msg('collectionMessage','Could not load month: '+errText(e),'error');
+  }
+}
+
+async function loadPeriodPayments(){
+  let {data,error}=await db.from('member_payments')
+    .select('id,member_id,collection_period_id,amount_received,monthly_contribution_amount,penalty_amount,registration_amount,other_amount,status,payment_date')
+    .eq('collection_period_id',period.id);
+  if(error)throw error;
+  periodPayments=data||[];
+}
+
+async function loadReceiptLimits(){
+  receiptLimits.clear();
+  let active=members.filter(m=>m.status==='active');
+  let results=await Promise.all(active.map(async m=>[m.id,await getLimits(m.id)]));
+  results.forEach(([id,x])=>receiptLimits.set(id,x));
+}
+
+function periodCanAcceptTransactions(){
+  return Boolean(period&&period.status==='open'&&!period.correction_locked);
+}
+
+function makeInput(cls,value,type='number',step='.01',placeholder=''){
+  let i=document.createElement('input');
+  i.type=type;
+  i.className=cls;
+  i.value=value??(type==='number'?0:'');
+  if(type==='number'){
+    i.min='0';
+    i.step=step;
+  }
+  if(placeholder)i.placeholder=placeholder;
+  return i;
+}
+
+function getRecord(memberId){
+  return records.find(x=>x.member_id===memberId)||{};
+}
+
+function rowValues(tr){
+  const cashNote=tr.querySelector('.cash-note')?.value.trim()||'',
+  existing=getRecord(tr.dataset.id);
+  return {
+    penalty:num(tr.querySelector('.assess-penalty').value),
+    registration:num(tr.querySelector('.assess-registration').value),
+    other:num(tr.querySelector('.assess-other').value),
+    note:cashNote,
+    monthly:num(tr.querySelector('.cash-monthly').value),
+    cashPenalty:num(tr.querySelector('.cash-penalty').value),
+    cashRegistration:num(tr.querySelector('.cash-registration').value),
+    cashOther:num(tr.querySelector('.cash-other').value),
+    cashNote
+  };
+}
+
+function memberEligibleForPeriod(member){
+  if(!period||member.status!=='active')return false;
+  const joined=member.joined_on?ethCollectionPeriodParts(member.joined_on):[2019,1],
+  joinedKey=Number(joined[0])*12+Number(joined[1]),
+  selectedKey=Number(period.collection_year)*12+Number(period.collection_month);
+  return joinedKey<=selectedKey;
+}
+
+function updateBatchControls(){
+  const canEdit=periodCanAcceptTransactions();
+  $('saveBatchDraftButton').disabled=!canEdit||!batchDirty;
+  $('collectionExcelFile').disabled=!canEdit;
+  $('previewCollectionImportButton').disabled=!canEdit;
+  $('closePeriodButton').disabled=!canEdit||batchDirty;
+  $('batchDraftStatus').textContent=batchDirty
+    ?'Unsaved changes — save the draft before finalizing.'
+    :canEdit?'Draft saved. Finalization creates obligations and official receipts.':'';
+}
+
+function updateCollectionRowTotals(){
+  document.querySelectorAll('#collectionRows tr').forEach(tr=>{
+    const total=num(tr.querySelector('.cash-monthly')?.value)+num(tr.querySelector('.cash-penalty')?.value)+num(tr.querySelector('.cash-registration')?.value)+num(tr.querySelector('.cash-other')?.value);
+    const cell=tr.querySelector('.cash-row-total');
+    if(cell)cell.textContent=money(total);
+  });
+}
+
+function updateCollectionStats(){
+  const applicable=members.filter(memberEligibleForPeriod),
+  obligation=applicable.length*200,
+  isOpen=periodCanAcceptTransactions(),
+  screenRows=[...$('collectionRows').querySelectorAll('tr')],
+  draftMonthly=screenRows.length?screenRows.reduce((sum,tr)=>sum+num(tr.querySelector('.cash-monthly')?.value),0):records.reduce((sum,r)=>sum+num(r.cash_monthly_amount),0),
+  draftTotal=screenRows.length?screenRows.reduce((sum,tr)=>sum+num(tr.querySelector('.cash-monthly')?.value)+num(tr.querySelector('.cash-penalty')?.value)+num(tr.querySelector('.cash-registration')?.value)+num(tr.querySelector('.cash-other')?.value),0):records.reduce((sum,r)=>sum+num(r.cash_monthly_amount)+num(r.cash_penalty_amount)+num(r.cash_registration_amount)+num(r.cash_other_amount),0),
+  paid=periodPayments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.monthly_contribution_amount),0),
+  cash=periodPayments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.amount_received),0);
+  $('applicableCount').textContent=applicable.length;
+  $('monthlyTotal').textContent=money(obligation);
+  $('monthlyCashLabel').textContent=isOpen?'Draft monthly cash entered':'Monthly cash received';
+  $('totalCashLabel').textContent=isOpen?'Draft cash total':'Total cash received';
+  $('monthlyCashTotal').textContent=money(isOpen?draftMonthly:paid);
+  $('cashTotal').textContent=money(isOpen?draftTotal:cash);
+}
+
+function renderCollection(){
+  let tb=$('collectionRows');
+  tb.replaceChildren();
+  members.forEach((m,i)=>{
+    if(m.status!=='active')return;
+    let rec=getRecord(m.id),
+    lim=receiptLimits.get(m.id)||{previousArrears:0,currentMonth:0,monthly:0,penalty:0,registration:0,other:0},
+    eligible=memberEligibleForPeriod(m),
+    tr=document.createElement('tr');
+    tr.dataset.id=m.id;
+    function cell(v,cls=''){
+      let td=document.createElement('td');
+      td.textContent=v;
+      if(cls)td.className=cls;
+      tr.appendChild(td);
+    }
+    cell(i+1);
+    cell(m.member_code);
+    cell(m.full_name,'member-name');
+    cell(m.status);
+    cell(money(lim.previousArrears),'group-dues-cell');
+    cell(money(lim.currentMonth),'group-dues-cell');
+    cell(money(lim.monthly),'group-dues-cell');
+    cell(money(lim.penalty),'group-dues-cell');
+    cell(money(lim.registration),'group-dues-cell');
+    cell(money(lim.other),'group-dues-cell');
+
+    let td=document.createElement('td');
+    td.className='group-assess-cell';
+    td.appendChild(makeInput('assess-penalty',rec.penalty_amount||0));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-assess-cell';
+    td.appendChild(makeInput('assess-registration',rec.registration_amount||0));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-assess-cell';
+    td.appendChild(makeInput('assess-other',rec.other_amount||0));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-cash-cell';
+    let monthlyInput=makeInput('cash-monthly',rec.cash_monthly_amount||0,'number','200');
+    monthlyInput.disabled=!periodCanAcceptTransactions()||!eligible||lim.monthly<=0;
+    monthlyInput.max=String(lim.monthly);
+    monthlyInput.title=lim.monthly<=0?'No outstanding monthly contribution is available.':'Cannot exceed total outstanding monthly contribution.';
+    td.appendChild(monthlyInput);
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-cash-cell';
+    td.appendChild(makeInput('cash-penalty',rec.cash_penalty_amount||0));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-cash-cell';
+    td.appendChild(makeInput('cash-registration',rec.cash_registration_amount||0));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-cash-cell';
+    td.appendChild(makeInput('cash-other',rec.cash_other_amount||0));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-cash-cell';
+    td.appendChild(makeInput('cash-note',rec.cash_other_note||rec.other_note||'','text','','Description if other amount is entered'));
+    tr.appendChild(td);
+
+    td=document.createElement('td');
+    td.className='group-cash-cell cash-row-total';
+    td.textContent=money(num(rec.cash_monthly_amount)+num(rec.cash_penalty_amount)+num(rec.cash_registration_amount)+num(rec.cash_other_amount));
+    td.title='Total cash received from all payment categories for this member.';
+    tr.appendChild(td);
+
+    if(!periodCanAcceptTransactions()||!eligible)tr.querySelectorAll('input').forEach(x=>x.disabled=true);
+    tb.appendChild(tr);
+  });
+  updateCollectionRowTotals();
+  updateCollectionStats();
+  updateBatchControls();
+}
+
+function batchEntriesFromScreen(){
+  return [...$('collectionRows').querySelectorAll('tr')].map(tr=>{
+    const v=rowValues(tr);
+    return {
+      member_id:tr.dataset.id,
+      penalty_amount:v.penalty,
+      registration_amount:v.registration,
+      other_amount:v.other,
+      other_note:v.note||null,
+      cash_monthly_amount:v.monthly,
+      cash_penalty_amount:v.cashPenalty,
+      cash_registration_amount:v.cashRegistration,
+      cash_other_amount:v.cashOther,
+      cash_other_note:v.cashNote||v.note||null
+    };
+  });
+}
+
+
+let pendingCollectionImport=null;
+function collectionImportAmount(value){
+ if(value===null||value===undefined||String(value).trim()==='')return 0;
+ const n=Number(String(value).replace(/,/g,'').trim());
+ return Number.isFinite(n)&&n>=0?n:NaN;
+}
+function collectionImportColumns(){
+ return ['Member ID','Member Name','Monthly Contribution (ETB)','Penalty (ETB)','Registration (ETB)','Other Payment (ETB)','Other Payment Description','Total Received (ETB)'];
+}
+function downloadCollectionImportTemplate(){
+ if(!membersLoaded||!members.length){notify('Load the member register before downloading the template.','warning');return;}
+ if(typeof XLSX==='undefined'){notify('The Excel component could not be loaded. Refresh the page and try again.','error');return;}
+ const rows=[collectionImportColumns(),...members.map(m=>[m.member_code,m.full_name,'','','','','',''])];
+ const ws=XLSX.utils.aoa_to_sheet(rows);
+ for(let r=2;r<=rows.length;r++)ws['H'+r]={t:'n',f:'SUM(C'+r+':F'+r+')',v:0};
+ ws['!cols']=[{wch:16},{wch:32},{wch:25},{wch:18},{wch:22},{wch:22},{wch:38},{wch:22}];
+ ws['!autofilter']={ref:'A1:H'+rows.length};
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'Monthly Collection');
+ const guide=XLSX.utils.aoa_to_sheet([
+  ['KONBE ABRO ADEG EDIR – MONTHLY COLLECTION IMPORT'],
+  ['Use one row per member. Member IDs and names are pre-filled from the current member register.'],
+  ['Enter only amounts actually received in the relevant payment columns. Leave non-payment cells blank.'],
+  ['Monthly contribution must be in full ETB 200 units and cannot exceed the member’s outstanding monthly dues.'],
+  ['When no unpaid prior assessment exists, penalty, registration or other cash collected without a current assessment is automatically recorded as a current-period assessment.'],
+  ['Enter a description whenever Other Payment is greater than zero.'],
+  ['Total Received is calculated by the application during validation; do not edit the total column.'],
+  ['Importing applies the file to the open month draft. It does not issue receipts. Save draft, then finalize using the normal workflow.'],
+  ['The file replaces existing cash-entry amounts in the current draft when applied; assessment amounts are retained.']
+ ]);
+ guide['!cols']=[{wch:120}];
+ XLSX.utils.book_append_sheet(wb,guide,'Instructions');
+ XLSX.writeFile(wb,'Konbe_Edir_Monthly_Collection_Template.xlsx');
+}
+function renderCollectionImportPreview(parsed){
+ const body=$('collectionImportPreviewRows');body.replaceChildren();
+ let valid=0,invalid=0,total=0;
+ parsed.forEach(item=>{
+  if(item.errors.length)invalid++;else{valid++;total+=item.total;}
+  const tr=document.createElement('tr');
+  [item.memberCode,item.memberName,money(item.monthly),money(item.penalty),money(item.registration),money(item.other),money(item.total),item.errors.length?item.errors.join('; '):'Valid'].forEach((v,i)=>{
+   const td=document.createElement('td');td.textContent=v;
+   if(i===7)td.className=item.errors.length?'error':'success';
+   tr.appendChild(td);
+  });
+  body.appendChild(tr);
+ });
+ $('collectionImportSummary').textContent=valid+' valid member row(s), '+invalid+' row(s) with errors. Valid cash total: '+money(total)+'.';
+ $('applyCollectionImportButton').disabled=valid===0||!periodCanAcceptTransactions();
+ $('collectionImportPreview').classList.remove('hidden');
+}
+async function previewCollectionImport(){
+ const file=$('collectionExcelFile').files?.[0];
+ if(!file){notify('Choose an Excel file first.','warning');return;}
+ if(typeof XLSX==='undefined'){notify('The Excel component could not be loaded. Refresh the page and try again.','error');return;}
+ try{
+  const bytes=await file.arrayBuffer(),wb=XLSX.read(bytes,{type:'array',cellDates:false});
+  const sheet=wb.Sheets['Monthly Collection']||wb.Sheets[wb.SheetNames[0]];
+  if(!sheet)throw new Error('The workbook does not contain a worksheet.');
+  const raw=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
+  const required=collectionImportColumns();
+  if(!raw.length)throw new Error('The worksheet has no payment rows.');
+  const headers=Object.keys(raw[0]);
+  const missing=required.slice(0,7).filter(h=>!headers.includes(h));
+  if(missing.length)throw new Error('Missing required columns: '+missing.join(', ')+'. Please download the latest template from the application.');
+  const seen=new Set(),parsed=[];
+  raw.forEach((r,index)=>{
+   const memberCode=String(r['Member ID']||'').trim().toUpperCase();
+   if(!memberCode)return;
+   const member=members.find(m=>m.member_code.toUpperCase()===memberCode);
+   const memberName=String(r['Member Name']||'').trim();
+   const monthly=collectionImportAmount(r['Monthly Contribution (ETB)']);
+   const penalty=collectionImportAmount(r['Penalty (ETB)']);
+   const registration=collectionImportAmount(r['Registration (ETB)']);
+   const other=collectionImportAmount(r['Other Payment (ETB)']);
+   const description=String(r['Other Payment Description']||'').trim();
+   const values=[monthly,penalty,registration,other],errors=[];
+   if(seen.has(memberCode))errors.push('Duplicate member ID in file');
+   seen.add(memberCode);
+   if(!member)errors.push('Member ID not found');
+   else{
+    if(member.status!=='active')errors.push('Member is not active');
+    if(!memberEligibleForPeriod(member))errors.push('Member is not eligible for this month');
+    if(memberName&&memberName!==member.full_name)errors.push('Member name does not match register');
+    const row=[...$('collectionRows').querySelectorAll('tr')].find(x=>x.dataset.id===member.id);
+    if(!row)errors.push('Member is not available in this collection batch');
+   }
+   if(values.some(Number.isNaN))errors.push('Invalid or negative amount');
+   if(!Number.isNaN(monthly)&&monthly%200!==0)errors.push('Monthly amount must be in ETB 200 units');
+   if(member){
+    const row=[...$('collectionRows').querySelectorAll('tr')].find(x=>x.dataset.id===member.id);
+    const saved=getRecord(member.id),lim=receiptLimits.get(member.id)||{monthly:0,penalty:0,registration:0,other:0};
+    if(!Number.isNaN(monthly)&&monthly>num(lim.monthly))errors.push('Monthly amount exceeds available monthly due');
+    const assessPenalty=num(row?.querySelector('.assess-penalty')?.value),
+      assessRegistration=num(row?.querySelector('.assess-registration')?.value),
+      assessOther=num(row?.querySelector('.assess-other')?.value),
+      priorPenalty=Math.max(0,num(lim.penalty)-num(saved.penalty_amount)),
+      priorRegistration=Math.max(0,num(lim.registration)-num(saved.registration_amount)),
+      priorOther=Math.max(0,num(lim.other)-num(saved.other_amount));
+    const allowed=(prior,assessed,cash)=>cash<=0||(prior===0&&assessed===0)||cash<=prior+assessed;
+    if(!Number.isNaN(penalty)&&!allowed(priorPenalty,assessPenalty,penalty))errors.push('Penalty exceeds previous unpaid plus current assessment');
+    if(!Number.isNaN(registration)&&!allowed(priorRegistration,assessRegistration,registration))errors.push('Registration exceeds previous unpaid plus current assessment');
+    if(!Number.isNaN(other)&&!allowed(priorOther,assessOther,other))errors.push('Other payment exceeds previous unpaid plus current assessment');
+   }
+   if(other>0&&!description)errors.push('Other payment description is required');
+   parsed.push({memberId:member?.id||null,memberCode,memberName:member?.full_name||memberName,monthly,penalty,registration,other,description,total:values.some(Number.isNaN)?0:values.reduce((a,b)=>a+b,0),errors});
+  });
+  if(!parsed.length)throw new Error('No member payment rows were found. Check that Member ID values are filled in.');
+  pendingCollectionImport=parsed;
+  renderCollectionImportPreview(parsed);
+ }catch(error){pendingCollectionImport=null;$('collectionImportPreview').classList.add('hidden');notify('Could not read Excel file: '+(error.message||error),'error');}
+}
+function applyCollectionImport(){
+ if(!pendingCollectionImport||!periodCanAcceptTransactions())return;
+ const invalid=pendingCollectionImport.filter(x=>x.errors.length);
+ const prompt=invalid.length
+  ?'There are '+invalid.length+' invalid row(s). Apply only the valid rows? Cash amounts for all members will be replaced; invalid and blank rows will be set to zero.'
+  :'Apply this workbook to the current draft? Existing cash amounts for all members will be replaced by the workbook values.';
+ if(!confirm(prompt))return;
+ const map=new Map(pendingCollectionImport.filter(x=>!x.errors.length).map(x=>[x.memberId,x]));
+ document.querySelectorAll('#collectionRows tr').forEach(tr=>{
+  const item=map.get(tr.dataset.id);
+  const set=(selector,value)=>{const input=tr.querySelector(selector);if(input){input.value=String(value||0);input.dispatchEvent(new Event('input',{bubbles:true}));}};
+  set('.cash-monthly',item?.monthly||0);
+  set('.cash-penalty',item?.penalty||0);
+  set('.cash-registration',item?.registration||0);
+  set('.cash-other',item?.other||0);
+  const note=tr.querySelector('.cash-note');if(note){note.value=item?.description||'';note.dispatchEvent(new Event('input',{bubbles:true}));}
+ });
+ batchDirty=true;updateBatchControls();updateCollectionStats();
+ $('collectionImportPreview').classList.add('hidden');
+ $('collectionImportStatus').textContent='Applied '+map.size+' valid member row(s) to the draft screen. Select Save draft to store them.';
+ pendingCollectionImport=null;$('collectionExcelFile').value='';
+}
+function cancelCollectionImport(){pendingCollectionImport=null;$('collectionImportPreview').classList.add('hidden');}
+
+async function saveBatchDraft(){
+  if(!periodCanAcceptTransactions())return false;
+  const rows=[...$('collectionRows').querySelectorAll('tr')];
+  for(const tr of rows){
+    const values=[...tr.querySelectorAll('input[type="number"]')].map(x=>x.value.trim());
+    if(values.some(v=>v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))){
+      await notify('Amounts cannot be negative or invalid.','warning');
+      return false;
+    }
+    const v=rowValues(tr);
+    if(v.monthly%200!==0){
+      await notify('Monthly contribution must be in full ETB 200 units.','warning');
+      return false;
+    }
+    const lim=receiptLimits.get(tr.dataset.id)||{monthly:0,penalty:0,registration:0,other:0};
+    if(v.monthly>num(lim.monthly)){
+      await notify('Monthly contribution exceeds available monthly due.','warning');
+      return false;
+    }
+    const saved=getRecord(tr.dataset.id);
+    const priorPenalty=Math.max(0,num(lim.penalty)-num(saved.penalty_amount));
+    const priorRegistration=Math.max(0,num(lim.registration)-num(saved.registration_amount));
+    const priorOther=Math.max(0,num(lim.other)-num(saved.other_amount));
+    const categoryAllowed=(prior,assessed,cash)=>cash<=0||(prior===0&&assessed===0)||cash<=prior+assessed;
+    if(!categoryAllowed(priorPenalty,v.penalty,v.cashPenalty)||!categoryAllowed(priorRegistration,v.registration,v.cashRegistration)||!categoryAllowed(priorOther,v.other,v.cashOther)){
+      await notify('Penalty, registration or other cash exceeds previous unpaid plus current-period assessment. Add the current-period assessment before saving.','warning');
+      return false;
+    }
+    if((v.other>0||v.cashOther>0)&&!v.cashNote&&!v.note){
+      await notify('Enter a description for the other amount.','warning');
+      return false;
+    }
+  }
+  const b=$('saveBatchDraftButton');
+  b.disabled=true;
+  const {data,error}=await db.rpc('save_monthly_collection_batch_draft',{
+    p_period_id:period.id,
+    p_entries:batchEntriesFromScreen()
+  });
+  if(error){
+    msg('collectionMessage','Could not save draft: '+error.message,'error');
+    updateBatchControls();
+    return false;
+  }
+  batchDirty=false;
+  await loadPeriodRecords();
+  await loadReceiptLimits();
+  renderCollection();
+  $('batchDraftStatus').textContent=`Draft saved: ${data?.saved_rows??records.length} row(s). No receipts issued.`;
+  updateBatchControls();
+  await notify('Draft saved. No official receipts were issued and arrears have not changed.');
+  return true;
+}
+
+async function openPeriod(){
+  if(!period||period.status!=='draft')return;
+  let collectionDate=parseEthDate($('collectionDate').value);
+  if(!collectionDate||collectionDate>localDateString()){
+    await notify('Enter a valid collection date that is not in the future.','warning');
+    return;
+  }
+  let ok=await showModal('Open monthly collection',`Open ${monthName(period.collection_year,period.collection_month)} with collection date ${displayDate(collectionDate)}? This date will be fixed for the entire batch. You can save draft entries; obligations and official receipts will be created only when the batch is finalized.`,[
+    {label:'Cancel',kind:'secondary',value:false},
+    {label:'Open month',value:true}
+  ]);
+  if(!ok)return;
+  let b=$('openPeriodButton');
+  b.disabled=true;
+  let {error}=await db.rpc('open_collection_period',{p_period_id:period.id,p_collection_date:collectionDate});
+  if(error){
+    b.disabled=false;
+    msg('collectionMessage','Could not open month: '+error.message,'error');
+    return;
+  }
+  await loadMonth();
+  await loadArrears();
+  await notify('Monthly batch opened. No obligations or official receipts have been created yet.');
+}
+
+async function finalizeBatch(){
+  if(!periodCanAcceptTransactions())return;
+  if(batchDirty){
+    await notify('Save the draft before finalizing the month.','warning');
+    return;
+  }
+  const draftCash=records.reduce((sum,r)=>sum+num(r.cash_monthly_amount)+num(r.cash_penalty_amount)+num(r.cash_registration_amount)+num(r.cash_other_amount),0),
+  receiptCount=records.filter(r=>num(r.cash_monthly_amount)+num(r.cash_penalty_amount)+num(r.cash_registration_amount)+num(r.cash_other_amount)>0).length;
+  let ok=await showModal('Finalize monthly collection',`Finalize ${monthName(period.collection_year,period.collection_month)} using collection date ${displayDate(period.collection_date)}?
+
+Applicable members: ${$('applicableCount').textContent}
+Official receipts to create: ${receiptCount}
+Cash to record: ${money(draftCash)}
+
+This will create the monthly obligations, issue official receipts for cash entries, allocate monthly contributions oldest-first, and close the month. This action is atomic.`,[
+    {label:'Cancel',kind:'secondary',value:false},
+    {label:'Finalize month',kind:'primary',value:true}
+  ]);
+  if(!ok)return;
+  const b=$('closePeriodButton');
+  b.disabled=true;
+  const {data,error}=await db.rpc('finalize_monthly_collection_batch',{
+    p_period_id:period.id,
+    p_collection_date:period.collection_date,
+    p_remarks:null
+  });
+  if(error){
+    msg('collectionMessage','Could not finalize monthly collection: '+error.message,'error');
+    updateBatchControls();
+    return;
+  }
+  const finalizedDate=period.collection_date;
+  await loadMonth();
+  const receiptPeriod=ethCollectionPeriodParts(finalizedDate);
+  $('paymentYearFilter').value=receiptPeriod[0];
+  $('paymentMonthFilter').value=String(receiptPeriod[1]);
+  paymentFilterInitialized=true;
+  await Promise.all([loadArrears(),loadPayments()]);
+  await notify(`Month finalized. ${data?.receipts_created??receiptCount} official receipt(s) created. Cash received: ${money(data?.cash_received??draftCash)}.`);
+}
+
+async function reopenPeriod(){
+  if(!period||period.status!=='closed')return;
+  let ok=await showModal('Reopen collection month',`Reopen ${monthName(period.collection_year,period.collection_month)} for correction? If a later month is currently open, it will be temporarily frozen. If a later month is already closed, reopening will be rejected.`,[
+    {label:'Cancel',kind:'secondary',value:false},
+    {label:'Reopen month',kind:'danger',value:true}
+  ]);
+  if(!ok)return;
+  let {error}=await db.rpc('reopen_monthly_collection_batch',{p_period_id:period.id,p_remarks:null});
+  if(error){
+    msg('collectionMessage','Could not reopen month: '+error.message,'error');
+    return;
+  }
+  await loadMonth();
+  await loadArrears();
+  await notify('Month reopened. Any later open month is frozen until this correction is closed.');
+}
+
+async function loadPayments(){
+  if(!membersLoaded)await loadMembers();
+  if(!paymentFilterInitialized){
+    let {data}=await db.from('collection_periods').select('collection_year,collection_month,collection_date').eq('status','open').eq('correction_locked',false).order('collection_year',{ascending:false}).order('collection_month',{ascending:false}).limit(1).maybeSingle();
+    let todayParts=ethCollectionPeriodParts(localDateString()),receiptDate=data?.collection_date,
+    receiptParts=receiptDate?ethCollectionPeriodParts(receiptDate):todayParts,
+    y=data?.collection_year||receiptParts[0],m=data?.collection_month||receiptParts[1];
+    $('paymentYearFilter').value=y;
+    $('paymentMonthFilter').value=String(m);
+    paymentFilterInitialized=true;
+  }
+  msg('paymentsListMessage','Loading receipts...');
+  let q=db.from('member_payments').select('id,member_id,collection_period_id,receipt_number,payment_date,amount_received,monthly_contribution_amount,penalty_amount,registration_amount,other_amount,other_note,payment_method,status,reversal_reason').order('payment_date',{ascending:false}).limit(1000);
+  let month=$('paymentMonthFilter').value,year=Number($('paymentYearFilter').value);
+  if(month!=='all'){
+    if(!Number.isInteger(year)||year<2019||year>2100){
+      msg('paymentsListMessage','Enter a valid year.','error');
+      return;
+    }
+    let mm=Number(month),start=ethToGregorian(year,mm,1),next=mm===12?ethToGregorian(year+1,1,1):ethToGregorian(year,mm+1,1);
+    let endDate=new Date(next+'T00:00:00Z');endDate.setUTCDate(endDate.getUTCDate()-1);
+    let endISO=`${endDate.getUTCFullYear()}-${String(endDate.getUTCMonth()+1).padStart(2,'0')}-${String(endDate.getUTCDate()).padStart(2,'0')}`;
+    q=q.gte('payment_date',start).lte('payment_date',endISO);
+  }
+  let {data,error}=await q;
+  if(error){
+    msg('paymentsListMessage',error.message,'error');
+    return;
+  }
+  paymentData=data||[];
+  const periodIds=[...new Set(paymentData.map(p=>p.collection_period_id).filter(Boolean))];
+  const periodLabels=new Map();
+  if(periodIds.length){
+    const {data:periodRows,error:periodError}=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',periodIds);
+    if(periodError){msg('paymentsListMessage','Could not load collection months: '+periodError.message,'error');return;}
+    (periodRows||[]).forEach(cp=>periodLabels.set(cp.id,monthName(cp.collection_year,cp.collection_month)));
+  }
+  paymentData=paymentData.map(p=>({...p,collection_month_label:periodLabels.get(p.collection_period_id)||'—'}));
+  renderPayments();
+  msg('paymentsListMessage',paymentData.length+' receipt(s) loaded.');
+}
+
+function renderPayments(){
+  let q=$('paymentSearch').value.toLowerCase().trim(),tb=$('paymentRows');
+  tb.replaceChildren();
+  const visiblePayments=paymentData.filter(p=>{
+    let m=members.find(x=>x.id===p.member_id)||{};
+    return [p.receipt_number,m.member_code,m.full_name].some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  const recorded=visiblePayments.filter(p=>p.status==='recorded');
+  const reversed=visiblePayments.filter(p=>p.status!=='recorded');
+  $('paymentTotalCount').textContent=visiblePayments.length;
+  $('paymentRecordedCount').textContent=recorded.length;
+  $('paymentReversedCount').textContent=reversed.length;
+  $('paymentNetCash').textContent=money(recorded.reduce((sum,p)=>sum+num(p.amount_received),0));
+  visiblePayments.forEach(p=>{
+    let m=members.find(x=>x.id===p.member_id)||{},tr=document.createElement('tr');
+    [displayDate(p.payment_date),p.collection_month_label||'—',p.receipt_number,(m.member_code||'')+' — '+(m.full_name||'Unknown'),money(p.amount_received),money(p.monthly_contribution_amount),money(p.penalty_amount),money(p.registration_amount),money(p.other_amount)+(p.other_note?' — '+p.other_note:'')].forEach(v=>{
+      let td=document.createElement('td');
+      td.textContent=v??'';
+      tr.appendChild(td);
+    });
+    let td=document.createElement('td'),detail=document.createElement('button');
+    detail.className='secondary';
+    detail.textContent='Details';
+    detail.onclick=()=>showReceiptDetails(p);
+    td.appendChild(detail);
+    if(p.status==='recorded'){
+      let b=document.createElement('button');
+      b.className='danger';
+      b.style.marginLeft='5px';
+      b.textContent='Reverse';
+      b.onclick=()=>reversePayment(p,b);
+      td.appendChild(b);
+    }else{
+      let s=document.createElement('span');
+      s.textContent='Reversed'+(p.reversal_reason?': '+p.reversal_reason:'');
+      td.appendChild(s);
+    }
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+}
+
+async function showReceiptDetails(p){
+  let {data,error}=await db.from('payment_allocations').select('obligation_id,amount_allocated').eq('payment_id',p.id).eq('status','active');
+  if(error){
+    await notify('Could not load receipt allocations: '+error.message,'error');
+    return;
+  }
+  let ids=(data||[]).map(x=>x.obligation_id),months=[];
+  if(ids.length){
+    let q=await db.from('member_contribution_obligations').select('id,contribution_year,contribution_month').in('id',ids);
+    if(q.error){
+      await notify('Could not load settled months: '+q.error.message,'error');
+      return;
+    }
+    let map=new Map((q.data||[]).map(x=>[x.id,x]));
+    months=(data||[]).map(x=>{
+      let o=map.get(x.obligation_id);
+      return o?`${monthName(o.contribution_year,o.contribution_month)} — ${money(x.amount_allocated)}`:money(x.amount_allocated);
+    });
+  }
+  let member=members.find(x=>x.id===p.member_id)||{};
+  await showModal('Receipt details',`Receipt: ${p.receipt_number}
+Member: ${member.member_code||''} — ${member.full_name||''}
+Receipt date: ${displayDate(p.payment_date)}
+Collection month: ${p.collection_month_label||'—'}
+Total: ${money(p.amount_received)}
+Monthly contribution: ${money(p.monthly_contribution_amount)}
+Penalty: ${money(p.penalty_amount)}
+Registration: ${money(p.registration_amount)}
+Other: ${money(p.other_amount)}${p.other_note?' — '+p.other_note:''}
+
+Monthly months settled:
+${months.length?months.join('\n'):'No active monthly allocations.'}`);
+}
+
+async function reversePayment(p,b){
+  let reason=prompt(translateAppText('Reason for reversing receipt ')+p.receipt_number+':');
+  if(reason===null)return;
+  if(!reason.trim()){
+    await notify('A reversal reason is required.','warning');
+    return;
+  }
+  let ok=await showModal('Confirm receipt reversal',`Reverse the entire receipt ${p.receipt_number}? The original receipt will remain in the register and outstanding balances will be restored.`,[
+    {label:'Cancel',kind:'secondary',value:false},
+    {label:'Reverse receipt',kind:'danger',value:true}
+  ]);
+  if(!ok)return;
+  b.disabled=true;
+  let {error}=await db.rpc('reverse_member_payment',{p_payment_id:p.id,p_reason:reason.trim()});
+  if(error){
+    b.disabled=false;
+    msg('paymentsListMessage',error.message,'error');
+    return;
+  }
+  await Promise.all([loadPayments(),loadArrears()]);
+  if(period)await loadMonth();
+  await notify('Receipt reversed. Original receipt details have been retained.');
+}
+
+async function loadLatestPaidMonths(){
+  let {data:payments,error:paymentError}=await db.from('member_payments').select('id,member_id').eq('status','recorded');
+  if(paymentError)throw paymentError;
+  let paymentMember=new Map((payments||[]).map(p=>[p.id,p.member_id])),paymentIds=[...paymentMember.keys()];
+  if(!paymentIds.length)return new Map();
+  let {data:allocations,error:allocationError}=await db.from('payment_allocations').select('payment_id,obligation_id,amount_allocated').in('payment_id',paymentIds).eq('status','active');
+  if(allocationError)throw allocationError;
+  let obligationIds=[...new Set((allocations||[]).filter(a=>num(a.amount_allocated)>0).map(a=>a.obligation_id))];
+  if(!obligationIds.length)return new Map();
+  let {data:obligations,error:obligationError}=await db.from('member_contribution_obligations').select('id,contribution_year,contribution_month').in('id',obligationIds);
+  if(obligationError)throw obligationError;
+  let obligationMap=new Map((obligations||[]).map(o=>[o.id,o])),latest=new Map();
+  (allocations||[]).forEach(a=>{
+    if(num(a.amount_allocated)<=0)return;
+    let memberId=paymentMember.get(a.payment_id),o=obligationMap.get(a.obligation_id);
+    if(!memberId||!o)return;
+    let key=Number(o.contribution_year)*12+Number(o.contribution_month),current=latest.get(memberId);
+    if(!current||key>current.key)latest.set(memberId,{key,label:monthName(Number(o.contribution_year),Number(o.contribution_month))});
+  });
+  return latest;
+}
+
+async function loadArrears(){
+  if(!membersLoaded)await loadMembers();
+  msg('arrearsMessage','Calculating arrears...');
+  let {data,error}=await db.rpc('get_member_arrears_summary');
+  if(error){
+    msg('arrearsMessage',error.message,'error');
+    return;
+  }
+  try{
+    let latest=await loadLatestPaidMonths();
+    arrearsData=(data||[]).map(x=>({...x,latest_paid_month:latest.get(x.member_id)?.label||'—'}));
+  }catch(e){
+    msg('arrearsMessage','Could not calculate latest monthly payment: '+errText(e),'error');
+    return;
+  }
+  let a=arrearsData.filter(x=>Number(x.outstanding_months||0)>0),
+  months=a.reduce((s,x)=>s+Number(x.outstanding_months||0),0),
+  balance=a.reduce((s,x)=>s+Number(x.outstanding_balance||0),0);
+  const {data:recordedPayments,error:paymentsError}=await db.from('member_payments').select('id,monthly_contribution_amount').eq('status','recorded');
+  if(paymentsError){
+    msg('arrearsMessage','Could not calculate unapplied monthly credit: '+paymentsError.message,'error');
+    return;
+  }
+  let unappliedCredit=0;
+  const paymentIds=(recordedPayments||[]).map(p=>p.id);
+  if(paymentIds.length){
+    const {data:activeAllocations,error:allocationsError}=await db.from('payment_allocations').select('payment_id,amount_allocated').in('payment_id',paymentIds).eq('status','active');
+    if(allocationsError){
+      msg('arrearsMessage','Could not calculate unapplied monthly credit: '+allocationsError.message,'error');
+      return;
+    }
+    const allocatedByPayment=new Map();
+    (activeAllocations||[]).forEach(x=>allocatedByPayment.set(x.payment_id,(allocatedByPayment.get(x.payment_id)||0)+num(x.amount_allocated)));
+    unappliedCredit=(recordedPayments||[]).reduce((sum,p)=>sum+Math.max(0,num(p.monthly_contribution_amount)-(allocatedByPayment.get(p.id)||0)),0);
+  }
+  $('arrearsMembersCount').textContent=a.length;
+  $('arrearsMonthsCount').textContent=months;
+  $('arrearsBalance').textContent=money(balance);
+  $('arrearsUnappliedCredit').textContent=money(unappliedCredit);
+  renderArrears();
+  msg('arrearsMessage',arrearsData.length+' member summaries loaded.','success');
+}
+
+function formatEthiopianMonth(value){
+  if(value===null||value===undefined||value==='')return '—';
+  const raw=String(value).trim();
+  let iso='';
+  if(/^\d{4}-\d{2}$/.test(raw))iso=raw+'-01';
+  else if(/^\d{4}-\d{2}-\d{2}/.test(raw))iso=raw.slice(0,10);
+  else return raw;
+  const parts=ethParts(iso);
+  if(!Number.isFinite(parts[0])||!Number.isFinite(parts[1])||parts[1]<1||parts[1]>13)return '—';
+  return monthName(parts[0],parts[1]);
+}
+
+function renderArrears(){
+  let tb=$('arrearsRows');
+  tb.replaceChildren();
+  const q=$('arrearsSearch').value.toLowerCase().trim();
+  arrearsData.filter(x=>Number(x.outstanding_months||0)>0&&[x.member_code,x.full_name].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>Number(b.outstanding_balance||0)-Number(a.outstanding_balance||0)).forEach(x=>{
+    let tr=document.createElement('tr'),oldest=formatEthiopianMonth(x.oldest_outstanding_month);
+    [x.member_code,x.full_name,x.member_status||x.status||'',x.outstanding_months,money(x.outstanding_balance),oldest,x.latest_paid_month||'—'].forEach(v=>{
+      let td=document.createElement('td');
+      td.textContent=v??'';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+
+let currentReport={title:'',subtitle:'',headers:[],rows:[],stats:[]};
+function populateReportMembers(){
+ const sel=$('reportMember'),keep=sel.value;sel.replaceChildren(new Option('All members',''));
+ members.slice().sort((a,b)=>String(a.member_code).localeCompare(String(b.member_code),undefined,{numeric:true})).forEach(m=>sel.add(new Option(m.member_code+' — '+m.full_name,m.id)));
+ sel.value=keep;
+}
+function initReportMonthFilters(){
+ const [cy,cm]=ethParts(localDateString());
+ const mo=ETH_MONTHS.slice(0,12).map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+ ['reportFromMonth','reportToMonth'].forEach(id=>$(id).innerHTML=mo);
+ const ys=[];for(let y=Math.max(2000,cy-20);y<=cy+2;y++)ys.push(y);
+ const yo=ys.map(y=>`<option value="${y}">${y}</option>`).join('');
+ ['reportFromYear','reportToYear'].forEach(id=>$(id).innerHTML=yo);
+ $('reportFromMonth').value=String(cm);$('reportToMonth').value=String(cm);
+ $('reportFromYear').value=String(cy);$('reportToYear').value=String(cy);
+}
+function reportMonthRange(){
+ const fy=Number($('reportFromYear').value),fm=Number($('reportFromMonth').value),ty=Number($('reportToYear').value),tm=Number($('reportToMonth').value);
+ if(!fy||!fm||!ty||!tm||fy>ty||(fy===ty&&fm>tm))return null;
+ const ny=tm===12?ty+1:ty,nm=tm===12?1:tm+1;
+ return {from:ethToGregorian(fy,fm,1),toExclusive:ethToGregorian(ny,nm,1),fromLabel:monthName(fy,fm),toLabel:monthName(ty,tm)};
+}
+function updateReportFilters(){
+ const snap=$('reportType').value==='arrears';
+ ['reportFromMonth','reportFromYear','reportToMonth','reportToYear'].forEach(id=>$(id).disabled=snap);
+ $('reportMemberField').classList.toggle('hidden',snap);
+ $('reportFilterNote').textContent=snap?'Arrears is a current snapshot as of the report generation date; the month range does not apply.':'Select complete Ethiopian collection months. The range applies to receipt dates or review dates, depending on the report.';
+}
+function renderReport(){
+ $('reportTitle').textContent=currentReport.title;$('reportSubtitle').textContent=currentReport.subtitle;$('reportStats').replaceChildren();
+ currentReport.stats.forEach(x=>{let d=document.createElement('div');d.className='stat';d.textContent=x[0];let st=document.createElement('strong');st.textContent=x[1];d.appendChild(st);$('reportStats').appendChild(d);});
+ let h=$('reportHead');h.replaceChildren();let hr=document.createElement('tr');currentReport.headers.forEach(x=>{let th=document.createElement('th');th.textContent=x;hr.appendChild(th);});h.appendChild(hr);
+ let b=$('reportRows');b.replaceChildren();currentReport.rows.forEach(r=>{let tr=document.createElement('tr');r.forEach(v=>{let td=document.createElement('td');td.textContent=v??'';tr.appendChild(td);});b.appendChild(tr);});
+ if(!currentReport.rows.length){let tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=currentReport.headers.length||1;td.textContent='No records found for the selected criteria.';tr.appendChild(td);b.appendChild(tr);}
+ const hasData=currentReport.rows.length>0;
+ $('exportCsvButton').disabled=!hasData;
+ $('exportPdfButton').disabled=!hasData;
+ $('reportOutput').classList.remove('hidden');
+}
+async function runReport(){
+ let btn=$('runReportButton');btn.disabled=true;$('reportOutput').classList.add('hidden');
+ try{
+  if(!membersLoaded)await loadMembers();
+  let type=$('reportType').value,memberId=$('reportMember').value,from='',toExclusive='',range=null;
+  if(type!=='arrears'){range=reportMonthRange();if(!range){msg('reportMessage','Choose a valid Ethiopian month and year range.','error');return;}from=range.from;toExclusive=range.toExclusive;}
+  let mm=new Map(members.map(m=>[m.id,m]));
+  if(type==='collections'||type==='member'){
+   let q=db.from('member_payments').select('id,member_id,collection_period_id,receipt_number,payment_date,amount_received,monthly_contribution_amount,penalty_amount,registration_amount,other_amount,other_note,status').gte('payment_date',from).lt('payment_date',toExclusive).order('payment_date',{ascending:true}).limit(5000);
+   if(type==='collections')q=q.eq('status','recorded');if(memberId)q=q.eq('member_id',memberId);
+   let res=await q;if(res.error)throw res.error;let ps=res.data||[],ids=[...new Set(ps.map(p=>p.collection_period_id).filter(Boolean))],pm=new Map();
+   if(ids.length){let z=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',ids);if(z.error)throw z.error;(z.data||[]).forEach(p=>pm.set(p.id,monthName(p.collection_year,p.collection_month)));}
+   let sum=k=>ps.filter(p=>p.status==='recorded').reduce((a,p)=>a+Number(p[k]||0),0);
+   const recorded=ps.filter(p=>p.status==='recorded'),reversed=ps.filter(p=>p.status==='reversed');
+   const reportStats=type==='member'
+    ?[['Total receipts',String(ps.length)],['Recorded receipts',String(recorded.length)],['Reversed receipts',String(reversed.length)],['Net cash received',money(recorded.reduce((a,p)=>a+Number(p.amount_received||0),0))]]
+    :[['Receipts',String(ps.length)],['Recorded cash received',money(sum('amount_received'))],['Monthly contributions',money(sum('monthly_contribution_amount'))],['Penalties',money(sum('penalty_amount'))],['Registration',money(sum('registration_amount'))],['Other',money(sum('other_amount'))]];
+   currentReport={title:type==='collections'?'Monthly Collection Summary':'Member Contribution / Payment History',subtitle:range.fromLabel+' to '+range.toLabel+(memberId?' — '+(mm.get(memberId)?.full_name||'Selected member'):' — All members'),headers:['Receipt date','Collection month','Receipt number','Member ID','Member name','Status','Monthly contribution','Penalty','Registration','Other','Total received','Other description'],rows:ps.map(p=>{let m=mm.get(p.member_id)||{};return [displayDate(p.payment_date),pm.get(p.collection_period_id)||'—',p.receipt_number,m.member_code||'',m.full_name||'Unknown',p.status,money(p.monthly_contribution_amount),money(p.penalty_amount),money(p.registration_amount),money(p.other_amount),money(p.amount_received),p.other_note||''];}),stats:reportStats};
+  }else if(type==='arrears'){
+   let res=await db.rpc('get_member_arrears_summary');if(res.error)throw res.error;let ar=(res.data||[]).filter(x=>Number(x.outstanding_months||0)>0);
+   currentReport={title:'Outstanding Contributions / Arrears',subtitle:'Current snapshot as of '+displayDate(localDateString()),headers:['Member ID','Member name','Status','Unpaid months','Outstanding balance','Oldest unpaid month'],rows:ar.map(x=>{let m=mm.get(x.member_id)||{},o=formatEthiopianMonth(x.oldest_outstanding_month);return [m.member_code||x.member_code||'',m.full_name||x.full_name||'',m.status||x.member_status||'',x.outstanding_months,money(x.outstanding_balance),o];}),stats:[['Members with arrears',String(ar.length)],['Outstanding months',String(ar.reduce((a,x)=>a+Number(x.outstanding_months||0),0))],['Outstanding balance',money(ar.reduce((a,x)=>a+Number(x.outstanding_balance||0),0))]]};
+  }else{
+   let q=db.from('committee_reviews').select('member_id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,last_payment_date,status,resolved_at,decision,decision_date,remarks').gte('review_date',from).lt('review_date',toExclusive).order('review_date',{ascending:true}).limit(5000);
+   if(memberId)q=q.eq('member_id',memberId);let res=await q;if(res.error)throw res.error;let rs=res.data||[];
+   currentReport={title:'Committee Default / Review History',subtitle:range.fromLabel+' to '+range.toLabel+(memberId?' — '+(mm.get(memberId)?.full_name||'Selected member'):' — All members'),headers:['Member ID','Member name','Review date','Default period','Missed months','Outstanding balance','Last payment','Status','Resolved date','Decision','Remarks'],rows:rs.map(r=>{let m=mm.get(r.member_id)||{},a=r.default_start_year&&r.default_start_month?monthName(r.default_start_year,r.default_start_month):'—',b=r.default_end_year&&r.default_end_month?monthName(r.default_end_year,r.default_end_month):'—';return [m.member_code||'',m.full_name||'',displayDate(r.review_date),a===b?a:a+' – '+b,r.missed_months,money(r.outstanding_balance),displayDate(r.last_payment_date),r.status,displayDate(r.resolved_at),r.decision||'',r.remarks||''];}),stats:[['Review records',String(rs.length)],['Pending',String(rs.filter(x=>x.status==='pending').length)],['Decided',String(rs.filter(x=>x.status==='decided').length)],['Resolved',String(rs.filter(x=>x.status==='resolved').length)]]};
+  }
+  renderReport();
+  if(currentReport.rows.length){
+    msg('reportMessage','Report generated successfully.','success');
+  }else{
+    msg('reportMessage','No data available for the selected criteria.','info');
+  }
+ }catch(e){msg('reportMessage','Could not generate report: '+(e.message||e),'error');}finally{btn.disabled=false;}
+}
+function exportReportCsv(){
+ if(!currentReport.headers.length||!currentReport.rows.length)return;let quote=v=>'"'+String(v??'').replaceAll('"','""')+'"',lines=[currentReport.headers,...currentReport.rows].map(r=>r.map(quote).join(',')),blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=(currentReport.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'edir-report')+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function exportReportPdf(){
+ if(!currentReport.headers.length||!currentReport.rows.length)return;let w=window.open('','_blank');if(!w){notify('Please allow pop-ups to print or save the report as PDF.','warning');return;}
+ let esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let stats=currentReport.stats.map(x=>'<div class="stat"><b>'+esc(x[0])+'</b><strong>'+esc(x[1])+'</strong></div>').join(''),th=currentReport.headers.map(x=>'<th>'+esc(x)+'</th>').join(''),rows=currentReport.rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+ let html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(currentReport.title)+'</title><style>body{font:12px Arial,sans-serif;color:#222;padding:20px}h1{font-size:20px}.muted{color:#555}.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.stat{border:1px solid #ddd;padding:10px;min-width:120px}.stat strong{display:block;font-size:16px;margin-top:5px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#eee}@media print{@page{size:landscape;margin:12mm}}</style></head><body><h1>'+esc(currentReport.title)+'</h1><p class="muted">'+esc(currentReport.subtitle)+'</p><div class="stats">'+stats+'</div><table><thead><tr>'+th+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+currentReport.headers.length+'">No records found.</td></tr>')+'</tbody></table><script>window.onload=function(){window.print();};<\\/script></body></html>';
+ w.document.write(html);w.document.close();
+}
+
+async function generateReviews(){
+  let b=$('generateReviewsButton');
+  b.disabled=true;
+  try{
+    let {data,error}=await db.rpc('generate_committee_reviews');
+    if(error){
+      msg('committeeMessage',error.message,'error');
+      return;
+    }
+    await loadCommitteeReviews();
+    if(Number(data||0)>0){
+      msg('committeeMessage',data+' new pending committee review(s) created.','success');
+    }else if(reviewData.length>0){
+      msg('committeeMessage','Review check completed. No new reviews were needed; '+reviewData.length+' existing review record(s) remain.','success');
+    }else{
+      msg('committeeMessage','Review check completed. No members currently meet the three-consecutive-missed-month requirement.','success');
+    }
+  }catch(e){
+    msg('committeeMessage',e.message||'Unable to check for committee reviews.','error');
+  }finally{
+    b.disabled=false;
+  }
+}
+
+async function loadCommitteeReviews(){
+  if(!membersLoaded)await loadMembers();
+  let {data,error}=await db.from('committee_reviews').select('id,member_id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,last_payment_date,status,decision,decision_date,resolved_at,remarks').order('review_date',{ascending:false}).limit(500);
+  if(error){
+    msg('committeeMessage',error.message,'error');
+    return;
+  }
+  reviewData=(data||[]).sort((a,b)=>{
+    const codeA=members.find(m=>m.id===a.member_id)?.member_code||'',
+    codeB=members.find(m=>m.id===b.member_id)?.member_code||'';
+    const byCode=codeA.localeCompare(codeB,undefined,{numeric:true,sensitivity:'base'});
+    return byCode||String(b.review_date).localeCompare(String(a.review_date));
+  });
+  renderCommittee();
+  msg('committeeMessage',reviewData.length+' review record(s) loaded.');
+}
+
+function renderCommittee(){
+  let tb=$('committeeRows');
+  tb.replaceChildren();
+  const pendingCount=reviewData.filter(r=>r.status==='pending').length;
+  const decidedCount=reviewData.filter(r=>r.status==='decided').length;
+  const resolvedCount=reviewData.filter(r=>r.status==='resolved').length;
+  $('committeePendingCount').textContent=pendingCount;
+  $('committeeDecidedCount').textContent=decidedCount;
+  $('committeeResolvedCount').textContent=resolvedCount;
+  const filter=$('committeeStatusFilter')?.value||'pending';
+  const term=($('committeeSearch')?.value||'').trim().toLowerCase();
+  const visible=reviewData.filter(r=>{
+    if(filter!=='all'&&r.status!==filter)return false;
+    const m=members.find(x=>x.id===r.member_id)||{};
+    return !term||String(m.member_code||'').toLowerCase().includes(term)||String(m.full_name||'').toLowerCase().includes(term);
+  });
+  visible.forEach(r=>{
+    let m=members.find(x=>x.id===r.member_id)||{},tr=document.createElement('tr');
+    let defaultPeriod='—';
+    if(r.default_start_year&&r.default_start_month&&r.default_end_year&&r.default_end_month){
+      const first=monthName(Number(r.default_start_year),Number(r.default_start_month));
+      const last=monthName(Number(r.default_end_year),Number(r.default_end_month));
+      defaultPeriod=first===last?first:first+' – '+last;
+    }
+    [
+      `${m.member_code||'Unknown'} — ${m.full_name||''}`,
+      displayDate(r.review_date),
+      defaultPeriod,
+      r.missed_months,
+      money(r.outstanding_balance),
+      displayDate(r.last_payment_date),
+      r.status==='resolved'?'Resolved':r.status==='decided'?'Decided':'Pending',
+      displayDate(r.resolved_at),
+    ].forEach(v=>{
+      let td=document.createElement('td');
+      td.textContent=v??'';
+      tr.appendChild(td);
+    });
+    let td=document.createElement('td');
+    if(r.status==='pending'){
+      let s=document.createElement('select');
+      s.innerHTML='<option value="">Select decision</option><option>Continue monitoring</option><option>Contact member</option><option>Payment arrangement</option><option>Other committee decision</option>';
+      let inp=document.createElement('input');
+      inp.placeholder='Remarks';
+      let b=document.createElement('button');
+      b.textContent='Record decision';
+      b.onclick=()=>recordDecision(r,s,inp,b);
+      td.append(s,inp,b);
+    }else{
+      td.textContent=(r.decision||'Decision recorded')+(r.remarks?' — '+r.remarks:'');
+    }
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  if(!visible.length){
+    let tr=document.createElement('tr'),td=document.createElement('td');
+    td.colSpan=9;
+    td.textContent=term?'No committee review records match your search.':
+      filter==='pending'?'No pending committee reviews.':
+      filter==='decided'?'No decided cases awaiting settlement.':
+      filter==='resolved'?'No resolved default history yet.':'No committee review records.';
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  }
+}
+async function recordDecision(r,s,inp,b){
+  if(!s.value){
+    await notify('Select a decision.','warning');
+    return;
+  }
+  if(s.value==='Other committee decision'&&!inp.value.trim()){
+    await notify('Remarks are required for Other committee decision.','warning');
+    return;
+  }
+  if(!await showModal('Confirm decision','Record this committee decision?',[
+    {label:'Cancel',kind:'secondary',value:false},
+    {label:'Record decision',value:true}
+  ]))return;
+  b.disabled=true;
+  let {error}=await db.rpc('record_committee_decision',{p_review_id:r.id,p_decision:s.value,p_remarks:inp.value.trim()||null});
+  if(error){
+    b.disabled=false;
+    msg('committeeMessage',error.message,'error');
+    return;
+  }
+  await loadCommitteeReviews();
+}
+
+function showView(v){
+  let ids={
+    dashboard:'dashboardSection',
+    members:'membersSection',
+    collection:'collectionSection',
+    payments:'paymentsSection',
+    arrears:'arrearsSection',
+    committee:'committeeSection',
+    reports:'reportsSection',
+    audit:'auditSection'
+  };
+  Object.entries(ids).forEach(([k,id])=>$(id).classList.toggle('hidden',k!==v));
+  Object.keys(ids).forEach(k=>{
+    $(k+'Nav').classList.toggle('active',k===v);
+    $(''+k+'Nav').classList.toggle('secondary',k!==v);
+  });
+}
+
+
+function auditMemberId(row){
+  if(row.table_name==='members')return row.record_id;
+  return row.new_data?.member_id||row.old_data?.member_id||null;
+}
+function auditMemberLabel(row){
+  const id=auditMemberId(row),m=members.find(x=>x.id===id);
+  return m?m.member_code+' – '+m.full_name:'—';
+}
+function auditDate(value){
+  if(!value)return '—';
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?'—':d.toLocaleString('en-GB',{timeZone:'Africa/Addis_Ababa',dateStyle:'medium',timeStyle:'short'});
+}
+function auditRecordTypeLabel(value){
+  const labels={
+    members:'Member register',
+    member_contribution_obligations:'Monthly contribution obligation',
+    collection_periods:'Collection period',
+    collection_records:'Monthly collection',
+    member_payments:'Payment receipt',
+    payment_allocations:'Payment allocation',
+    committee_reviews:'Committee review',
+    collection_approval_history:'Collection approval history',
+    audit_log:'Audit record',
+    member_information_log:'Member information log'
+  };
+  return labels[value]||String(value||'Other record').replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase());
+}
+function auditPrettyData(data){
+  if(data===null||data===undefined)return 'No previous record';
+  const labels={
+    member_code:'Member ID',
+    full_name:'Member name',
+    gender:'Gender',
+    phone_number:'Phone number',
+    joining_date:'Joining date',
+    amount_due:'Amount due',
+    amount_received:'Amount received',
+    monthly_contribution_amount:'Monthly contribution',
+    penalty_amount:'Penalty',
+    registration_amount:'Registration fee',
+    other_amount:'Other amount',
+    contribution_year:'Contribution year',
+    contribution_month:'Contribution month',
+    collection_year:'Collection year',
+    collection_month:'Collection month',
+    status:'Status',
+    action:'Action',
+    review_date:'Review date',
+    decision:'Decision',
+    remarks:'Remarks',
+    created_at:'Created date',
+    updated_at:'Last updated',
+    payment_date:'Receipt date',
+    other_note:'Other amount description',
+    information_date:'Information date',
+    title:'Title',
+    information:'Information'
+  };
+  const hiddenKey=k=>k==='id'||k.endsWith('_id')||k==='changed_by';
+  const format=(value,key='')=>{
+    if(value===null)return '—';
+    if(Array.isArray(value))return value.map(v=>format(v,key));
+    if(value&&typeof value==='object'){
+      const out={};
+      Object.entries(value).forEach(([k,v])=>{if(!hiddenKey(k))out[labels[k]||k.replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase())]=format(v,k);});
+      return out;
+    }
+    if(typeof value==='string'&&value.length>=10&&value[4]==='-'&&value[7]==='-'){
+      if(value.length>10){
+        const date=displayDate(value);
+        const parsed=new Date(value);
+        const time=Number.isNaN(parsed.getTime())?'':parsed.toLocaleTimeString('en-GB',{timeZone:'Africa/Addis_Ababa',hour:'2-digit',minute:'2-digit'});
+        return date+(time?' '+time:'');
+      }
+      return displayDate(value);
+    }
+    if(key==='status')return ({active:'Active',inactive:'Inactive',open:'Open',draft:'Draft',closed:'Finalized',reversed:'Reversed',recorded:'Recorded',pending:'Pending',decided:'Decided',resolved:'Resolved'})[value]||value;
+    return value;
+  };
+  const readable=format(data);
+  return Object.keys(readable||{}).length?JSON.stringify(readable,null,2):'No user-facing details available';
+}
+async function loadAuditTrail(){
+  const b=$('refreshAuditButton');b.disabled=true;msg('auditMessage','Loading audit records...');
+  try{
+    const {data,error}=await db.from('audit_log').select('id,table_name,record_id,action,old_data,new_data,changed_by,changed_at').order('changed_at',{ascending:false}).order('id',{ascending:false}).limit(500);
+    if(error)throw error;
+    auditData=data||[];
+    const filter=$('auditTableFilter'),previous=filter.value;
+    filter.replaceChildren(new Option('All record types',''));
+    [...new Set(auditData.map(x=>x.table_name).filter(Boolean))].sort().forEach(x=>filter.add(new Option(auditRecordTypeLabel(x),x)));
+    if([...filter.options].some(x=>x.value===previous))filter.value=previous;
+    renderAuditTrail();
+    msg('auditMessage',auditData.length?'Audit records loaded.':'No audit records are available.','');
+  }catch(e){auditData=[];renderAuditTrail();msg('auditMessage','Unable to load audit records: '+errText(e),'error');}
+  finally{b.disabled=false;}
+}
+function renderAuditTrail(){
+  const tableFilter=$('auditTableFilter').value,actionFilter=$('auditActionFilter').value,query=$('auditSearch').value.trim().toLowerCase();
+  const rows=auditData.filter(r=>{
+    if(tableFilter&&r.table_name!==tableFilter)return false;
+    if(actionFilter&&r.action!==actionFilter)return false;
+    if(query){
+      const hay=[auditRecordTypeLabel(r.table_name),r.action,auditMemberLabel(r),auditPrettyData(r.old_data),auditPrettyData(r.new_data)].join(' ').toLowerCase();
+      if(!hay.includes(query))return false;
+    }
+    return true;
+  });
+  const body=$('auditRows');body.replaceChildren();
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No audit records match the selected filters.';tr.appendChild(td);body.appendChild(tr);}
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    [auditDate(r.changed_at),auditRecordTypeLabel(r.table_name),auditMemberLabel(r),({INSERT:'Create',UPDATE:'Update',DELETE:'Delete'})[r.action]||r.action||'—',r.changed_by===currentUserId?'Signed-in account':(r.changed_by?'Other account':'System / unknown')].forEach((v,i)=>{
+      const td=document.createElement('td');td.textContent=v;if(i===3)td.style.fontWeight='700';tr.appendChild(td);
+    });
+    const td=document.createElement('td'),details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+    summary.textContent='View changes';
+    pre.textContent='Previous values:\n'+auditPrettyData(r.old_data)+'\n\nNew values:\n'+auditPrettyData(r.new_data);
+    pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:520px;font-size:12px;background:#f7f9fb;padding:9px;border-radius:6px';
+    details.append(summary,pre);td.appendChild(details);tr.appendChild(td);body.appendChild(tr);
+  });
+  $('auditCount').textContent='Showing '+rows.length+' of '+auditData.length+' loaded records (latest 500).';
+}
+
+
+const UI_TRANSLATIONS={
+"Sign in":"ግባ","Use your authorized Edir account.":"የእድሩን የተፈቀደ መለያ ይጠቀሙ።","Email address":"የኢሜይል አድራሻ","Password":"የይለፍ ቃል","Signed-in account":"የገባ መለያ","Sign out":"ውጣ","Language":"ቋንቋ",
+"Dashboard":"ዳሽቦርድ","Members":"አባላት","Monthly Collection":"ወርሃዊ መዋጮ","Payment Register":"የክፍያ መዝገብ","Arrears":"ውዝፍ መዋጮ","Committee Review":"የኮሚቴ ግምገማ","Reports":"ሪፖርቶች","Audit Trail":"የለውጥ መዝገብ",
+"EDIR OVERVIEW":"የእድሩ አጠቃላይ እይታ","Edir Overview":"የእድሩ አጠቃላይ እይታ","Community, responsibility and mutual support.":"ማህበረሰብ፣ ኃላፊነት እና የጋራ መደጋገፍ።",
+"Total members":"ጠቅላላ አባላት","Registered members":"የተመዘገቡ አባላት","Active members":"ንቁ አባላት","Currently active":"በአሁኑ ጊዜ ንቁ","Inactive members":"ንቁ ያልሆኑ አባላት","Retained in the register":"በመዝገቡ ውስጥ የተቀመጡ","Monthly contribution":"ወርሃዊ መዋጮ","Standard monthly amount":"መደበኛ ወርሃዊ መጠን","Total cash received":"ጠቅላላ የተቀበለ ገንዘብ","Recorded receipts only":"የተመዘገቡ ደረሰኞች ብቻ","Outstanding contributions":"ያልተከፈለ መዋጮ","Finalized months only":"የተዘጉ ወራት ብቻ","COLLECTION PERFORMANCE":"የመዋጮ አፈጻጸም","Recent collection trend":"የቅርብ ጊዜ የመዋጮ አዝማሚያ","EDIR IDENTITY":"የእድሩ መለያ",
+"Member Register":"የአባላት መዝገብ","Add Member":"አባል ጨምር","Refresh":"አድስ","Total Members":"ጠቅላላ አባላት","Active Members":"ንቁ አባላት","Exited Members":"ከእድሩ የወጡ አባላት","Add a new member":"አዲስ አባል ጨምር","Full name":"ሙሉ ስም","Gender":"ጾታ","Select gender":"ጾታ ይምረጡ","Male":"ወንድ","Female":"ሴት","Other":"ሌላ","Prefer not to say":"መግለጽ አልፈልግም","Phone number":"ስልክ ቁጥር","Joining date (Ethiopian)":"የተቀላቀሉበት ቀን (ኢትዮጵያዊ)","Save Member":"አባሉን መዝግብ","Cancel":"ሰርዝ","Edit Member":"የአባል መረጃ አስተካክል","Save Changes":"ለውጦችን መዝግብ","Member ID":"የአባል መለያ","Member name":"የአባል ስም","No.":"ተ.ቁ","Full Name":"ሙሉ ስም","Phone Number":"ስልክ ቁጥር","Joining Date":"የተቀላቀሉበት ቀን","Status":"ሁኔታ","Action":"ተግባር",
+"Prepare member assessments and cash entries, then finalize the batch.":"የአባላትን ግምቶችና የገንዘብ ግቤቶች አዘጋጅተው የወሩን ሂደት ያጠናቅቁ።","Month":"ወር","Ethiopian year":"የኢትዮጵያ ዓመት","Collection date (Ethiopian)":"የመዋጮ ቀን (ኢትዮጵያዊ)","Load month":"ወሩን ክፈት","Open month":"ወሩን ክፈት","Finalize & close month":"ወሩን አጠናቅቅና ዝጋ","Reopen month":"ወሩን እንደገና ክፈት","Applicable members":"ተገቢነት ያላቸው አባላት","Monthly obligations":"ወርሃዊ ግዴታ","Monthly cash received":"በወሩ የተቀበለ ገንዘብ","Save draft":"ጊዜያዊ መዝግብ","Dues":"ውዝፍ ክፍያ","Assessment":"የክፍያ ግምት","Cash received":"የተቀበለ ገንዘብ","Previous monthly arrears":"ያለፈ ወር ውዝፍ","Current month due":"የዚህ ወር ክፍያ","Total monthly due":"ጠቅላላ ወርሃዊ ክፍያ","Penalty due":"ቅጣት","Registration due":"የምዝገባ ክፍያ","Other due":"ሌላ ክፍያ","Assess penalty":"ቅጣት ገምት","Assess registration":"የምዝገባ ክፍያ ገምት","Assess other":"ሌላ ክፍያ ገምት","Cash monthly contribution":"የወር መዋጮ ገንዘብ","Cash penalty":"የቅጣት ክፍያ","Cash registration":"የምዝገባ ክፍያ","Cash other":"ሌላ የተቀበለ ገንዘብ","Other cash description":"የሌላ ክፍያ መግለጫ",
+"Search official receipts and review any reversals.":"ይፋዊ ደረሰኞችን ይፈልጉ እና የተሰረዙ ደረሰኞችን ይመልከቱ።","Cash only":"ጥሬ ገንዘብ ብቻ","All history":"ሁሉም ታሪክ","Year":"ዓመት","Search receipt or member":"ደረሰኝ ወይም አባል ፈልግ","Refresh receipts":"ደረሰኞችን አድስ","Total receipts":"ጠቅላላ ደረሰኞች","Recorded receipts":"የተመዘገቡ ደረሰኞች","Reversed receipts":"የተሰረዙ ደረሰኞች","Net cash received":"የተጣራ የተቀበለ ገንዘብ","Receipt date":"የደረሰኝ ቀን","Collection month":"የመዋጮ ወር","Receipt":"ደረሰኝ","Member":"አባል","Total":"ጠቅላላ","Monthly":"ወርሃዊ","Penalty":"ቅጣት","Registration":"ምዝገባ","Arrears Summary":"የውዝፍ ክፍያ ማጠቃለያ","Outstanding contributions from finalized collection months.":"ከተዘጉ የመዋጮ ወራት ያልተከፈሉ መዋጮዎች።","Refresh arrears":"ውዝፍ ክፍያን አድስ","Search member":"አባል ፈልግ","Members with arrears":"ውዝፍ ያለባቸው አባላት","Outstanding months":"ያልተከፈሉ ወራት","Outstanding balance":"ያልተከፈለ ቀሪ","Unapplied monthly credit":"ያልተመደበ ወርሃዊ ክፍያ","Unpaid months":"ያልተከፈሉ ወራት","Oldest unpaid month":"ከሁሉ በፊት ያልተከፈለ ወር","Last month settled":"መጨረሻ የተከፈለበት ወር",
+"From month":"ከወር","From year (Ethiopian)":"ከዓመት (ኢትዮጵያዊ)","To month":"እስከ ወር","To year (Ethiopian)":"እስከ ዓመት (ኢትዮጵያዊ)","Select complete Ethiopian collection months. The range applies to receipt dates or review dates, depending on the report.":"ሙሉ የኢትዮጵያ የመዋጮ ወራትን ይምረጡ። ክልሉ እንደ ሪፖርቱ አይነት በደረሰኝ ወይም በግምገማ ቀን ላይ ይተገበራል።","Reports & Export":"ሪፖርቶች እና ማውጫ","Prepare collection, member history, arrears and committee review reports.":"የመዋጮ፣ የአባል ታሪክ፣ የውዝፍ ክፍያ እና የኮሚቴ ግምገማ ሪፖርቶችን ያዘጋጁ።","Report type":"የሪፖርት አይነት","Monthly collection summary":"ወርሃዊ የመዋጮ ማጠቃለያ","Member contribution / payment history":"የአባል መዋጮ / የክፍያ ታሪክ","Outstanding contributions / arrears":"ያልተከፈሉ መዋጮዎች / ውዝፍ","Committee default / review history":"የኮሚቴ ግምገማ ታሪክ","From (Ethiopian date)":"ከ (የኢትዮጵያ ቀን)","To (Ethiopian date)":"እስከ (የኢትዮጵያ ቀን)","Member (optional)":"አባል (አማራጭ)","All members":"ሁሉም አባላት","Generate report":"ሪፖርት አዘጋጅ","Report":"ሪፖርት","Export for Excel (CSV)":"ወደ Excel አውጣ (CSV)","Export PDF / Print":"PDF አውጣ / አትም",
+"Members flagged after three consecutive missed applicable months.":"ተከታታይ ሶስት ወራት ያልከፈሉ አባላት።","Show":"አሳይ","Pending reviews":"በመጠባበቅ ላይ ያሉ ግምገማዎች","Decided – awaiting settlement":"ውሳኔ የተሰጣቸው – ክፍያ የሚጠብቁ","Resolved history":"የተፈቱ ጉዳዮች ታሪክ","All review history":"ሁሉም የግምገማ ታሪክ","Check for reviews":"ግምገማ አረጋግጥ","Decided cases":"ውሳኔ የተሰጣቸው ጉዳዮች","Resolved cases":"የተፈቱ ጉዳዮች","Review date":"የግምገማ ቀን","Default period":"የውዝፍ ጊዜ","Missed months":"ያልተከፈሉ ወራት","Last payment":"የመጨረሻ ክፍያ","Resolved date":"የተፈታበት ቀን","Decision / action":"ውሳኔ / እርምጃ",
+"Review recorded changes to important Edir records. Audit entries are read-only.":"በእድሩ መዝገቦች ላይ የተደረጉ ለውጦችን ይመልከቱ። የለውጥ መዝገቡ ሊቀየር አይችልም።","Record type":"የመዝገብ አይነት","All record types":"ሁሉም የመዝገብ አይነቶች","All actions":"ሁሉም ተግባሮች","Create":"መፍጠር","Update":"ማዘመን","Delete":"መሰረዝ","Search":"ፈልግ","Date and time":"ቀን እና ሰዓት","Changed by":"ለውጡን ያደረገ","Previous / new values":"የቀድሞ / አዲስ መረጃ","View changes":"ለውጦችን ይመልከቱ","Previous values:":"የቀድሞ መረጃ፦","New values:":"አዲስ መረጃ፦","No previous record":"የቀድሞ መዝገብ የለም",
+"Select decision":"ውሳኔ ይምረጡ","Continue monitoring":"ክትትል ይቀጥል","Contact member":"አባሉን ያነጋግሩ","Payment arrangement":"የክፍያ ስምምነት","Other committee decision":"ሌላ የኮሚቴ ውሳኔ","Remarks":"ማብራሪያ"
+};
+
+// Application messages and confirmations are translated at the point of display,
+// so dynamically generated alerts follow the selected language too.
+Object.assign(UI_TRANSLATIONS,{
+"FINANCIAL OVERVIEW":"የፋይናንስ አጠቃላይ እይታ","Contribution Summary":"የመዋጮ ማጠቃለያ","Current position based on recorded obligations and active allocations.":"በተመዘገቡ ግዴታዎችና ንቁ የክፍያ ምደባዎች ላይ የተመሰረተ የአሁኑ ሁኔታ።","LIVE RECORD":"ወቅታዊ መዝገብ","Total contributions due":"ጠቅላላ የመዋጮ ግዴታ","Total amount paid":"ጠቅላላ የተከፈለ መጠን","Outstanding balance":"ያልተከፈለ ቀሪ","Unpaid months":"ያልተከፈሉ ወራት","Oldest unpaid Ethiopian month":"ከሁሉ በፊት ያልተከፈለ የኢትዮጵያ ወር","Monthly Contribution History":"ወርሃዊ የመዋጮ ታሪክ","Month-by-month obligations, amounts paid and balances":"የወር ግዴታዎች፣ የተከፈለ መጠንና ቀሪ","Expand details":"ዝርዝሩን ክፈት","Payment and Receipt History":"የክፍያና ደረሰኝ ታሪክ","Receipt date, collection month, allocation months and reversals":"የደረሰኝ ቀን፣ የመዋጮ ወር፣ የተመደቡ ወራትና ስረዛዎች","Committee Review History":"የኮሚቴ ግምገማ ታሪክ","Defaults, referrals, decisions and follow-up remarks":"ውዝፍ፣ ሪፈራል፣ ውሳኔዎችና የክትትል ማስታወሻዎች","Other Financial Records":"ሌሎች የፋይናንስ መዝገቦች","Registration fees, penalties, other payments and adjustments":"የምዝገባ ክፍያዎች፣ ቅጣቶች፣ ሌሎች ክፍያዎችና ማስተካከያዎች","MEMBER REPORT":"የአባል ሪፖርት","Member Statement":"የአባል መግለጫ","Printable consolidated financial and contribution history for this member.":"የዚህ አባል የፋይናንስና የመዋጮ ታሪክ የተጠቃለለ ለማተም የሚዘጋጅ ሰነድ።","Print / Save as PDF":"አትም / እንደ PDF አስቀምጥ","Unable to load this section: ":"ይህን ክፍል መጫን አልተቻለም፦ ","No monthly contribution obligations recorded.":"የወርሃዊ መዋጮ ግዴታ አልተመዘገበም።","No payment receipts recorded for this member.":"ለዚህ አባል የክፍያ ደረሰኝ አልተመዘገበም።","No committee review history recorded.":"የኮሚቴ ግምገማ ታሪክ አልተመዘገበም።","No other financial records recorded.":"ሌሎች የፋይናንስ መዝገቦች አልተመዘገቡም።"
+,
+"OK":"እሺ","Error":"ስህተት","Please note":"ማስታወሻ","Information":"መረጃ","Completed":"ተጠናቋል","Reason for reversing receipt":"ደረሰኙን ለመሰረዝ ምክንያት",
+"Loading members...":"የአባላት መረጃ በመጫን ላይ...","Could not load members: ":"አባላትን መጫን አልተቻለም፦ "," member records loaded.":" የአባላት መዝገቦች ተጭነዋል።",
+"Enter a valid name and joining date.":"ትክክለኛ ስምና የተቀላቀሉበትን ቀን ያስገቡ።","Enter a valid member name and joining date.":"ትክክለኛ የአባል ስምና የተቀላቀሉበትን ቀን ያስገቡ።",
+"Confirm deactivation":"አባሉን ለማቦዘን ያረጋግጡ","Deactivate ":"አቦዝን ","? Existing obligations and payment history will be retained.":"? ያሉ ግዴታዎችና የክፍያ ታሪክ ይጠበቃሉ።",
+"Enter a valid year.":"ትክክለኛ ዓመት ያስገቡ።","Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.":"ወርሃዊ ሂደቱ ተከፍቷል። ግምቶችንና የተቀበለ ገንዘብን ያስገቡና ጊዜያዊ መዝገቡን ያስቀምጡ። ግዴታዎችና ደረሰኞች የሚፈጠሩት ሂደቱ ሲጠናቀቅ ብቻ ነው።",
+"This month is temporarily frozen while an earlier month is being corrected.":"ያለፈው ወር እርማት ላይ ስለሆነ ይህ ወር ለጊዜው ታግዷል።","Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.":"ወሩ ተጠናቋል። ይፋዊ ደረሰኞችን በክፍያ መዝገብ ውስጥ ያገኛሉ። ከዚያ በኋላ ያለ ወር ካልተዘጋ ብቻ እንደገና ይክፈቱ።","Draft period. Set the collection date and open it to prepare the batch.":"ጊዜያዊ የወር መዝገብ ነው። የመዋጮ ቀኑን ያስገቡና ሂደቱን ለማዘጋጀት ይክፈቱ።",
+"Could not load month: ":"ወሩን መጫን አልተቻለም፦ ","Could not save draft: ":"ጊዜያዊ መዝገቡን ማስቀመጥ አልተቻለም፦ ",
+"Open monthly collection":"ወርሃዊ መዋጮን ክፈት"," with collection date ":" በመዋጮ ቀን ","? This date will be fixed for the entire batch. You can save draft entries; obligations and official receipts will be created only when the batch is finalized.":"? ይህ ቀን ለጠቅላላው ወርሃዊ ሂደት ቋሚ ይሆናል። ጊዜያዊ ግቤቶችን ማስቀመጥ ይችላሉ፤ ግዴታዎችና ይፋዊ ደረሰኞች የሚፈጠሩት ሂደቱ ሲጠናቀቅ ብቻ ነው።",
+"Cancel":"ሰርዝ","Open month":"ወሩን ክፈት","Could not open month: ":"ወሩን መክፈት አልተቻለም፦ ","Monthly batch opened. No obligations or official receipts have been created yet.":"ወርሃዊ ሂደቱ ተከፍቷል። እስካሁን ምንም ግዴታ ወይም ይፋዊ ደረሰኝ አልተፈጠረም።",
+"Save the draft before finalizing the month.":"ወሩን ከማጠናቀቅዎ በፊት ጊዜያዊ መዝገቡን ያስቀምጡ።","Finalize monthly collection":"ወርሃዊ መዋጮን አጠናቅቅ","Applicable members: ":"ተገቢነት ያላቸው አባላት፦ ","Official receipts to create: ":"የሚፈጠሩ ይፋዊ ደረሰኞች፦ ","Cash to record: ":"የሚመዘገብ ገንዘብ፦ ",
+"This will create the monthly obligations, issue official receipts for cash entries, allocate monthly contributions oldest-first, and close the month. This action is atomic.":"ይህ የወሩን ግዴታዎች ይፈጥራል፣ ለገንዘብ ግቤቶች ይፋዊ ደረሰኞችን ይሰጣል፣ ወርሃዊ መዋጮዎችን ከአሮጌው ዕዳ ጀምሮ ይመድባል፣ እና ወሩን ይዘጋል። ሂደቱ በአንድ ጊዜ ይፈጸማል።",
+"Finalize month":"ወሩን አጠናቅቅ","Could not finalize monthly collection: ":"ወርሃዊ መዋጮን ማጠናቀቅ አልተቻለም፦ ","Month finalized. ":"ወሩ ተጠናቋል። "," official receipt(s) created. Cash received: ":" ይፋዊ ደረሰኞች ተፈጥረዋል። የተቀበለ ገንዘብ፦ ",
+"Reopen collection month":"የመዋጮ ወሩን እንደገና ክፈት"," for correction? If a later month is currently open, it will be temporarily frozen. If a later month is already closed, reopening will be rejected.":" ለማስተካከል እንደገና ይክፈቱ? ከዚያ በኋላ ያለ ወር ክፍት ከሆነ ለጊዜው ይታገዳል። ከዚያ በኋላ ያለ ወር ከተዘጋ ግን እንደገና መክፈት አይፈቀድም።","Reopen month":"ወሩን እንደገና ክፈት","Could not reopen month: ":"ወሩን እንደገና መክፈት አልተቻለም፦ ","Month reopened. Any later open month is frozen until this correction is closed.":"ወሩ እንደገና ተከፍቷል። ይህ እርማት እስኪዘጋ ድረስ ከዚያ በኋላ ያለ ክፍት ወር ይታገዳል።",
+"Loading receipts...":"ደረሰኞችን በመጫን ላይ..."," receipt(s) loaded.":" ደረሰኞች ተጭነዋል።","Could not load collection months: ":"የመዋጮ ወራትን መጫን አልተቻለም፦ ","Receipt details":"የደረሰኝ ዝርዝር","Receipt:":"ደረሰኝ፦","Member:":"አባል፦","Receipt date:":"የደረሰኝ ቀን፦","Collection month:":"የመዋጮ ወር፦","Total:":"ጠቅላላ፦","Monthly contribution:":"ወርሃዊ መዋጮ፦","Penalty:":"ቅጣት፦","Registration:":"ምዝገባ፦","Other:":"ሌላ፦","Monthly months settled:":"የተከፈሉ ወራት፦","No active monthly allocations.":"ምንም ወርሃዊ ክፍያ አልተመደበም።",
+"Confirm receipt reversal":"ደረሰኝን ለመሰረዝ ያረጋግጡ","Reverse the entire receipt ":"ደረሰኙን ሙሉ በሙሉ ይሰርዙ ","? The original receipt will remain in the register and outstanding balances will be restored.":"? የመጀመሪያው ደረሰኝ በመዝገቡ ውስጥ ይቆያል፤ ያልተከፈሉ ቀሪዎችም እንደገና ይመለሳሉ።","A reversal reason is required.":"ደረሰኙን ለመሰረዝ ምክንያት ማስገባት ያስፈልጋል።","Receipt reversed. Original receipt details have been retained.":"ደረሰኙ ተሰርዟል። የመጀመሪያው ደረሰኝ ዝርዝር ተጠብቋል።",
+"Calculating arrears...":"ውዝፍ ክፍያን በማስላት ላይ..."," member summaries loaded.":" የአባላት ማጠቃለያዎች ተጭነዋል።","Choose a valid Ethiopian month and year range.":"ትክክለኛ የኢትዮጵያ ወርና ዓመት ክልል ይምረጡ።","Report generated successfully.":"ሪፖርቱ በተሳካ ሁኔታ ተዘጋጅቷል።","No data available for the selected criteria.":"ለተመረጡት መስፈርቶች መረጃ የለም።","Could not generate report: ":"ሪፖርቱን ማዘጋጀት አልተቻለም፦ ",
+" new pending committee review(s) created.":" አዲስ በመጠባበቅ ላይ ያሉ የኮሚቴ ግምገማዎች ተፈጥረዋል።","Review check completed. No new reviews were needed; ":"የግምገማ ማረጋገጫ ተጠናቋል። አዲስ ግምገማ አላስፈለገም፤ "," existing review record(s) remain.":" ነባር የግምገማ መዝገቦች አሉ።","Review check completed. No members currently meet the three-consecutive-missed-month requirement.":"የግምገማ ማረጋገጫ ተጠናቋል። በአሁኑ ጊዜ ተከታታይ ሶስት ወራት ያልከፈለ አባል የለም።","Unable to check for committee reviews.":"የኮሚቴ ግምገማን ማረጋገጥ አልተቻለም።"," review record(s) loaded.":" የግምገማ መዝገቦች ተጭነዋል።","Confirm decision":"ውሳኔን ያረጋግጡ","Record this committee decision?":"ይህን የኮሚቴ ውሳኔ ይመዝግቡ?",
+"Loading audit records...":"የለውጥ መዝገቦችን በመጫን ላይ...","Audit records loaded.":"የለውጥ መዝገቦች ተጭነዋል።","No audit records are available.":"ምንም የለውጥ መዝገብ የለም።","Unable to load audit records: ":"የለውጥ መዝገቦችን መጫን አልተቻለም፦ ","Signing in...":"በመግባት ላይ...","Reason for reversing receipt ":"ደረሰኙን ለመሰረዝ ምክንያት ",
+"Member Profile":"የአባል መገለጫ","Back to Members":"ወደ አባላት ተመለስ","Previous member":"የቀድሞ አባል","Next member":"ቀጣይ አባል","MEMBER REGISTER":"የአባላት መዝገብ","MEMBER RECORD":"የአባል መረጃ","Personal, historical and other non-financial information about this member.":"ስለዚህ አባል የግል፣ ታሪካዊ እና ሌሎች የፋይናንስ ያልሆኑ መረጃዎች።","entry":"መረጃ","entries":"መረጃዎች","Membership journey":"የአባልነት ጉዞ","Time in the Edir":"በእድሩ ያሳለፈው ጊዜ","Membership duration":"የአባልነት ቆይታ","Joined on":"የተቀላቀሉበት ቀን","Left on":"የወጡበት ቀን","Calculated through":"የቆይታ ማስላት መጨረሻ","Not recorded":"አልተመዘገበም","Not exited":"አልወጡም","Today":"ዛሬ","Not available":"መረጃ የለም","Check dates":"ቀኖችን ያረጋግጡ"," year":" ዓመት"," years":" ዓመታት"," month":" ወር"," months":" ወራት"," day":" ቀን"," days":" ቀናት","Additional Information":"ተጨማሪ መረጃ","Member Information Log":"የአባል ተጨማሪ መረጃ መዝገብ","Additional dated information recorded about this member.":"ስለዚህ አባል በቀን የተመዘገበ ተጨማሪ መረጃ።","Add Information":"መረጃ ጨምር","Date (Ethiopian)":"ቀን (ኢትዮጵያዊ)","Title":"ርዕስ","What is this information about?":"ይህ መረጃ ስለ ምንድን ነው?","Information":"መረጃ","Enter the information here...":"መረጃውን እዚህ ያስገቡ...","Save Information":"መረጃውን መዝግብ","No additional information has been recorded for this member.":"ለዚህ አባል ተጨማሪ መረጃ አልተመዘገበም።","View Profile":"መገለጫ ይመልከቱ","Choose information date":"የመረጃ ቀን ይምረጡ","Edit Information":"መረጃ አስተካክል","Delete information":"መረጃ ሰርዝ","Delete this information entry? This cannot be undone.":"ይህን የመረጃ መዝገብ መሰረዝ ይፈልጋሉ? ይህ ተግባር መመለስ አይቻልም።","Please enter a valid date, title and information.":"ትክክለኛ ቀን፣ ርዕስ እና መረጃ ያስገቡ።","Member information updated.":"የአባሉ መረጃ ተስተካክሏል።","Member information saved.":"የአባሉ መረጃ ተመዝግቧል።","Member information deleted.":"የአባሉ መረጃ ተሰርዟል።","Loading member information...":"የአባሉ መረጃ በመጫን ላይ...","information_date":"የመረጃ ቀን","information":"መረጃ","member_information_log":"የአባል ተጨማሪ መረጃ መዝገብ","Information entries: ":"የመረጃ መዝገቦች፦ ","Could not load member information: ":"የአባሉን መረጃ መጫን አልተቻለም፦ "
+});
+function translateAppText(value){
+ if(uiLanguage!=='am')return value;
+ const direct=UI_TRANSLATIONS[value];
+ if(direct)return direct;
+ // Translate dynamic messages by replacing known English fragments, longest first.
+ let out=value;
+ const entries=Object.entries(UI_TRANSLATIONS).filter(([en,am])=>en.length>0&&en!==am).sort((a,b)=>b[0].length-a[0].length);
+ for(const [en,am] of entries) if(out.includes(en)) out=out.split(en).join(am);
+ return out;
+}
+
+const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
+let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
+function translateUiValue(value){
+ const trimmed=value.trim();
+ if(!trimmed)return value;
+ const translated=uiLanguage==='am'?(UI_TRANSLATIONS[trimmed]||trimmed):(UI_REVERSE_TRANSLATIONS[trimmed]||trimmed);
+ if(translated===trimmed)return value;
+ const leading=value.match(/^\\s*/)?.[0]||'',trailing=value.match(/\\s*$/)?.[0]||'';
+ return leading+translated+trailing;
+}
+function applyUiLanguage(){
+ document.documentElement.lang=uiLanguage==='am'?'am':'en';
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;
+ while(node=walker.nextNode()){const next=translateUiValue(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;}
+ document.querySelectorAll('input[placeholder],button[title],input[aria-label],select[aria-label]').forEach(el=>{
+  for(const attr of ['placeholder','title','aria-label'])if(el.hasAttribute(attr)){const v=el.getAttribute(attr),n=translateUiValue(v);if(n!==v)el.setAttribute(attr,n);}
+ });
+ const toggle=document.getElementById('languageToggle');
+ if(toggle&&toggle.value!==uiLanguage)toggle.value=uiLanguage;
+}
+function setUiLanguage(lang){
+ uiLanguage=lang==='am'?'am':'en';
+ localStorage.setItem('edir-ui-language',uiLanguage);
+ applyUiLanguage();
+}
+let uiTranslationQueued=false;
+new MutationObserver(()=>{
+ if(uiTranslationQueued)return;
+ uiTranslationQueued=true;
+ requestAnimationFrame(()=>{uiTranslationQueued=false;if(uiLanguage==='am')applyUiLanguage();});
+}).observe(document.body,{subtree:true,childList:true,characterData:true});
+
+async function openApp(session){
+  currentUserId=session.user.id;
+  $('loginCard').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('userEmail').textContent=session.user.email||'Signed-in account';
+  showView('dashboard');
+  await loadDashboardCounts();
+}
+
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  $('loginButton').disabled=true;
+  msg('loginMessage','Signing in...');
+  let {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  $('loginButton').disabled=false;
+  if(error){
+    msg('loginMessage',error.message,'error');
+    return;
+  }
+  await openApp(data.session);
+};
+
+$('languageToggle').onchange=e=>setUiLanguage(e.target.value);
+
+$('logoutButton').onclick=async()=>{
+  await db.auth.signOut();
+  $('app').classList.add('hidden');
+  $('loginCard').classList.remove('hidden');
+  $('password').value='';
+  membersLoaded=false;
+};
+
+$('dashboardNav').onclick=()=>showView('dashboard');
+$('membersNav').onclick=async()=>{
+  showView('members');
+  if(!membersLoaded)await loadMembers();
+};
+$('collectionNav').onclick=async()=>{
+  showView('collection');
+  if(!membersLoaded)await loadMembers();
+  const {data}=await db.from('collection_periods').select('collection_year,collection_month').eq('status','draft').order('collection_year',{ascending:true}).order('collection_month',{ascending:true}).limit(1).maybeSingle();
+  if(data){$('year').value=data.collection_year;$('month').value=String(data.collection_month);}
+};
+$('paymentsNav').onclick=async()=>{
+  showView('payments');
+  if(!membersLoaded)await loadMembers();
+  await loadPayments();
+};
+$('arrearsNav').onclick=async()=>{
+  showView('arrears');
+  await loadArrears();
+};
+$('committeeNav').onclick=async()=>{
+  showView('committee');
+  await loadCommitteeReviews();
+};
+$('reportsNav').onclick=async()=>{showView('reports');if(!membersLoaded)await loadMembers();populateReportMembers();};
+$('auditNav').onclick=async()=>{showView('audit');if(!membersLoaded)await loadMembers();await loadAuditTrail();};
+$('refreshAuditButton').onclick=loadAuditTrail;
+$('auditTableFilter').onchange=renderAuditTrail;
+$('auditActionFilter').onchange=renderAuditTrail;
+$('auditSearch').oninput=renderAuditTrail;
+
+$('addMemberButton').onclick=()=>{
+  $('addMemberPanel').classList.toggle('hidden');
+  if(!$('addMemberPanel').classList.contains('hidden')){
+    $('newMemberJoinDate').value=ethDateInput(localDateString());
+    $('newMemberName').focus();
+  }
+};
+
+$('cancelAddMemberButton').onclick=()=>{
+  $('addMemberPanel').classList.add('hidden');
+  $('newMemberName').value='';$('newMemberGender').value='';$('newMemberPhone').value='';
+};
+$('cancelMemberEditButton').onclick=()=>{$('editMemberPanel').classList.add('hidden');};
+$('editMemberForm').onsubmit=saveMemberEdit;
+$('addMemberForm').onsubmit=addMember;
+$('refreshButton').onclick=loadMembers;
+$('memberSearch').oninput=renderMembers;
+$('backToMemberListButton').onclick=closeMemberProfile;
+$('previousMemberProfileButton').onclick=()=>navigateMemberProfile(-1);
+$('nextMemberProfileButton').onclick=()=>navigateMemberProfile(1);
+$('addMemberInformationButton').onclick=()=>{resetMemberInformationForm();$('memberInformationFormPanel').classList.remove('hidden');$('memberInformationTitle').focus();};
+$('printMemberStatementButton').onclick=printMemberStatement;
+$('memberInformationForm').onsubmit=saveMemberInformation;
+$('cancelMemberInformationButton').onclick=resetMemberInformationForm;
+$('loadButton').onclick=loadMonth;
+$('collectionDate').oninput=()=>{
+  if(period&&period.status==='draft')$('openPeriodButton').disabled=!parseEthDate($('collectionDate').value);
+};
+$('openPeriodButton').onclick=openPeriod;
+$('closePeriodButton').onclick=finalizeBatch;
+$('saveBatchDraftButton').onclick=saveBatchDraft;
+$('downloadCollectionTemplateButton').onclick=downloadCollectionImportTemplate;
+$('previewCollectionImportButton').onclick=previewCollectionImport;
+$('applyCollectionImportButton').onclick=applyCollectionImport;
+$('cancelCollectionImportButton').onclick=cancelCollectionImport;
+$('collectionRows').addEventListener('input',()=>{batchDirty=true;updateBatchControls();updateCollectionRowTotals();updateCollectionStats();});
+$('reopenPeriodButton').onclick=reopenPeriod;
+$('refreshPaymentsButton').onclick=loadPayments;
+$('paymentSearch').oninput=renderPayments;
+$('paymentMonthFilter').onchange=loadPayments;
+$('paymentYearFilter').onchange=loadPayments;
+$('refreshArrearsButton').onclick=loadArrears;
+$('arrearsSearch').oninput=renderArrears;
+$('generateReviewsButton').onclick=generateReviews;
+$('committeeStatusFilter').onchange=renderCommittee;
+$('committeeSearch').oninput=renderCommittee;
+$('reportType').onchange=updateReportFilters;
+$('runReportButton').onclick=runReport;
+$('exportCsvButton').onclick=exportReportCsv;
+$('exportPdfButton').onclick=exportReportPdf;
+
+attachEthDatePicker('newMemberJoinDate','newMemberJoinDateCalendar');
+attachEthDatePicker('editMemberJoinDate','editMemberJoinDateCalendar');
+attachEthDatePicker('memberInformationDate','memberInformationDateCalendar');
+attachEthDatePicker('collectionDate','collectionDateCalendar');
+
+
+
+applyUiLanguage();
+
+(function init(){
+  ETH_MONTHS.slice(0,12).forEach((n,i)=>{
+    let o=document.createElement('option');
+    o.value=i+1;
+    o.textContent=n;
+    $('month').appendChild(o);
+  });
+  let d=ethCollectionPeriodParts(localDateString());
+  $('month').value=d[1];
+  $('year').value=d[0];
+  $('newMemberJoinDate').value=ethDateInput(localDateString());
+  $('collectionDate').value='';
+  initReportMonthFilters();
+  updateReportFilters();
+  db.auth.getSession().then(({data,error})=>{
+    if(error)msg('loginMessage',error.message,'error');
+    else if(data.session)openApp(data.session);
+  });
+})();
+</script>
+</body>
+</html>

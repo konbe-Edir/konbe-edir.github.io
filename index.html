@@ -724,6 +724,16 @@ body{min-height:100vh}
   #app .table-wrap{border-radius:10px}
 }
 </style>
+<style id="konbe-table-header-sorting-v1">
+/* Clickable table headers */
+#app table thead th{position:relative}
+#app table thead th.konbe-sortable{cursor:pointer;user-select:none;padding-right:24px;transition:background-color .15s ease}
+#app table thead th.konbe-sortable:hover{background-color:#edf3ed}
+#app table thead th.konbe-sortable:focus-visible{outline:2px solid #b58a3c;outline-offset:-3px}
+#app table thead th.konbe-sortable::after{content:"↕";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;color:#87958d;opacity:.8}
+#app table thead th.konbe-sortable[aria-sort="ascending"]::after{content:"↑";color:#9a762f;font-weight:800}
+#app table thead th.konbe-sortable[aria-sort="descending"]::after{content:"↓";color:#9a762f;font-weight:800}
+</style>
 </head>
 <body>
 <header class="brand-header">
@@ -3091,6 +3101,97 @@ applyUiLanguage();
    const icon=toggle.querySelector('.nav-toggle-icon');
    if(label)label.textContent=collapsed?'Show menu':'Hide menu';
    if(icon)icon.textContent=collapsed?'›':'‹';
+ });
+})();
+
+
+/* konbe-table-header-sorting-v1: sort every data table by clicking its column heading */
+(()=>{
+ const app=document.getElementById('app');
+ if(!app)return;
+ const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+ const numericValue=value=>{
+   const raw=String(value??'').trim();
+   if(!raw)return null;
+   const cleaned=raw.replace(/[\s,]/g,'').replace(/ETB|Birr|%/gi,'').replace(/^\((.*)\)$/,'-$1');
+   if(/^-?\d+(?:\.\d+)?$/.test(cleaned))return Number(cleaned);
+   return null;
+ };
+ const headerColumn=(cell,row)=>{
+   const table=cell.closest('table'),rows=Array.from(table.tHead?.rows||[]);
+   const occupied=[];
+   for(let r=0;r<rows.length;r++){
+     let col=0;
+     for(const th of Array.from(rows[r].cells)){
+       while(occupied[r]?.[col])col++;
+       const start=col,cs=Math.max(1,th.colSpan||1),rs=Math.max(1,th.rowSpan||1);
+       for(let rr=r;rr<Math.min(rows.length,r+rs);rr++){
+         occupied[rr]??=[];
+         for(let cc=start;cc<start+cs;cc++)occupied[rr][cc]=true;
+       }
+       if(th===cell)return start;
+       col=start+cs;
+     }
+   }
+   return cell.cellIndex;
+ };
+ const cellText=(row,index)=>{
+   const cells=Array.from(row.cells);let col=0;
+   for(const cell of cells){
+     const span=Math.max(1,cell.colSpan||1);
+     if(index>=col&&index<col+span)return (cell.innerText||cell.textContent||'').trim();
+     col+=span;
+   }
+   return '';
+ };
+ const sortTable=(table,index,header)=>{
+   const bodies=Array.from(table.tBodies||[]);
+   if(!bodies.length)return;
+   const current=header.getAttribute('aria-sort');
+   const direction=current==='ascending'?'descending':'ascending';
+   const sign=direction==='ascending'?1:-1;
+   bodies.forEach(body=>{
+     const rows=Array.from(body.rows).filter(row=>row.cells.length&&!((row.cells.length===1)&&row.cells[0].colSpan>1));
+     const decorated=rows.map((row,position)=>{
+       const value=cellText(row,index),number=numericValue(value);
+       return {row,position,value,number};
+     });
+     decorated.sort((a,b)=>{
+       if(!a.value&&!b.value)return a.position-b.position;
+       if(!a.value)return 1;
+       if(!b.value)return -1;
+       if(a.number!==null&&b.number!==null&&Number.isFinite(a.number)&&Number.isFinite(b.number)){
+         return (a.number-b.number)*sign||a.position-b.position;
+       }
+       return collator.compare(a.value,b.value)*sign||a.position-b.position;
+     });
+     decorated.forEach(item=>body.appendChild(item.row));
+   });
+   Array.from(table.tHead?.querySelectorAll('th[aria-sort]')||[]).forEach(th=>th.removeAttribute('aria-sort'));
+   header.setAttribute('aria-sort',direction);
+ };
+ app.querySelectorAll('table thead th').forEach(th=>{
+   if(th.colSpan>1)return;
+   th.classList.add('konbe-sortable');
+   th.setAttribute('tabindex','0');
+   th.setAttribute('role','columnheader');
+   th.setAttribute('aria-sort','none');
+ });
+ const activate=th=>{
+   if(!th?.classList.contains('konbe-sortable'))return;
+   const table=th.closest('table');
+   if(!table)return;
+   sortTable(table,headerColumn(th),th);
+ };
+ app.addEventListener('click',event=>{
+   const th=event.target.closest?.('table thead th.konbe-sortable');
+   if(th&&app.contains(th))activate(th);
+ });
+ app.addEventListener('keydown',event=>{
+   if(event.key!=='Enter'&&event.key!==' ')return;
+   const th=event.target.closest?.('table thead th.konbe-sortable');
+   if(!th||!app.contains(th))return;
+   event.preventDefault();activate(th);
  });
 })();
 

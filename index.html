@@ -1870,8 +1870,8 @@ function updateBatchControls(){
 
 function updateCollectionRowTotals(){
   document.querySelectorAll('#collectionRows tr[data-id]').forEach(tr=>{
-    const total=num(tr.querySelector('.cash-monthly')?.value)+num(tr.querySelector('.cash-penalty')?.value)+num(tr.querySelector('.cash-registration')?.value)+num(tr.querySelector('.cash-other')?.value);
-    const cell=tr.querySelector('.cash-row-total');
+    const v=rowValues(tr),total=v.monthly+v.cashPenalty+v.cashRegistration+v.cashOther,
+    cell=tr.querySelector('.cash-row-total');
     if(cell)cell.textContent=money(total);
   });
 }
@@ -1881,8 +1881,8 @@ function updateCollectionStats(){
   obligation=applicable.length*200,
   isOpen=periodCanAcceptTransactions(),
   screenRows=[...$('collectionRows').querySelectorAll('tr[data-id]')],
-  draftMonthly=screenRows.length?screenRows.reduce((sum,tr)=>sum+num(tr.querySelector('.cash-monthly')?.value),0):records.reduce((sum,r)=>sum+num(r.cash_monthly_amount),0),
-  draftTotal=screenRows.length?screenRows.reduce((sum,tr)=>sum+num(tr.querySelector('.cash-monthly')?.value)+num(tr.querySelector('.cash-penalty')?.value)+num(tr.querySelector('.cash-registration')?.value)+num(tr.querySelector('.cash-other')?.value),0):records.reduce((sum,r)=>sum+num(r.cash_monthly_amount)+num(r.cash_penalty_amount)+num(r.cash_registration_amount)+num(r.cash_other_amount),0),
+  draftMonthly=screenRows.length?screenRows.reduce((sum,tr)=>sum+rowValues(tr).monthly,0):records.reduce((sum,r)=>sum+num(r.cash_monthly_amount),0),
+  draftTotal=screenRows.length?screenRows.reduce((sum,tr)=>{const v=rowValues(tr);return sum+v.monthly+v.cashPenalty+v.cashRegistration+v.cashOther;},0):records.reduce((sum,r)=>sum+num(r.cash_monthly_amount)+num(r.cash_penalty_amount)+num(r.cash_registration_amount)+num(r.cash_other_amount),0),
   paid=periodPayments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.monthly_contribution_amount),0),
   cash=periodPayments.filter(p=>p.status==='recorded').reduce((sum,p)=>sum+num(p.amount_received),0);
   $('applicableCount').textContent=applicable.length;
@@ -2079,9 +2079,10 @@ async function previewCollectionImport(){
     const row=[...$('collectionRows').querySelectorAll('tr')].find(x=>x.dataset.id===member.id);
     const saved=getRecord(member.id),lim=receiptLimits.get(member.id)||{monthly:0,penalty:0,registration:0,other:0};
     if(!Number.isNaN(monthly)&&monthly>num(lim.monthly))errors.push('Monthly amount exceeds available monthly due');
-    const assessPenalty=num(row?.querySelector('.assess-penalty')?.value),
-      assessRegistration=num(row?.querySelector('.assess-registration')?.value),
-      assessOther=num(row?.querySelector('.assess-other')?.value),
+    const detail=row?.nextElementSibling?.classList.contains('collection-detail-row')?row.nextElementSibling:row,
+      assessPenalty=num(detail?.querySelector('.assess-penalty')?.value),
+      assessRegistration=num(detail?.querySelector('.assess-registration')?.value),
+      assessOther=num(detail?.querySelector('.assess-other')?.value),
       priorPenalty=Math.max(0,num(lim.penalty)-num(saved.penalty_amount)),
       priorRegistration=Math.max(0,num(lim.registration)-num(saved.registration_amount)),
       priorOther=Math.max(0,num(lim.other)-num(saved.other_amount));

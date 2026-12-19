@@ -2923,6 +2923,12 @@ Object.assign(UI_TRANSLATIONS,{
  "Edir Overview":"የእድሩ አጠቃላይ እይታ",
  "Konbe Abro Adeg Edir · Community, responsibility and mutual support.":"ኮንቤ አብሮ አደግ እድር · ማህበረሰብ፣ ኃላፊነት እና የጋራ መደጋገፍ።"
 });
+Object.assign(UI_TRANSLATIONS,{
+ "Reopen collection month":"የክምችት ወሩን እንደገና ክፈት",
+ "Cancel":"ሰርዝ",
+ "Preserve cash entries":"የተመዘገቡ የገንዘብ መጠኖችን አቆይ",
+ "Clear cash entries":"የገንዘብ መጠኖችን አጽዳ"
+});
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
 function translateUiValue(value){

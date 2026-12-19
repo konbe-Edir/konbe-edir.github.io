@@ -1451,7 +1451,7 @@ async function loadDashboardCounts(){
     const periodMap=new Map(periodRows.map(p=>[p.id,p]));
     const sums=new Map();
     all.forEach(p=>{const cp=periodMap.get(p.collection_period_id);if(!cp)return;const key=cp.collection_year+'-'+cp.collection_month;sums.set(key,(sums.get(key)||0)+num(p.amount_received));});
-    let trend=(periods.data||[]).slice().reverse().map(cp=>({label:monthName(cp.collection_year,cp.collection_month),amount:sums.get(cp.collection_year+'-'+cp.collection_month)||0}));
+    let trend=(periods.data||[]).filter(cp=>cp.status==='closed').slice(-6).map(cp=>({label:monthName(cp.collection_year,cp.collection_month),amount:sums.get(cp.collection_year+'-'+cp.collection_month)||0}));
     renderDashboardTrend(trend);
   }
   const periodRowsForSummary=periods.error?[]:(periods.data||[]);

@@ -1560,14 +1560,17 @@ async function loadMemberProfileFinancials(){
   let allocations=[],nonMonthlyAllocations=[];
   if(obligationIds.length){const a=await db.from('payment_allocations').select('payment_id,obligation_id,amount_allocated,status').in('obligation_id',obligationIds);if(a.error)throw a.error;allocations=a.data||[];}
   if(nonMonthlyIds.length){const a=await db.from('payment_obligation_allocations').select('payment_id,obligation_id,amount_allocated,status').in('obligation_id',nonMonthlyIds);if(a.error)throw a.error;nonMonthlyAllocations=a.data||[];}
-  let periods=[];const periodIds=[...new Set(payments.map(p=>p.collection_period_id).filter(Boolean))];
-  if(periodIds.length){const cp=await db.from('collection_periods').select('id,collection_year,collection_month').in('id',periodIds);if(cp.error)throw cp.error;periods=cp.data||[];}
+  let periods=[];const periodIds=[...new Set([...payments.map(p=>p.collection_period_id),...obligations.map(o=>o.collection_period_id)].filter(Boolean))];
+  if(periodIds.length){const cp=await db.from('collection_periods').select('id,collection_year,collection_month,status').in('id',periodIds);if(cp.error)throw cp.error;periods=cp.data||[];}
   const periodMap=new Map(periods.map(p=>[p.id,monthName(p.collection_year,p.collection_month)]));
+  const periodStatusMap=new Map(periods.map(p=>[p.id,p.status]));
   const obligationMap=new Map(obligations.map(o=>[o.id,o])),nonMonthlyMap=new Map(nonMonthly.map(o=>[o.id,o]));
   const paidByObligation=new Map(),paidByNonMonthly=new Map(),allocationsByPayment=new Map();
   allocations.forEach(a=>{if(a.status==='active')paidByObligation.set(a.obligation_id,(paidByObligation.get(a.obligation_id)||0)+num(a.amount_allocated));if(!allocationsByPayment.has(a.payment_id))allocationsByPayment.set(a.payment_id,[]);allocationsByPayment.get(a.payment_id).push({...a,kind:'monthly'});});
   nonMonthlyAllocations.forEach(a=>{if(a.status==='active')paidByNonMonthly.set(a.obligation_id,(paidByNonMonthly.get(a.obligation_id)||0)+num(a.amount_allocated));if(!allocationsByPayment.has(a.payment_id))allocationsByPayment.set(a.payment_id,[]);allocationsByPayment.get(a.payment_id).push({...a,kind:'other'});});
-  const activeObligations=obligations.filter(o=>o.status==='active'),activeNonMonthly=nonMonthly.filter(o=>o.status==='active');
+  // Monthly contributions become arrears only after their collection period is closed.
+  // An open/reopened month is still being corrected and must not inflate the member's arrears.
+  const activeObligations=obligations.filter(o=>o.status==='active'&&periodStatusMap.get(o.collection_period_id)==='closed'),activeNonMonthly=nonMonthly.filter(o=>o.status==='active'&&periodStatusMap.get(o.source_period_id)==='closed');
   const monthlyDue=activeObligations.reduce((sum,o)=>sum+num(o.amount_due),0),otherDue=activeNonMonthly.reduce((sum,o)=>sum+num(o.amount_due),0);
   const monthlyOutstanding=activeObligations.reduce((sum,o)=>sum+Math.max(0,num(o.amount_due)-(paidByObligation.get(o.id)||0)),0);
   const otherOutstanding=activeNonMonthly.reduce((sum,o)=>sum+Math.max(0,num(o.amount_due)-(paidByNonMonthly.get(o.id)||0)),0);
@@ -1578,7 +1581,7 @@ async function loadMemberProfileFinancials(){
   const oldest=unpaid[0];$('profileOldestMonth').textContent=oldest?monthName(oldest.contribution_year,oldest.contribution_month):'—';
   const monthlyBody=$('profileMonthlyRows');monthlyBody.replaceChildren();
   if(!obligations.length)profileEmptyRow('profileMonthlyRows',5,'No monthly contribution obligations recorded.');
-  else obligations.forEach(o=>{const tr=document.createElement('tr'),paid=o.status==='active'?Math.min(num(o.amount_due),paidByObligation.get(o.id)||0):0,balance=o.status==='active'?Math.max(0,num(o.amount_due)-paid):0;profileCell(tr,monthName(o.contribution_year,o.contribution_month));profileCell(tr,money(o.amount_due));profileCell(tr,money(paid));profileCell(tr,money(balance));profileCell(tr,profileStatusLabel(balance>0?'Outstanding':o.status==='active'?'Settled':o.status));monthlyBody.appendChild(tr);});
+  else obligations.forEach(o=>{const tr=document.createElement('tr'),periodStatus=periodStatusMap.get(o.collection_period_id),isFinalized=periodStatus==='closed',paid=isFinalized&&o.status==='active'?Math.min(num(o.amount_due),paidByObligation.get(o.id)||0):0,balance=isFinalized&&o.status==='active'?Math.max(0,num(o.amount_due)-paid):0;profileCell(tr,monthName(o.contribution_year,o.contribution_month));profileCell(tr,money(o.amount_due));profileCell(tr,isFinalized?money(paid):'—');profileCell(tr,isFinalized?money(balance):'—');profileCell(tr,profileStatusLabel(isFinalized?(balance>0?'Outstanding':o.status==='active'?'Settled':o.status):periodStatus==='open'?'In progress':periodStatus==='draft'?'Not opened':o.status));monthlyBody.appendChild(tr);});
   const paymentBody=$('profilePaymentRows');paymentBody.replaceChildren();const otherBody=$('profileOtherFinanceRows');otherBody.replaceChildren();
   if(!payments.length&&!nonMonthly.length){profileEmptyRow('profilePaymentRows',7,'No payment receipts recorded for this member.');profileEmptyRow('profileOtherFinanceRows',7,'No other charges or assessments recorded.');}
   else{

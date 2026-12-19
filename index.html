@@ -657,6 +657,39 @@ button{padding:8px 12px!important}
 }
 </style>
 
+
+<style id="konbe-dashboard-account-controls-v1">
+/* Keep language and sign-out compact in the dashboard identity banner. */
+#app>.account-bar{display:none!important}
+#app .dashboard-welcome{position:relative;padding-top:54px!important}
+#app .dashboard-welcome-content{position:relative;z-index:1;max-width:calc(100% - 220px)}
+#app .welcome-account-controls{
+ position:absolute;z-index:3;top:12px;right:16px;
+ display:flex;align-items:center;gap:10px;
+}
+#app .welcome-account-controls .language-control{display:flex;align-items:center;gap:7px}
+#app .welcome-account-controls .language-control label{
+ color:#f0e7d1;font-size:11px;font-weight:700;letter-spacing:.3px
+}
+#app .welcome-account-controls select{
+ padding:6px 9px;border:1px solid rgba(239,225,190,.55);
+ border-radius:8px;background:rgba(255,255,255,.96);color:#24483c;
+ font-size:11px;min-width:104px
+}
+#app .welcome-account-controls .welcome-signout{
+ padding:7px 11px;border:1px solid rgba(239,225,190,.55);
+ border-radius:8px;background:rgba(255,255,255,.12);color:#fff;
+ font-size:11px;white-space:nowrap
+}
+#app .welcome-account-controls .welcome-signout:hover{background:rgba(255,255,255,.22)}
+@media(max-width:700px){
+ #app .dashboard-welcome{padding-top:68px!important}
+ #app .dashboard-welcome-content{max-width:100%}
+ #app .welcome-account-controls{top:10px;right:12px;gap:7px}
+ #app .welcome-account-controls .language-control label{display:none}
+ #app .welcome-emblem{margin-top:8px}
+}
+</style>
 </head>
 <body>
 <header class="brand-header">
@@ -694,11 +727,7 @@ button{padding:8px 12px!important}
 </section>
 
 <section id="app" class="hidden">
-  <div class="card top account-bar">
-    <div class="account-identity"><span class="account-dot"></span><div><div id="userEmail" class="account-email"></div><small>Signed-in account</small></div></div>
-    <div class="language-control"><label for="languageToggle" style="font-size:12px;color:#5d7067;font-weight:700">Language</label><select id="languageToggle" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select></div>
-    <button id="logoutButton" class="secondary">Sign out</button>
-  </div>
+
 
   <nav class="nav">
     <button type="button" id="navCollapseToggle" class="nav-collapse-toggle" aria-expanded="true" aria-controls="appNavigationItems" title="Hide navigation"><span class="nav-toggle-icon" aria-hidden="true">‹</span><span class="nav-toggle-label">Hide menu</span></button>
@@ -716,10 +745,14 @@ button{padding:8px 12px!important}
 
   <section id="dashboardSection" class="dashboard-page">
     <div class="dashboard-welcome">
-      <div>
+      <div class="dashboard-welcome-content">
         <div class="eyebrow">KONBE ABRO ADEG EDIR</div>
         <h1>የእድሩ አጠቃላይ እይታ</h1>
         <p>ኮንቤ አብሮ አደግ እድር · ማህበረሰብ፣ ኃላፊነት እና የጋራ መደጋገፍ።</p>
+      </div>
+      <div class="welcome-account-controls" aria-label="Account controls">
+        <div class="language-control"><label for="languageToggle">Language</label><select id="languageToggle" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select></div>
+        <button id="logoutButton" class="welcome-signout" type="button">Sign out</button>
       </div>
       <div class="welcome-emblem" aria-hidden="true">
         <img src="https://raw.githubusercontent.com/konbe-Edir/konbe-edir.github.io/main/assets/Konbe%20Abro%20Adeg%20EDIR%20Emblem%20(1).png" alt="Konbe Abro Adeg Edir official emblem" class="official-edir-logo dashboard-logo">

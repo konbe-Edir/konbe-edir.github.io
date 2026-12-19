@@ -3178,19 +3178,23 @@ applyUiLanguage();
    th.setAttribute('aria-sort','none');
  });
  const activate=th=>{
-   if(!th?.classList.contains('konbe-sortable'))return;
+   if(!th||th.colSpan>1)return;
+   th.classList.add('konbe-sortable');
+   if(!th.hasAttribute('tabindex'))th.setAttribute('tabindex','0');
+   if(!th.hasAttribute('role'))th.setAttribute('role','columnheader');
+   if(!th.hasAttribute('aria-sort'))th.setAttribute('aria-sort','none');
    const table=th.closest('table');
    if(!table)return;
    sortTable(table,headerColumn(th),th);
  };
  app.addEventListener('click',event=>{
-   const th=event.target.closest?.('table thead th.konbe-sortable');
+   const th=event.target.closest?.('table thead th');
    if(th&&app.contains(th))activate(th);
  });
  app.addEventListener('keydown',event=>{
    if(event.key!=='Enter'&&event.key!==' ')return;
-   const th=event.target.closest?.('table thead th.konbe-sortable');
-   if(!th||!app.contains(th))return;
+   const th=event.target.closest?.('table thead th');
+   if(!th||!app.contains(th)||th.colSpan>1)return;
    event.preventDefault();activate(th);
  });
 })();

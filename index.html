@@ -1834,17 +1834,17 @@ function getRecord(memberId){
 }
 
 function rowValues(tr){
-  const cashNote=tr.querySelector('.cash-note')?.value.trim()||'',
-  existing=getRecord(tr.dataset.id);
+  const detail=tr.nextElementSibling?.classList.contains('collection-detail-row')?tr.nextElementSibling:tr,
+  cashNote=detail.querySelector('.cash-note')?.value.trim()||'';
   return {
-    penalty:num(tr.querySelector('.assess-penalty').value),
-    registration:num(tr.querySelector('.assess-registration').value),
-    other:num(tr.querySelector('.assess-other').value),
+    penalty:num(detail.querySelector('.assess-penalty')?.value),
+    registration:num(detail.querySelector('.assess-registration')?.value),
+    other:num(detail.querySelector('.assess-other')?.value),
     note:cashNote,
-    monthly:num(tr.querySelector('.cash-monthly').value),
-    cashPenalty:num(tr.querySelector('.cash-penalty').value),
-    cashRegistration:num(tr.querySelector('.cash-registration').value),
-    cashOther:num(tr.querySelector('.cash-other').value),
+    monthly:num(tr.querySelector('.cash-monthly')?.value),
+    cashPenalty:num(detail.querySelector('.cash-penalty')?.value),
+    cashRegistration:num(detail.querySelector('.cash-registration')?.value),
+    cashOther:num(detail.querySelector('.cash-other')?.value),
     cashNote
   };
 }
@@ -2107,13 +2107,14 @@ function applyCollectionImport(){
  if(!confirm(prompt))return;
  const map=new Map(pendingCollectionImport.filter(x=>!x.errors.length).map(x=>[x.memberId,x]));
  document.querySelectorAll('#collectionRows tr[data-id]').forEach(tr=>{
-  const item=map.get(tr.dataset.id);
-  const set=(selector,value)=>{const input=tr.querySelector(selector);if(input){input.value=String(value||0);input.dispatchEvent(new Event('input',{bubbles:true}));}};
-  set('.cash-monthly',item?.monthly||0);
-  set('.cash-penalty',item?.penalty||0);
-  set('.cash-registration',item?.registration||0);
-  set('.cash-other',item?.other||0);
-  const note=tr.querySelector('.cash-note');if(note){note.value=item?.description||'';note.dispatchEvent(new Event('input',{bubbles:true}));}
+  const item=map.get(tr.dataset.id),
+  detail=tr.nextElementSibling?.classList.contains('collection-detail-row')?tr.nextElementSibling:tr;
+  const set=(root,selector,value)=>{const input=root.querySelector(selector);if(input){input.value=String(value||0);input.dispatchEvent(new Event('input',{bubbles:true}));}};
+  set(tr,'.cash-monthly',item?.monthly||0);
+  set(detail,'.cash-penalty',item?.penalty||0);
+  set(detail,'.cash-registration',item?.registration||0);
+  set(detail,'.cash-other',item?.other||0);
+  const note=detail.querySelector('.cash-note');if(note){note.value=item?.description||'';note.dispatchEvent(new Event('input',{bubbles:true}));}
  });
  batchDirty=true;updateBatchControls();updateCollectionStats();
  $('collectionImportPreview').classList.add('hidden');
@@ -2126,7 +2127,8 @@ async function saveBatchDraft(){
   if(!periodCanAcceptTransactions())return false;
   const rows=[...$('collectionRows').querySelectorAll('tr[data-id]')];
   for(const tr of rows){
-    const values=[...tr.querySelectorAll('input[type="number"]')].map(x=>x.value.trim());
+    const detail=tr.nextElementSibling?.classList.contains('collection-detail-row')?tr.nextElementSibling:tr;
+    const values=[...tr.querySelectorAll('input[type="number"]'),...detail.querySelectorAll('input[type="number"]')].map(x=>x.value.trim());
     if(values.some(v=>v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))){
       await notify('Amounts cannot be negative or invalid.','warning');
       return false;

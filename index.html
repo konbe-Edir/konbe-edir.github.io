@@ -517,6 +517,63 @@ tbody tr:last-child td{border-bottom:0}
 }
 </style>
 
+
+<style id="konbe-compact-premium-ui-v1">
+/* Compact, readable workspace sizing */
+@media(min-width:1081px){
+ #app{grid-template-columns:204px minmax(0,1fr)!important;gap:17px!important}
+ #app.nav-collapsed{grid-template-columns:68px minmax(0,1fr)!important}
+}
+.brand-header{padding:11px clamp(14px,3vw,40px)!important;min-height:82px}
+.brand-mark{width:112px!important;height:72px!important;flex-basis:112px!important}
+main{margin:15px auto!important;padding:0 clamp(10px,1.5vw,22px)!important}
+.card{padding:17px!important;margin-bottom:13px!important;border-radius:13px!important}
+#app>.nav{margin:10px 0 12px!important;padding:6px!important;gap:5px!important}
+#app>.nav .nav-items{gap:5px!important}
+#app>.nav .nav-items button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:38px;padding:8px 10px!important;font-size:12px!important;border-radius:9px!important}
+#app>.nav .nav-items button:before{display:none!important}
+.nav-symbol{width:18px;height:18px;flex:0 0 18px;display:inline-flex;align-items:center;justify-content:center}
+.nav-symbol svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-label{display:inline;white-space:nowrap}
+#app.nav-collapsed>.nav .nav-items button{justify-content:center!important;width:44px!important;height:42px!important;min-height:42px!important;padding:7px!important;font-size:0!important}
+#app.nav-collapsed>.nav .nav-items button .nav-label{display:none!important}
+#app.nav-collapsed>.nav .nav-items button .nav-symbol{width:21px;height:21px;flex-basis:21px}
+#app.nav-collapsed>.nav .nav-items button .nav-symbol svg{width:21px;height:21px}
+.dashboard-page{margin-bottom:12px!important}
+.dashboard-welcome{min-height:150px!important;padding:20px clamp(17px,2.5vw,30px)!important;border-radius:15px!important}
+.dashboard-welcome h1{font-size:clamp(22px,2.2vw,27px)!important;margin:3px 0!important;letter-spacing:0!important}
+.dashboard-welcome p{font-size:13px!important;line-height:1.55}
+.welcome-emblem{width:150px!important;height:120px!important}
+.dashboard-stats{gap:9px!important;margin:11px 0!important}
+.dashboard-stats .stat{padding:12px 14px!important;border-radius:11px!important}
+.dashboard-stats .stat strong{font-size:23px!important;margin:4px 0 1px!important}
+.dashboard-lower{gap:11px!important}
+.dashboard-panel,.dashboard-side{padding:15px!important;border-radius:12px!important}
+.dashboard-panel h3,.dashboard-side h3{font-size:16px!important;margin:4px 0 9px!important}
+.trend-chart{min-height:155px!important;padding:12px 8px 6px!important}
+.trend-column{height:140px!important;gap:5px!important}
+.trend-bar-wrap{height:100px!important}
+.page-title{font-size:19px!important}
+.stats{gap:8px!important}
+.stat{padding:10px!important}
+th,td{padding:8px 8px!important}
+input,select{padding:8px 10px!important}
+button{padding:8px 12px!important}
+@media(max-width:1080px){
+ #app>.nav .nav-items button{flex:1 1 auto;justify-content:flex-start}
+}
+@media(max-width:700px){
+ .brand-header{min-height:70px;padding:9px 12px!important}
+ .brand-mark{width:88px!important;height:60px!important;flex-basis:88px!important}
+ .dashboard-welcome{min-height:125px!important;padding:15px!important}
+ .dashboard-welcome h1{font-size:21px!important}
+ .welcome-emblem{width:90px!important;height:85px!important}
+ .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .dashboard-lower{grid-template-columns:1fr!important}
+ .dashboard-panel,.dashboard-side{padding:13px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">
@@ -563,23 +620,23 @@ tbody tr:last-child td{border-bottom:0}
   <nav class="nav">
     <button type="button" id="navCollapseToggle" class="nav-collapse-toggle" aria-expanded="true" aria-controls="appNavigationItems" title="Hide navigation"><span class="nav-toggle-icon" aria-hidden="true">‹</span><span class="nav-toggle-label">Hide menu</span></button>
     <div id="appNavigationItems" class="nav-items">
-    <button id="dashboardNav" class="active" data-nav-icon="▦" title="Dashboard" aria-label="Dashboard">Dashboard</button>
-    <button id="membersNav" class="secondary" data-nav-icon="♙" title="Members" aria-label="Members">Members</button>
-    <button id="collectionNav" class="secondary" data-nav-icon="▤" title="Monthly Collection" aria-label="Monthly Collection">Monthly Collection</button>
-    <button id="paymentsNav" class="secondary" data-nav-icon="⇄" title="Payment Register" aria-label="Payment Register">Payment Register</button>
-    <button id="arrearsNav" class="secondary" data-nav-icon="◷" title="Arrears" aria-label="Arrears">Arrears</button>
-    <button id="committeeNav" class="secondary" data-nav-icon="⚖" title="Committee Review" aria-label="Committee Review">Committee Review</button>
-    <button id="reportsNav" class="secondary" data-nav-icon="▥" title="Reports" aria-label="Reports">Reports</button>
-    <button id="auditNav" class="secondary" data-nav-icon="☷" title="Audit Trail" aria-label="Audit Trail">Audit Trail</button>
+    <button id="dashboardNav" class="active" data-nav-icon="▦" title="Dashboard" aria-label="Dashboard"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span class="nav-label">Dashboard</span></button>
+    <button id="membersNav" class="secondary" data-nav-icon="♙" title="Members" aria-label="Members"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-label">Members</span></button>
+    <button id="collectionNav" class="secondary" data-nav-icon="▤" title="Monthly Collection" aria-label="Monthly Collection"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h7"/></svg></span><span class="nav-label">Monthly Collection</span></button>
+    <button id="paymentsNav" class="secondary" data-nav-icon="⇄" title="Payment Register" aria-label="Payment Register"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4z"/><path d="M16 3v4h4M8 11h8M8 15h8M8 19h4"/></svg></span><span class="nav-label">Payment Register</span></button>
+    <button id="arrearsNav" class="secondary" data-nav-icon="◷" title="Arrears" aria-label="Arrears"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M5 4l2 2"/></svg></span><span class="nav-label">Arrears</span></button>
+    <button id="committeeNav" class="secondary" data-nav-icon="⚖" title="Committee Review" aria-label="Committee Review"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 12l2.5 2.5L16 9M8 17h8"/></svg></span><span class="nav-label">Committee Review</span></button>
+    <button id="reportsNav" class="secondary" data-nav-icon="▥" title="Reports" aria-label="Reports"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14h3v4H7zM13 9h3v9h-3zM19 5h2v13h-2z"/></svg></span><span class="nav-label">Reports</span></button>
+    <button id="auditNav" class="secondary" data-nav-icon="☷" title="Audit Trail" aria-label="Audit Trail"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span class="nav-label">Audit Trail</span></button>
     </div>
   </nav>
 
   <section id="dashboardSection" class="dashboard-page">
     <div class="dashboard-welcome">
       <div>
-        <div class="eyebrow">EDIR OVERVIEW</div>
-        <h1>Edir Overview</h1>
-        <p>ኮንቤ አብሮ አደግ እድር <span>·</span> Community, responsibility and mutual support.</p>
+        <div class="eyebrow">KONBE ABRO ADEG EDIR</div>
+        <h1>የእድሩ አጠቃላይ እይታ</h1>
+        <p>ኮንቤ አብሮ አደግ እድር · ማህበረሰብ፣ ኃላፊነት እና የጋራ መደጋገፍ።</p>
       </div>
       <div class="welcome-emblem" aria-hidden="true">
         <img src="https://raw.githubusercontent.com/konbe-Edir/konbe-edir.github.io/main/assets/Konbe%20Abro%20Adeg%20EDIR%20Emblem%20(1).png" alt="Konbe Abro Adeg Edir official emblem" class="official-edir-logo dashboard-logo">
@@ -2664,6 +2721,10 @@ function translateAppText(value){
  return out;
 }
 
+Object.assign(UI_TRANSLATIONS,{
+ "Edir Overview":"የእድሩ አጠቃላይ እይታ",
+ "Konbe Abro Adeg Edir · Community, responsibility and mutual support.":"ኮንቤ አብሮ አደግ እድር · ማህበረሰብ፣ ኃላፊነት እና የጋራ መደጋገፍ።"
+});
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
 function translateUiValue(value){

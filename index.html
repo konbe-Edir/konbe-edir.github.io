@@ -127,6 +127,9 @@ input[type=number]{width:105px}
   .card{padding:12px}
   .nav button{flex:1;min-width:105px}
 }
+
+/* Contribution period summary */
+.collection-period-overview{margin:0 0 22px;padding:20px 22px;background:linear-gradient(120deg,#fff,#f7f8f2);border:1px solid #e5e9df;border-radius:16px;box-shadow:0 5px 18px #173b360a}.period-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.period-overview-heading h3{margin:3px 0 0;font-size:17px;color:#203b32}.period-overview-note{font-size:11px;color:#758078}.period-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.period-overview-item{min-width:0;padding:12px 14px;background:#fff;border:1px solid #e9ede6;border-radius:11px}.period-overview-item span{display:block;color:#758078;font-size:11px;margin-bottom:5px}.period-overview-item strong{display:block;color:#24483b;font-size:15px;overflow-wrap:anywhere}@media(max-width:760px){.period-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-period-overview{padding:15px}}
 </style>
 <style>
 /* Refreshed visual system */
@@ -798,6 +801,15 @@ body{min-height:100vh}
       <div class="stat"><span>Total cash received</span><strong id="dashboardCollected">—</strong><small>Recorded receipts only</small></div>
       <div class="stat"><span>Outstanding contributions</span><strong id="dashboardOutstanding">—</strong><small>Finalized months only</small></div>
     </div>
+    <div class="collection-period-overview" aria-label="Contribution period overview">
+      <div class="period-overview-heading"><div><div class="section-kicker">CONTRIBUTION PERIOD</div><h3>Contribution Period</h3></div><span class="period-overview-note">Ethiopian calendar</span></div>
+      <div class="period-overview-grid">
+        <div class="period-overview-item"><span>Start Month</span><strong id="dashboardStartMonth">—</strong></div>
+        <div class="period-overview-item"><span>Last Closed Month</span><strong id="dashboardLastClosedMonth">—</strong></div>
+        <div class="period-overview-item"><span>Closed Months</span><strong id="dashboardClosedMonths">—</strong></div>
+        <div class="period-overview-item"><span>Next Collection</span><strong id="dashboardNextCollection">—</strong></div>
+      </div>
+    </div>
     <div class="dashboard-lower">
       <div class="dashboard-panel">
         <div class="section-kicker">COLLECTION PERFORMANCE</div>
@@ -1422,7 +1434,7 @@ async function loadDashboardCounts(){
     db.from('members').select('id',{count:'exact',head:true}).eq('status','inactive'),
     db.from('member_payments').select('amount_received,collection_period_id').eq('status','recorded').limit(5000),
     db.rpc('get_member_arrears_summary'),
-    db.from('collection_periods').select('id,collection_year,collection_month').eq('status','closed').order('collection_year',{ascending:false}).order('collection_month',{ascending:false}).limit(6)
+    db.from('collection_periods').select('id,collection_year,collection_month,status').order('collection_year',{ascending:true}).order('collection_month',{ascending:true})
   ]);
   if(a.error||b.error||c.error){
     $('totalMembers').textContent=$('activeMembers').textContent=$('inactiveMembers').textContent='—';
@@ -1442,6 +1454,22 @@ async function loadDashboardCounts(){
     let trend=(periods.data||[]).slice().reverse().map(cp=>({label:monthName(cp.collection_year,cp.collection_month),amount:sums.get(cp.collection_year+'-'+cp.collection_month)||0}));
     renderDashboardTrend(trend);
   }
+  const periodRowsForSummary=periods.error?[]:(periods.data||[]);
+  const closedPeriods=periodRowsForSummary.filter(cp=>cp.status==='closed');
+  const openPeriods=periodRowsForSummary.filter(cp=>cp.status==='open');
+  const firstClosed=closedPeriods[0]||null;
+  const lastClosed=closedPeriods[closedPeriods.length-1]||null;
+  const displayPeriod=cp=>cp?monthName(cp.collection_year,cp.collection_month):'—';
+  $('dashboardStartMonth').textContent=displayPeriod(firstClosed);
+  $('dashboardLastClosedMonth').textContent=displayPeriod(lastClosed);
+  $('dashboardClosedMonths').textContent=periods.error?'—':String(closedPeriods.length);
+  let nextPeriod=openPeriods[0]||null;
+  if(!nextPeriod&&lastClosed){
+    let nextYear=Number(lastClosed.collection_year),nextMonth=Number(lastClosed.collection_month)+1;
+    if(nextMonth>12){nextMonth=1;nextYear++;}
+    nextPeriod={collection_year:nextYear,collection_month:nextMonth};
+  }
+  $('dashboardNextCollection').textContent=periods.error?'—':(nextPeriod?displayPeriod(nextPeriod):'—');
   if(arrears.error)$('dashboardOutstanding').textContent='—';
   else $('dashboardOutstanding').textContent=money((arrears.data||[]).reduce((sum,x)=>sum+Math.max(0,num(x.outstanding_balance)),0));
 }

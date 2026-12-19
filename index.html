@@ -1549,8 +1549,8 @@ async function loadMemberProfileFinancials(){
  const memberId=selectedProfileMember.id;
  try{
   const [obRes,nonObRes,payRes,reviewRes]=await Promise.all([
-   db.from('member_contribution_obligations').select('id,contribution_year,contribution_month,amount_due,status').eq('member_id',memberId).order('contribution_year',{ascending:true}).order('contribution_month',{ascending:true}),
-   db.from('member_obligations').select('id,obligation_type,description,amount_due,status').eq('member_id',memberId).order('created_at',{ascending:true}),
+   db.from('member_contribution_obligations').select('id,collection_period_id,contribution_year,contribution_month,amount_due,status').eq('member_id',memberId).order('contribution_year',{ascending:true}).order('contribution_month',{ascending:true}),
+   db.from('member_obligations').select('id,source_period_id,obligation_type,description,amount_due,status').eq('member_id',memberId).order('created_at',{ascending:true}),
    db.from('member_payments').select('id,member_id,collection_period_id,receipt_number,payment_date,amount_received,monthly_contribution_amount,penalty_amount,registration_amount,other_amount,other_note,status,reversal_reason').eq('member_id',memberId).order('payment_date',{ascending:false}).limit(2000),
    db.from('committee_reviews').select('id,review_date,default_start_year,default_start_month,default_end_year,default_end_month,missed_months,outstanding_balance,status,decision,decision_date,resolved_at,remarks').eq('member_id',memberId).order('review_date',{ascending:false}).limit(500)
   ]);

@@ -687,6 +687,40 @@ body:has(#app:not(.hidden)) .brand-tag{display:none}
  #app .dashboard-welcome-content{max-width:100%}
 }
 </style>
+<style id="konbe-natural-page-scroll-and-sticky-table-headings-v1">
+/* One natural document scroll: avoid a second vertical scrollbar inside every data table. */
+html{scroll-padding-top:14px}
+body{min-height:100vh}
+#app{align-items:start!important}
+@media(min-width:1081px){
+  #app{align-items:start!important}
+  #app>.nav{min-height:calc(100vh - 36px);height:max-content;max-height:calc(100vh - 36px);overflow-y:auto}
+  #app>section.card:not(.dashboard-page){align-self:start;min-height:0;height:auto}
+}
+#app .table-wrap{
+  max-height:none!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow-x:auto!important;
+  overflow-y:clip!important;
+  scrollbar-gutter:auto!important;
+  overscroll-behavior:contain;
+}
+#app .table-wrap table{width:100%;height:auto}
+#app .table-wrap thead{position:relative;z-index:9}
+#app .table-wrap thead th{position:sticky!important;top:0!important;z-index:10}
+#app #collectionSection .table-wrap thead tr:first-child th{top:0!important}
+#app #collectionSection .table-wrap thead tr:nth-child(2) th{top:38px!important}
+#app .table-wrap tbody tr{scroll-margin-top:54px}
+#app .arrears-table-wrap{margin-top:14px!important}
+@media(max-width:1080px){
+  #app .table-wrap{max-height:none!important;overflow-x:auto!important;overflow-y:clip!important}
+}
+@media(max-width:650px){
+  #app>section.card:not(.dashboard-page){min-height:0}
+  #app .table-wrap{border-radius:10px}
+}
+</style>
 </head>
 <body>
 <header class="brand-header">
@@ -2509,40 +2543,7 @@ function exportReportPdf(){
  let stats=currentReport.stats.map(x=>'<div class="stat"><b>'+esc(x[0])+'</b><strong>'+esc(x[1])+'</strong></div>').join(''),th=currentReport.headers.map(x=>'<th>'+esc(x)+'</th>').join(''),rows=currentReport.rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
  let html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(currentReport.title)+'</title><style>body{font:12px Arial,sans-serif;color:#222;padding:20px}h1{font-size:20px}.muted{color:#555}.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.stat{border:1px solid #ddd;padding:10px;min-width:120px}.stat strong{display:block;font-size:16px;margin-top:5px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#eee}@media print{@page{size:landscape;margin:12mm}}</style>
 
-<style id="konbe-natural-page-scroll-and-sticky-table-headings-v1">
-/* One natural document scroll: avoid a second vertical scrollbar inside every data table. */
-html{scroll-padding-top:14px}
-body{min-height:100vh}
-#app{align-items:start!important}
-@media(min-width:1081px){
-  #app{align-items:start!important}
-  #app>.nav{min-height:calc(100vh - 36px);height:max-content;max-height:calc(100vh - 36px);overflow-y:auto}
-  #app>section.card:not(.dashboard-page){align-self:start;min-height:0;height:auto}
-}
-#app .table-wrap{
-  max-height:none!important;
-  height:auto!important;
-  min-height:0!important;
-  overflow-x:auto!important;
-  overflow-y:clip!important;
-  scrollbar-gutter:auto!important;
-  overscroll-behavior:contain;
-}
-#app .table-wrap table{width:100%;height:auto}
-#app .table-wrap thead{position:relative;z-index:9}
-#app .table-wrap thead th{position:sticky!important;top:0!important;z-index:10}
-#app #collectionSection .table-wrap thead tr:first-child th{top:0!important}
-#app #collectionSection .table-wrap thead tr:nth-child(2) th{top:38px!important}
-#app .table-wrap tbody tr{scroll-margin-top:54px}
-#app .arrears-table-wrap{margin-top:14px!important}
-@media(max-width:1080px){
-  #app .table-wrap{max-height:none!important;overflow-x:auto!important;overflow-y:clip!important}
-}
-@media(max-width:650px){
-  #app>section.card:not(.dashboard-page){min-height:0}
-  #app .table-wrap{border-radius:10px}
-}
-</style></head><body><h1>'+esc(currentReport.title)+'</h1><p class="muted">'+esc(currentReport.subtitle)+'</p><div class="stats">'+stats+'</div><table><thead><tr>'+th+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+currentReport.headers.length+'">No records found.</td></tr>')+'</tbody></table><script>window.onload=function(){window.print();};<\\/script></body></html>';
+</head><body><h1>'+esc(currentReport.title)+'</h1><p class="muted">'+esc(currentReport.subtitle)+'</p><div class="stats">'+stats+'</div><table><thead><tr>'+th+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+currentReport.headers.length+'">No records found.</td></tr>')+'</tbody></table><script>window.onload=function(){window.print();};<\\/script></body></html>';
  w.document.write(html);w.document.close();
 }
 

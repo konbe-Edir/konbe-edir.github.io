@@ -2257,19 +2257,31 @@ This will create the monthly obligations, issue official receipts for cash entri
 
 async function reopenPeriod(){
   if(!period||period.status!=='closed')return;
-  let ok=await showModal('Reopen collection month',`Reopen ${monthName(period.collection_year,period.collection_month)} for correction? If a later month is currently open, it will be temporarily frozen. If a later month is already closed, reopening will be rejected.`,[
-    {label:'Cancel',kind:'secondary',value:false},
-    {label:'Reopen month',kind:'danger',value:true}
-  ]);
-  if(!ok)return;
-  let {error}=await db.rpc('reopen_monthly_collection_batch',{p_period_id:period.id,p_remarks:null});
+  const choice=await showModal('Reopen collection month',
+    `Reopen ${monthName(period.collection_year,period.collection_month)} for correction? All receipts from this batch will be reversed, their allocations restored, and this month’s assessment obligations voided. Any later open month will be temporarily frozen. A later closed month prevents reopening.
+
+Choose how to handle the saved cash entries. Assessment entries will be preserved in either option and can be edited before finalization.`,
+    [
+      {label:'Cancel',kind:'secondary',value:'cancel'},
+      {label:'Preserve cash entries',value:'preserve'},
+      {label:'Clear cash entries',kind:'danger',value:'clear'}
+    ]);
+  if(choice==='cancel')return;
+  const resetCashEntries=choice==='clear';
+  const {data,error}=await db.rpc('reopen_monthly_collection_batch',{
+    p_period_id:period.id,
+    p_remarks:resetCashEntries?'Reopened; saved cash entries cleared by user choice.':'Reopened; saved cash entries preserved for correction.',
+    p_reset_cash_entries:resetCashEntries
+  });
   if(error){
     msg('collectionMessage','Could not reopen month: '+error.message,'error');
     return;
   }
   await loadMonth();
   await loadArrears();
-  await notify('Month reopened. Any later open month is frozen until this correction is closed.');
+  await notify(resetCashEntries
+    ?'Month reopened. Receipts were reversed, assessments voided, and cash entries cleared. Assessment entries remain available for correction.'
+    :'Month reopened. Receipts were reversed and assessments voided. Existing cash and assessment entries were preserved for correction.');
 }
 
 async function loadPayments(){
@@ -2910,6 +2922,12 @@ function translateAppText(value){
 Object.assign(UI_TRANSLATIONS,{
  "Edir Overview":"የእድሩ አጠቃላይ እይታ",
  "Konbe Abro Adeg Edir · Community, responsibility and mutual support.":"ኮንቤ አብሮ አደግ እድር · ማህበረሰብ፣ ኃላፊነት እና የጋራ መደጋገፍ።"
+});
+Object.assign(UI_TRANSLATIONS,{
+ "Reopen collection month":"የክምችት ወሩን እንደገና ክፈት",
+ "Cancel":"ሰርዝ",
+ "Preserve cash entries":"የተመዘገቡ የገንዘብ መጠኖችን አቆይ",
+ "Clear cash entries":"የገንዘብ መጠኖችን አጽዳ"
 });
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';

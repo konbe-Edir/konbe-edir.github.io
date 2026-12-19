@@ -2499,8 +2499,12 @@ async function loadLatestPaidMonths(){
 }
 
 async function loadOldestUnpaidMonthlyMonths(){
- const {data:obligations,error}=await db.from('member_contribution_obligations').select('id,member_id,contribution_year,contribution_month,amount_due,status').eq('status','active');
- if(error)throw error;const rows=obligations||[],ids=rows.map(o=>o.id);let allocations=[];
+ const {data:obligations,error}=await db.from('member_contribution_obligations').select('id,member_id,collection_period_id,contribution_year,contribution_month,amount_due,status').eq('status','active');
+ if(error)throw error;
+ const allRows=obligations||[],periodIds=[...new Set(allRows.map(o=>o.collection_period_id).filter(Boolean))];
+ let closedIds=new Set();
+ if(periodIds.length){const p=await db.from('collection_periods').select('id').in('id',periodIds).eq('status','closed');if(p.error)throw p.error;closedIds=new Set((p.data||[]).map(x=>x.id));}
+ const rows=allRows.filter(o=>closedIds.has(o.collection_period_id)),ids=rows.map(o=>o.id);let allocations=[];
  if(ids.length){const a=await db.from('payment_allocations').select('obligation_id,amount_allocated,status').in('obligation_id',ids).eq('status','active');if(a.error)throw a.error;allocations=a.data||[];}
  const paid=new Map();allocations.forEach(a=>paid.set(a.obligation_id,(paid.get(a.obligation_id)||0)+num(a.amount_allocated)));
  const oldest=new Map();rows.forEach(o=>{if(Math.max(0,num(o.amount_due)-(paid.get(o.id)||0))<=0)return;const key=Number(o.contribution_year)*12+Number(o.contribution_month),cur=oldest.get(o.member_id);if(!cur||key<cur.key)oldest.set(o.member_id,{key,label:monthName(Number(o.contribution_year),Number(o.contribution_month))});});
@@ -2509,11 +2513,16 @@ async function loadOldestUnpaidMonthlyMonths(){
 
 async function loadArrearsTypeBalances(){
  const [monthlyRes,otherRes]=await Promise.all([
-  db.from('member_contribution_obligations').select('id,member_id,amount_due,status').eq('status','active'),
-  db.from('member_obligations').select('id,member_id,obligation_type,amount_due,status').eq('status','active')
+  db.from('member_contribution_obligations').select('id,member_id,collection_period_id,amount_due,status').eq('status','active'),
+  db.from('member_obligations').select('id,member_id,source_period_id,obligation_type,amount_due,status').eq('status','active')
  ]);
  if(monthlyRes.error)throw monthlyRes.error;if(otherRes.error)throw otherRes.error;
- const monthly=monthlyRes.data||[],other=otherRes.data||[],monthlyIds=monthly.map(x=>x.id),otherIds=other.map(x=>x.id);
+ const allMonthly=monthlyRes.data||[],allOther=otherRes.data||[];
+ const periodIds=[...new Set([...allMonthly.map(x=>x.collection_period_id),...allOther.map(x=>x.source_period_id)].filter(Boolean))];
+ let closedIds=new Set();
+ if(periodIds.length){const p=await db.from('collection_periods').select('id').in('id',periodIds).eq('status','closed');if(p.error)throw p.error;closedIds=new Set((p.data||[]).map(x=>x.id));}
+ const monthly=allMonthly.filter(x=>closedIds.has(x.collection_period_id)),other=allOther.filter(x=>closedIds.has(x.source_period_id));
+ const monthlyIds=monthly.map(x=>x.id),otherIds=other.map(x=>x.id);
  let monthlyAlloc=[],otherAlloc=[];
  if(monthlyIds.length){const a=await db.from('payment_allocations').select('obligation_id,amount_allocated').in('obligation_id',monthlyIds).eq('status','active');if(a.error)throw a.error;monthlyAlloc=a.data||[];}
  if(otherIds.length){const a=await db.from('payment_obligation_allocations').select('obligation_id,amount_allocated').in('obligation_id',otherIds).eq('status','active');if(a.error)throw a.error;otherAlloc=a.data||[];}

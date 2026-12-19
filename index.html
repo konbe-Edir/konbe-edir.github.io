@@ -574,6 +574,89 @@ button{padding:8px 12px!important}
 }
 </style>
 
+
+<style id="konbe-sidebar-palette-and-table-space-v1">
+/* A distinct forest-green navigation rail with warm ivory destinations and gold focus. */
+@media(min-width:1081px){
+ #app{grid-template-columns:188px minmax(0,1fr)!important;column-gap:14px!important}
+ #app.nav-collapsed{grid-template-columns:68px minmax(0,1fr)!important}
+ #app>.nav{
+   background:linear-gradient(165deg,#123a31 0%,#17483a 58%,#1d5543 100%)!important;
+   border:1px solid #244f40!important;
+   box-shadow:0 10px 26px rgba(15,49,39,.18)!important;
+   border-radius:15px!important;
+   padding:10px!important;
+ }
+ #app>.nav:before{
+   color:#e2c783!important;
+   border-bottom:1px solid rgba(232,216,174,.2)!important;
+   letter-spacing:1.8px!important;
+ }
+ #app>.nav .nav-collapse-toggle{
+   background:rgba(255,255,255,.09)!important;
+   border:1px solid rgba(235,222,190,.23)!important;
+   color:#f5edda!important;
+ }
+ #app>.nav .nav-collapse-toggle:hover{background:rgba(255,255,255,.16)!important}
+ #app>.nav .nav-items button{
+   color:#e9eee7!important;
+   background:transparent!important;
+   border:1px solid transparent!important;
+   border-radius:9px!important;
+   transition:background .16s,border-color .16s,color .16s!important;
+ }
+ #app>.nav .nav-items button:hover{
+   background:rgba(255,255,255,.10)!important;
+   border-color:rgba(255,255,255,.12)!important;
+   color:#fff!important;
+ }
+ #app>.nav .nav-items button.active{
+   background:linear-gradient(105deg,#e8d5a5,#d8bd7e)!important;
+   border-color:#f1dfb2!important;
+   color:#183e32!important;
+   box-shadow:0 4px 12px rgba(5,28,20,.2)!important;
+ }
+ #app>.nav .nav-items button.active .nav-symbol{color:#183e32!important}
+ #app>.nav .nav-items button .nav-symbol{color:#d9e4d9!important}
+ #app.nav-collapsed>.nav .nav-items button{
+   width:44px!important;height:42px!important;
+   background:rgba(255,255,255,.07)!important;
+   border:1px solid rgba(235,222,190,.16)!important;
+ }
+ #app.nav-collapsed>.nav .nav-items button:hover{background:rgba(255,255,255,.16)!important}
+ #app.nav-collapsed>.nav .nav-items button.active{
+   background:linear-gradient(145deg,#ecd9a8,#d7b96f)!important;
+   border-color:#f3e4bd!important;
+   color:#173c30!important;
+ }
+ #app.nav-collapsed>.nav .nav-items button.active .nav-symbol{color:#173c30!important}
+ #app.nav-collapsed>.nav .nav-collapse-toggle{background:rgba(255,255,255,.12)!important}
+}
+/* Give data tables more usable vertical room; do not trap the page in a short 8-row viewport. */
+#app .table-wrap{
+ max-height:min(82vh,960px)!important;
+ min-height:0!important;
+ overflow-x:auto!important;
+ overflow-y:auto!important;
+ scrollbar-gutter:stable;
+}
+#app .table-wrap table{width:100%}
+#app .table-wrap thead th{position:sticky;top:0;z-index:8}
+#app #collectionSection .table-wrap thead tr:first-child th{top:0}
+#app #collectionSection .table-wrap thead tr:nth-child(2) th{top:38px}
+@media(min-width:1081px){
+ #app>section.card:not(.dashboard-page){min-width:0;width:100%;box-sizing:border-box}
+ #app .table-wrap{max-height:min(84vh,1050px)!important}
+}
+@media(max-width:1080px){
+ #app>.nav{background:linear-gradient(105deg,#123a31,#1d5543)!important;border:1px solid #244f40!important}
+ #app>.nav .nav-collapse-toggle{background:rgba(255,255,255,.1)!important;border-color:rgba(235,222,190,.22)!important;color:#f5edda!important}
+ #app>.nav .nav-items button{color:#edf2e9!important}
+ #app>.nav .nav-items button.active{background:linear-gradient(105deg,#e8d5a5,#d8bd7e)!important;color:#183e32!important}
+ #app .table-wrap{max-height:78vh!important}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

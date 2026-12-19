@@ -129,13 +129,12 @@ input[type=number]{width:105px}
 }
 
 
-/* Compact monthly collection with expandable member details */
+/* Monthly collection: two visible rows per member */
 .collection-table-wrap{max-height:68vh;overflow:auto}
 .collection-compact-table{min-width:980px;table-layout:fixed}
-.collection-compact-table th:nth-child(1){width:54px}.collection-compact-table th:nth-child(2){width:105px}.collection-compact-table th:nth-child(3){width:210px}.collection-compact-table th:nth-child(4),.collection-compact-table th:nth-child(5),.collection-compact-table th:nth-child(6){width:125px}.collection-compact-table th:nth-child(7){width:145px}.collection-compact-table th:nth-child(8){width:135px}.collection-compact-table th:nth-child(9){width:95px}
+.collection-compact-table th:nth-child(1){width:54px}.collection-compact-table th:nth-child(2){width:105px}.collection-compact-table th:nth-child(3){width:210px}.collection-compact-table th:nth-child(4),.collection-compact-table th:nth-child(5),.collection-compact-table th:nth-child(6){width:125px}.collection-compact-table th:nth-child(7){width:145px}.collection-compact-table th:nth-child(8){width:145px}
 .collection-compact-table td{font-variant-numeric:tabular-nums}.collection-compact-table td:nth-child(4),.collection-compact-table td:nth-child(5),.collection-compact-table td:nth-child(6),.collection-compact-table td:nth-child(8){white-space:nowrap}
 .collection-monthly-entry input{width:112px;max-width:100%;font-weight:750;border:1px solid #168044;background:#f5fbf7}
-.collection-details-toggle{padding:7px 10px;font-size:11px;white-space:nowrap}
 .collection-detail-row>td{padding:0!important;background:#f8faf7!important;border-bottom:2px solid #dce8df!important}
 .collection-detail-panel{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;padding:16px 18px 18px;border-left:3px solid #c69b4b}
 .collection-detail-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;font-weight:750;color:#5d7067}
@@ -143,7 +142,6 @@ input[type=number]{width:105px}
 .collection-detail-field.assessment-field input{border-color:#c58b24;background:#fffaf0}
 .collection-detail-field.cash-field input{border-color:#168044;background:#f5fbf7}
 .collection-description-field{grid-column:span 2}
-.collection-detail-row.hidden{display:none!important}
 @media(max-width:760px){.collection-detail-panel{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}.collection-description-field{grid-column:span 2}}
 
 /* Contribution period summary */
@@ -1031,13 +1029,13 @@ body{min-height:100vh}
         <b style="color:#168044">Green:</b> Cash received.
       </p>
 
-      <div class="monthly-group-note">The main row shows monthly dues and the monthly cash entry. Select Details to enter assessments and other cash categories.</div>
+      <div class="monthly-group-note">Each member is shown in two rows: monthly dues and cash above, with assessment and other cash entries directly below.</div>
       <div class="table-wrap collection-table-wrap" style="margin-top:12px">
         <table class="collection-compact-table">
           <thead><tr>
             <th>No.</th><th>Member ID</th><th>Member name</th>
             <th>Previous arrears</th><th>Current due</th><th>Total monthly due</th>
-            <th>Monthly cash</th><th>Total cash</th><th>Details</th>
+            <th>Monthly cash</th><th>Total cash</th>
           </tr></thead>
           <tbody id="collectionRows"></tbody>
         </table>
@@ -1925,18 +1923,11 @@ function renderCollection(){
     monthlyCell.appendChild(monthlyInput);
     const totalCell=cell('','group-cash-cell cash-row-total');
     totalCell.title='Total cash received from all payment categories for this member.';
-    const actionCell=document.createElement('td');
-    const toggle=document.createElement('button');
-    toggle.type='button';toggle.className='secondary collection-details-toggle';
-    toggle.textContent='Details +';toggle.setAttribute('aria-expanded','false');
-    toggle.setAttribute('aria-label','Show assessment and other cash details for '+m.full_name);
-    actionCell.appendChild(toggle);tr.appendChild(actionCell);
-
     const detailTr=document.createElement('tr');
-    detailTr.className='collection-detail-row hidden';
+    detailTr.className='collection-detail-row';
     detailTr.dataset.detailFor=m.id;
     const detailCell=document.createElement('td');
-    detailCell.colSpan=9;
+    detailCell.colSpan=8;
     const detailPanel=document.createElement('div');
     detailPanel.className='collection-detail-panel';
     const addField=(labelText,input,className)=>{
@@ -3051,17 +3042,7 @@ $('previewCollectionImportButton').onclick=previewCollectionImport;
 $('applyCollectionImportButton').onclick=applyCollectionImport;
 $('cancelCollectionImportButton').onclick=cancelCollectionImport;
 $('collectionRows').addEventListener('input',()=>{batchDirty=true;updateBatchControls();updateCollectionRowTotals();updateCollectionStats();});
-$('collectionRows').addEventListener('click',event=>{
- const toggle=event.target.closest('.collection-details-toggle');
- if(!toggle)return;
- const row=toggle.closest('tr[data-id]');
- const details=row?.nextElementSibling;
- if(!row||!details?.classList.contains('collection-detail-row'))return;
- const expanded=details.classList.toggle('hidden')===false;
- toggle.textContent=expanded?'Details −':'Details +';
- toggle.setAttribute('aria-expanded',String(expanded));
- toggle.setAttribute('aria-label',(expanded?'Hide':'Show')+' assessment and other cash details');
-});
+
 $('reopenPeriodButton').onclick=reopenPeriod;
 $('refreshPaymentsButton').onclick=loadPayments;
 $('paymentSearch').oninput=renderPayments;

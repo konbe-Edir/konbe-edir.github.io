@@ -2106,7 +2106,7 @@ function applyCollectionImport(){
   :'Apply this workbook to the current draft? Existing cash amounts for all members will be replaced by the workbook values.';
  if(!confirm(prompt))return;
  const map=new Map(pendingCollectionImport.filter(x=>!x.errors.length).map(x=>[x.memberId,x]));
- document.querySelectorAll('#collectionRows tr').forEach(tr=>{
+ document.querySelectorAll('#collectionRows tr[data-id]').forEach(tr=>{
   const item=map.get(tr.dataset.id);
   const set=(selector,value)=>{const input=tr.querySelector(selector);if(input){input.value=String(value||0);input.dispatchEvent(new Event('input',{bubbles:true}));}};
   set('.cash-monthly',item?.monthly||0);
@@ -3181,7 +3181,7 @@ applyUiLanguage();
        }
        return collator.compare(a.value,b.value)*sign||a.position-b.position;
      });
-     decorated.forEach(item=>body.appendChild(item.row));
+     decorated.forEach(item=>{body.appendChild(item.row);const detail=item.row.nextElementSibling;if(detail?.classList.contains('collection-detail-row'))body.appendChild(detail);});
    });
    Array.from(table.tHead?.querySelectorAll('th[aria-sort]')||[]).forEach(th=>th.removeAttribute('aria-sort'));
    header.setAttribute('aria-sort',direction);

@@ -122,6 +122,24 @@ input[type=number]{width:105px}
 #dashboardSection>.page-title{position:sticky;top:0;z-index:30;background:#fff;padding:12px 0;box-shadow:0 3px 5px -5px #334155}
 .top:has(.page-title){position:sticky;top:0;z-index:30;background:#fff;padding:12px 0;box-shadow:0 3px 5px -5px #334155}
 
+/* Monthly Collection: compact columns and pinned member identity */
+#collectionSection .table-wrap table{min-width:2250px;table-layout:fixed}
+#collectionSection .table-wrap th,#collectionSection .table-wrap td{padding:8px 7px}
+#collectionSection .table-wrap thead tr:nth-child(2) th{white-space:normal;line-height:1.2;overflow-wrap:anywhere;font-size:10px;letter-spacing:0}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(1){width:42px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2){width:92px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){width:145px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(4){width:68px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(n+5):nth-child(-n+17){width:105px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(18){width:145px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(19){width:112px}
+#collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2){position:sticky;left:0;min-width:92px;width:92px;z-index:9;background:#f0f5f1}
+#collectionSection .table-wrap tbody td:nth-child(3),#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){position:sticky;left:92px;min-width:145px;width:145px;z-index:9;background:#f0f5f1}
+#collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap tbody td:nth-child(3){background:#fff;box-shadow:2px 0 3px #173b3610}
+#collectionSection .table-wrap thead tr:first-child th{z-index:10}
+#collectionSection .table-wrap tfoot td{position:static;background:#eaf1eb;color:#24483b;font-weight:800;border-top:2px solid #9db5a5;white-space:nowrap}
+#collectionSection .table-wrap tfoot td:first-child{text-align:right}
+#collectionSection .table-wrap tfoot td:last-child{background:#dceee2;color:#155b3d}
 @media(max-width:600px){
   main{margin:10px auto}
   .card{padding:12px}
@@ -1873,12 +1891,41 @@ function updateBatchControls(){
     :canEdit?'Draft saved. Finalization creates obligations and official receipts.':'';
 }
 
+function updateCollectionColumnTotals(){
+  const body=$('collectionRows'),table=body?.closest('table');
+  if(!body||!table)return;
+  let foot=table.querySelector('tfoot');
+  if(!foot){
+    foot=document.createElement('tfoot');
+    const row=document.createElement('tr');
+    const label=document.createElement('td');label.colSpan=4;label.textContent='COLUMN TOTALS';row.appendChild(label);
+    for(let i=0;i<13;i++){const td=document.createElement('td');td.dataset.totalColumn=String(i+4);row.appendChild(td);}
+    const description=document.createElement('td');description.textContent='';row.appendChild(description);
+    const cashTotal=document.createElement('td');cashTotal.dataset.totalColumn='18';row.appendChild(cashTotal);
+    foot.appendChild(row);table.appendChild(foot);
+  }
+  const totals=new Map();
+  body.querySelectorAll('tr').forEach(row=>{
+    Array.from(row.cells).forEach((cell,index)=>{
+      if(index<4||index===17)return;
+      const input=cell.querySelector('input');
+      const raw=input?input.value:cell.textContent;
+      const value=Number(String(raw??'').replace(/,/g,'').replace(/[^0-9.-]/g,''));
+      if(Number.isFinite(value))totals.set(index,(totals.get(index)||0)+value);
+    });
+  });
+  foot.querySelectorAll('[data-total-column]').forEach(cell=>{
+    const index=Number(cell.dataset.totalColumn);
+    cell.textContent=money(totals.get(index)||0);
+  });
+}
 function updateCollectionRowTotals(){
   document.querySelectorAll('#collectionRows tr').forEach(tr=>{
     const total=num(tr.querySelector('.cash-monthly')?.value)+num(tr.querySelector('.cash-penalty')?.value)+num(tr.querySelector('.cash-registration')?.value)+num(tr.querySelector('.cash-other')?.value);
     const cell=tr.querySelector('.cash-row-total');
     if(cell)cell.textContent=money(total);
   });
+  updateCollectionColumnTotals();
 }
 
 function updateCollectionStats(){

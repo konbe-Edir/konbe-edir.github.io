@@ -842,6 +842,26 @@ body{min-height:100vh}
 }
 </style>
 
+
+<style id="konbe-mobile-collection-header-fix-v1">
+/* On narrow screens, let the category band scroll away and pin only the real column labels. */
+@media(max-width:700px){
+  #collectionSection .table-wrap thead tr:first-child,
+  #collectionSection .table-wrap thead tr:first-child th{
+    position:static!important;
+    top:auto!important;
+    height:auto!important;
+    z-index:auto!important;
+  }
+  #collectionSection .table-wrap thead tr:nth-child(2) th{
+    position:sticky!important;
+    top:0!important;
+    z-index:12!important;
+    background:#f0f5f1!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

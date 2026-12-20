@@ -856,6 +856,81 @@ body{min-height:100vh}
 }
 </style>
 
+<style id="konbe-monthly-collection-two-row-two-axis-sticky-v5">
+/*
+  Monthly Collection table contract:
+  - Both header rows remain pinned vertically (category row at 0, labels at 38px).
+  - No., Member ID and Full name remain pinned horizontally.
+  - The three frozen columns use identical widths/left offsets in header and body.
+*/
+#collectionSection .monthly-collection-table-wrap table{
+  border-collapse:separate!important;
+  border-spacing:0!important;
+  table-layout:fixed!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child{
+  height:38px!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th{
+  position:sticky!important;
+  top:0!important;
+  height:38px!important;
+  z-index:20!important;
+  background:#f0f5f1!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th{
+  position:sticky!important;
+  top:38px!important;
+  z-index:21!important;
+  background:#f0f5f1!important;
+}
+/* Exact widths shared by both header rows and body cells. */
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(1),
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(1),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(1){
+  width:42px!important;min-width:42px!important;max-width:42px!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(2),
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(2),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(2){
+  width:92px!important;min-width:92px!important;max-width:92px!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(3),
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(3),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(3){
+  width:145px!important;min-width:145px!important;max-width:145px!important;
+}
+/* Freeze No., Member ID and Full name on both header rows and every body row. */
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(1),
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(1),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(1){
+  position:sticky!important;left:0!important;z-index:32!important;background:#f0f5f1!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(2),
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(2),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(2){
+  position:sticky!important;left:42px!important;z-index:32!important;background:#f0f5f1!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(3),
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(3),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(3){
+  position:sticky!important;left:134px!important;z-index:32!important;background:#f0f5f1!important;
+}
+/* Header/body intersections must paint above both sticky directions. */
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(-n+3){z-index:45!important}
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(-n+3){z-index:46!important}
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(1),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(2),
+#collectionSection .monthly-collection-table-wrap tbody td:nth-child(3){
+  background:#fff!important;box-shadow:2px 0 3px #173b3610;
+}
+/* Keep the two sticky rows and frozen columns active on mobile as well. */
+@media(max-width:700px){
+  #collectionSection .monthly-collection-table-wrap thead tr:first-child th{position:sticky!important;top:0!important}
+  #collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th{position:sticky!important;top:38px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

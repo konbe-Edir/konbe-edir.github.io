@@ -965,6 +965,22 @@ body{min-height:100vh}
 }
 </style>
 
+<style id="konbe-monthly-collection-desktop-viewport-final-v1">
+/* This override must follow the shared workspace viewport rule.
+   The Monthly Collection table must not inherit its generic desktop height cap. */
+@media(min-width:1081px){
+  #app #collectionSection .monthly-collection-table-wrap{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-x:auto!important;
+    overflow-y:clip!important;
+    scrollbar-gutter:auto!important;
+  }
+  #app #collectionSection #editor{height:auto!important;min-height:0!important}
+}
+</style>
+
 
 
 

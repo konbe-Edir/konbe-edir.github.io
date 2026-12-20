@@ -788,6 +788,36 @@ body{min-height:100vh}
 #app .table-wrap::-webkit-scrollbar-track{background:#f2f5f1}
 @media(max-width:1080px){#app .table-wrap{max-height:72vh!important;overflow:auto!important}}
 </style>
+
+<style id="konbe-mobile-navigation-contrast-fix-v3">
+/* Mobile navigation: use dark destinations on the green rail so every label is readable. */
+@media(max-width:1080px){
+  #app>.nav{background:linear-gradient(105deg,#123a31,#1d5543)!important;border:1px solid #244f40!important}
+  #app>.nav .nav-items button,
+  #app.nav-collapsed>.nav .nav-items button{
+    background:rgba(255,255,255,.10)!important;
+    border:1px solid rgba(235,222,190,.22)!important;
+    color:#f5edda!important;
+    box-shadow:none!important;
+  }
+  #app>.nav .nav-items button .nav-label,
+  #app.nav-collapsed>.nav .nav-items button .nav-label{color:#f5edda!important}
+  #app>.nav .nav-items button .nav-symbol,
+  #app.nav-collapsed>.nav .nav-items button .nav-symbol{color:#e2d4ae!important}
+  #app>.nav .nav-items button.active,
+  #app.nav-collapsed>.nav .nav-items button.active{
+    background:linear-gradient(105deg,#e8d5a5,#d8bd7e)!important;
+    border-color:#f1dfb2!important;
+    color:#183e32!important;
+  }
+  #app>.nav .nav-items button.active .nav-label,
+  #app>.nav .nav-items button.active .nav-symbol,
+  #app.nav-collapsed>.nav .nav-items button.active .nav-label,
+  #app.nav-collapsed>.nav .nav-items button.active .nav-symbol{color:#183e32!important}
+  #app>.nav .nav-items button:hover:not(.active){background:rgba(255,255,255,.18)!important}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

@@ -77,30 +77,17 @@ th{
   z-index:5;
 }
 
-/* Monthly Collection has two sticky heading rows */
+/* Monthly Collection: category bands scroll away; all column labels stay pinned together. */
 #collectionSection .table-wrap thead tr:first-child th{
-  position:sticky;
-  top:0;
-  height:38px;
-  z-index:7;
+  position:static!important;top:auto!important;height:38px;z-index:auto;
 }
-
-/* Identity headings span both header rows and need their full combined height. */
-#collectionSection .table-wrap thead th.collection-identity-head{
-  position:sticky;
-  top:0;
-  height:76px;
-  min-height:76px;
-  vertical-align:middle;
-  z-index:12;
-  background:#f0f5f1;
-}
-
 #collectionSection .table-wrap thead tr:nth-child(2) th{
-  position:sticky;
-  top:38px;
-  z-index:6;
-  background:#f7f9fb;
+  position:sticky!important;top:0!important;z-index:12!important;
+  background:#f0f5f1!important;vertical-align:middle;
+}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2),
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){
+  z-index:16!important;
 }
 
 input[type=number]{width:105px}
@@ -830,32 +817,18 @@ body{min-height:100vh}
 </style>
 
 
-<style id="konbe-mobile-collection-header-structure-v3">
-/* Identity labels span both header rows; category bands scroll away on phones. */
-#collectionSection .table-wrap .collection-identity-head{vertical-align:middle!important;background:#f0f5f1!important}
+<style id="konbe-mobile-collection-header-structure-v4">
+/* All column labels occupy one sticky row; category bands scroll away. */
 @media(max-width:700px){
-  #collectionSection .table-wrap thead tr:first-child th:not([rowspan]){
-    position:static!important;top:auto!important;z-index:auto!important;
-  }
-  #collectionSection .table-wrap thead tr:first-child th[rowspan]{
-    position:sticky!important;top:0!important;height:76px!important;min-height:76px!important;
-    z-index:18!important;background:#f0f5f1!important;vertical-align:middle!important;
-  }
+  #collectionSection .table-wrap thead tr:first-child th{position:static!important;top:auto!important;z-index:auto!important}
   #collectionSection .table-wrap thead tr:nth-child(2) th{
-    position:sticky!important;top:0!important;z-index:14!important;
-    background:#f0f5f1!important;
+    position:sticky!important;top:0!important;z-index:14!important;background:#f0f5f1!important;
   }
-  /* Preserve natural horizontal movement on mobile while retaining vertical stickiness. */
-  #collectionSection .table-wrap thead .collection-identity-head{left:auto!important}
   #collectionSection .table-wrap tbody td:nth-child(1),
   #collectionSection .table-wrap tbody td:nth-child(2),
   #collectionSection .table-wrap tbody td:nth-child(3){
-    position:static!important;left:auto!important;z-index:auto!important;
-    box-shadow:none!important;
+    position:static!important;left:auto!important;z-index:auto!important;box-shadow:none!important;background:#fff!important;
   }
-  #collectionSection .table-wrap tbody td:nth-child(1){background:#fff!important}
-  #collectionSection .table-wrap tbody td:nth-child(2),
-  #collectionSection .table-wrap tbody td:nth-child(3){background:#fff!important}
 }
 </style>
 
@@ -1164,15 +1137,16 @@ body{min-height:100vh}
         <table style="min-width:2250px">
           <thead>
             <tr>
-              <th rowspan="2" class="collection-identity-head collection-no-head">No.</th>
-              <th rowspan="2" class="collection-identity-head collection-id-head">Member ID</th>
-              <th rowspan="2" class="collection-identity-head collection-name-head">Full name</th>
-              <th rowspan="2" class="collection-identity-head collection-status-head">Status</th>
+              <th></th><th></th><th></th><th></th>
               <th colspan="6" class="group-dues-head">DUES</th>
               <th colspan="3" class="group-assess-head">ASSESSMENT</th>
               <th colspan="6" class="group-cash-head">CASH RECEIVED</th>
             </tr>
             <tr>
+              <th class="collection-no-head">No.</th>
+              <th class="collection-id-head">Member ID</th>
+              <th class="collection-name-head">Full name</th>
+              <th class="collection-status-head">Status</th>
               <th>Previous monthly arrears</th>
               <th>Current month due</th>
               <th>Total monthly due</th>

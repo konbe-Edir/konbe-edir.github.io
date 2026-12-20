@@ -839,11 +839,13 @@ body{min-height:100vh}
 </style>
 
 <style id="konbe-monthly-collection-table-spacing-v1">
-/* Let the collection table size to its actual contents, capped only when scrolling is needed. */
+/* Desktop: let the table occupy only the height its rows need.
+   Keep horizontal scrolling in the wrapper, but do not create a second
+   vertical viewport that leaves a blank area beneath short tables. */
 #collectionSection .monthly-collection-table-wrap{
   height:fit-content!important;
   min-height:0!important;
-  max-height:min(68vh,760px)!important;
+  max-height:none!important;
   margin-bottom:0!important;
   padding-bottom:0!important;
   align-self:start!important;
@@ -851,6 +853,7 @@ body{min-height:100vh}
 #collectionSection #editor{min-height:0!important;height:auto!important}
 #collectionSection .monthly-collection-table-wrap table{margin-bottom:0!important}
 #collectionSection .monthly-collection-table-wrap+ .small{margin-top:8px!important}
+/* Preserve the existing compact, independently scrollable mobile layout. */
 @media(max-width:700px){
   #collectionSection .monthly-collection-table-wrap{max-height:min(64vh,620px)!important}
 }

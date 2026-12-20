@@ -968,6 +968,21 @@ body{min-height:100vh}
 
 
 
+
+<style id="konbe-page-visibility-emergency-guard-v1">
+/* Page navigation must always win over layout styling. */
+#app>section.card.hidden{display:none!important;visibility:hidden!important}
+#app>section.card:not(.hidden){display:block!important;visibility:visible!important}
+#app #collectionSection.hidden{display:none!important}
+#app #membersSection.hidden{display:none!important}
+#app #paymentsSection.hidden{display:none!important}
+#app #dashboardSection.hidden{display:none!important}
+#app #arrearsSection.hidden{display:none!important}
+#app #committeeSection.hidden{display:none!important}
+#app #reportsSection.hidden{display:none!important}
+#app #auditSection.hidden{display:none!important}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

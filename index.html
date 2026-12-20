@@ -770,6 +770,24 @@ body{min-height:100vh}
 .open-month-reminder button{flex:0 0 auto;background:#285b49;color:#fff;border-radius:9px;padding:10px 14px;font-weight:700}
 @media(max-width:600px){.open-month-reminder{align-items:stretch;flex-direction:column;gap:10px;padding:13px}.open-month-reminder button{width:100%}}
 </style>
+
+<style id="konbe-mobile-navigation-label-and-table-scroll-fix-v2">
+/* Force readable mobile navigation labels even if the desktop sidebar was previously collapsed. */
+@media(max-width:1080px){
+ #app>.nav .nav-collapse-toggle{display:none!important}
+ #app>.nav .nav-items,#app.nav-collapsed>.nav .nav-items{display:flex!important;visibility:visible!important;flex-direction:row!important;flex-wrap:wrap!important;gap:7px!important;width:100%!important;height:auto!important;max-height:none!important;opacity:1!important}
+ #app>.nav .nav-items button,#app.nav-collapsed>.nav .nav-items button{display:flex!important;visibility:visible!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 145px!important;min-width:0!important;width:auto!important;height:auto!important;min-height:44px!important;padding:9px 11px!important;font-size:12px!important;line-height:1.25!important;white-space:normal!important;overflow:visible!important;opacity:1!important}
+ #app>.nav .nav-items button .nav-label,#app.nav-collapsed>.nav .nav-items button .nav-label{display:inline-block!important;visibility:visible!important;opacity:1!important;font-size:12px!important;line-height:1.25!important;white-space:normal!important;color:inherit!important}
+ #app>.nav .nav-items button .nav-symbol,#app.nav-collapsed>.nav .nav-items button .nav-symbol{display:inline-flex!important;visibility:visible!important;flex:0 0 18px!important;width:18px!important;height:18px!important}
+}
+/* Restore usable two-axis table scrolling. The page itself remains scrollable outside each table. */
+#app .table-wrap{position:relative!important;width:100%!important;max-width:100%!important;max-height:min(78vh,900px)!important;height:auto!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-gutter:stable!important;touch-action:pan-x pan-y!important}
+#app .table-wrap table{width:max-content!important;min-width:100%!important;max-width:none!important;height:auto!important}
+#app .table-wrap::-webkit-scrollbar{width:9px;height:9px}
+#app .table-wrap::-webkit-scrollbar-thumb{background:#b7c6b8;border:2px solid #f7faf6;border-radius:10px}
+#app .table-wrap::-webkit-scrollbar-track{background:#f2f5f1}
+@media(max-width:1080px){#app .table-wrap{max-height:72vh!important;overflow:auto!important}}
+</style>
 </head>
 <body>
 <header class="brand-header">

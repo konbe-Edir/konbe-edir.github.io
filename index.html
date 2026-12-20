@@ -917,8 +917,19 @@ body{min-height:100vh}
   position:sticky!important;left:134px!important;z-index:32!important;background:#f0f5f1!important;
 }
 /* Header/body intersections must paint above both sticky directions. */
-#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(-n+3){z-index:45!important}
-#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(-n+3){z-index:46!important}
+/* The whole THEAD must stack above TBODY; child z-index cannot escape a lower parent layer. */
+#collectionSection .monthly-collection-table-wrap thead{
+  position:relative!important;
+  z-index:100!important;
+}
+#collectionSection .monthly-collection-table-wrap tbody{
+  position:relative!important;
+  z-index:1!important;
+}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th{z-index:110!important}
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th{z-index:111!important}
+#collectionSection .monthly-collection-table-wrap thead tr:first-child th:nth-child(-n+3){z-index:120!important}
+#collectionSection .monthly-collection-table-wrap thead tr:nth-child(2) th:nth-child(-n+3){z-index:121!important}
 #collectionSection .monthly-collection-table-wrap tbody td:nth-child(1),
 #collectionSection .monthly-collection-table-wrap tbody td:nth-child(2),
 #collectionSection .monthly-collection-table-wrap tbody td:nth-child(3){

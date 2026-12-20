@@ -128,11 +128,17 @@ input[type=number]{width:105px}
 #collectionSection .table-wrap thead .collection-id-head{width:92px;min-width:92px}
 #collectionSection .table-wrap thead .collection-name-head{width:145px;min-width:145px}
 #collectionSection .table-wrap thead .collection-status-head{width:68px;min-width:68px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(-n+13){width:105px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(14){width:145px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(15){width:112px}
-#collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap thead .collection-id-head{position:sticky;left:0;min-width:92px;width:92px;z-index:9;background:#f0f5f1}
-#collectionSection .table-wrap tbody td:nth-child(3),#collectionSection .table-wrap thead .collection-name-head{position:sticky;left:92px;min-width:145px;width:145px;z-index:9;background:#f0f5f1}
+/* The first four cells are identity columns; payment-column widths start at column five. */
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(1){width:42px!important;min-width:42px!important}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2){width:92px!important;min-width:92px!important}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){width:145px!important;min-width:145px!important}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(4){width:68px!important;min-width:68px!important}
+#collectionSection .table-wrap thead tr:nth-child(n+2) th:nth-child(n+5):nth-child(-n+17){width:105px!important;min-width:105px!important}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(18){width:145px!important;min-width:145px!important}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(19){width:112px!important;min-width:112px!important}
+/* Freeze ID and name after the 42px No. column; keep header and body offsets identical. */
+#collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap thead .collection-id-head{position:sticky;left:42px!important;min-width:92px;width:92px;z-index:9;background:#f0f5f1}
+#collectionSection .table-wrap tbody td:nth-child(3),#collectionSection .table-wrap thead .collection-name-head{position:sticky;left:134px!important;min-width:145px;width:145px;z-index:9;background:#f0f5f1}
 #collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap tbody td:nth-child(3){background:#fff;box-shadow:2px 0 3px #173b3610}
 #collectionSection .table-wrap thead tr:first-child th{z-index:10}
 #collectionSection .table-wrap tfoot td{position:static;background:#eaf1eb;color:#24483b;font-weight:800;border-top:2px solid #9db5a5;white-space:nowrap}

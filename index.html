@@ -3462,15 +3462,16 @@ applyUiLanguage();
    Array.from(table.tHead?.querySelectorAll('th[aria-sort]')||[]).forEach(th=>th.removeAttribute('aria-sort'));
    header.setAttribute('aria-sort',direction);
  };
+ const isSortableHeader=th=>Boolean(th&&th.colSpan<=1&&(th.innerText||th.textContent||'').trim());
  app.querySelectorAll('table thead th').forEach(th=>{
-   if(th.colSpan>1)return;
+   if(!isSortableHeader(th))return;
    th.classList.add('konbe-sortable');
    th.setAttribute('tabindex','0');
    th.setAttribute('role','columnheader');
    th.setAttribute('aria-sort','none');
  });
  const activate=th=>{
-   if(!th||th.colSpan>1)return;
+   if(!isSortableHeader(th))return;
    th.classList.add('konbe-sortable');
    if(!th.hasAttribute('tabindex'))th.setAttribute('tabindex','0');
    if(!th.hasAttribute('role'))th.setAttribute('role','columnheader');

@@ -843,15 +843,23 @@ body{min-height:100vh}
 </style>
 
 
-<style id="konbe-mobile-collection-header-fix-v1">
-/* On narrow screens, let the category band scroll away and pin only the real column labels. */
+<style id="konbe-mobile-collection-header-fix-v2">
+/* Let the category band scroll away, but keep the row-spanning identity headings visible. */
 @media(max-width:700px){
   #collectionSection .table-wrap thead tr:first-child,
-  #collectionSection .table-wrap thead tr:first-child th{
+  #collectionSection .table-wrap thead tr:first-child th:not([rowspan]){
     position:static!important;
     top:auto!important;
     height:auto!important;
     z-index:auto!important;
+  }
+  /* Member ID and Full Name span both header rows, so they must be pinned independently. */
+  #collectionSection .table-wrap thead tr:first-child th[rowspan]{
+    position:sticky!important;
+    top:0!important;
+    z-index:16!important;
+    background:#f0f5f1!important;
+    vertical-align:middle!important;
   }
   #collectionSection .table-wrap thead tr:nth-child(2) th{
     position:sticky!important;
@@ -860,7 +868,6 @@ body{min-height:100vh}
     background:#f0f5f1!important;
   }
 }
-</style>
 
 </head>
 <body>

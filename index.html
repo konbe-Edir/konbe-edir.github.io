@@ -993,38 +993,7 @@ body{min-height:100vh}
 </style>
 
 
-<style id="konbe-monthly-collection-explicit-viewport-v2">
-/* Give the active desktop collection card a definite viewport height.
-   A min-height alone cannot provide a flex parent with free space to distribute. */
-@media (min-width:1081px){
-  #collectionSection:has(#editor:not(.hidden)){
-    display:flex!important;
-    flex-direction:column!important;
-    height:calc(100dvh - 210px)!important;
-    min-height:420px!important;
-    max-height:calc(100dvh - 170px)!important;
-    overflow:hidden!important;
-    box-sizing:border-box!important;
-  }
-  #collectionSection #editor:not(.hidden){
-    display:flex!important;
-    flex:1 1 0!important;
-    flex-direction:column!important;
-    height:0!important;
-    min-height:0!important;
-    overflow:hidden!important;
-  }
-  #collectionSection #editor>.monthly-collection-table-wrap{
-    flex:1 1 0!important;
-    height:0!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow:auto!important;
-    margin-bottom:0!important;
-    overscroll-behavior:contain!important;
-  }
-}
-</style>
+
 
 </head>
 <body>

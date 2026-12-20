@@ -942,6 +942,26 @@ body{min-height:100vh}
 }
 </style>
 
+
+<style id="konbe-workspace-table-viewport-v1">
+/* Keep the desktop workspace navigation independent from the working area.
+   Tables grow with their contents and only use a viewport cap when needed. */
+@media (min-width:1081px){
+  #app{grid-template-columns:188px minmax(0,1fr)!important;column-gap:14px!important;align-items:start!important}
+  #app>.nav{grid-column:1;grid-row:1 / span 2;position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+  #app>.account-bar,#app>section.card{grid-column:2;min-width:0}
+  #app .table-wrap{
+    height:auto!important;
+    min-height:0!important;
+    max-height:min(82dvh,calc(100dvh - 180px),1100px)!important;
+    overflow:auto!important;
+    overscroll-behavior:contain!important;
+    scrollbar-gutter:stable!important;
+  }
+  #app .table-wrap th,#app .table-wrap td{padding-top:10px;padding-bottom:10px}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

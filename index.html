@@ -849,6 +849,24 @@ body{min-height:100vh}
 }
 </style>
 
+<style id="konbe-monthly-collection-table-spacing-v1">
+/* Let the collection table size to its actual contents, capped only when scrolling is needed. */
+#collectionSection .monthly-collection-table-wrap{
+  height:fit-content!important;
+  min-height:0!important;
+  max-height:min(68vh,760px)!important;
+  margin-bottom:0!important;
+  padding-bottom:0!important;
+  align-self:start!important;
+}
+#collectionSection #editor{min-height:0!important;height:auto!important}
+#collectionSection .monthly-collection-table-wrap table{margin-bottom:0!important}
+#collectionSection .monthly-collection-table-wrap+ .small{margin-top:8px!important}
+@media(max-width:700px){
+  #collectionSection .monthly-collection-table-wrap{max-height:min(64vh,620px)!important}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">
@@ -1132,7 +1150,7 @@ body{min-height:100vh}
         <b style="color:#168044">Green:</b> Cash received.
       </p>
 
-      <div class="table-wrap" style="margin-top:12px">
+      <div class="table-wrap monthly-collection-table-wrap" style="margin-top:12px">
         <table style="min-width:2250px">
           <thead>
             <tr>

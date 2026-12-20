@@ -126,15 +126,15 @@ input[type=number]{width:105px}
 #collectionSection .table-wrap table{min-width:2250px;table-layout:fixed}
 #collectionSection .table-wrap th,#collectionSection .table-wrap td{padding:8px 7px}
 #collectionSection .table-wrap thead tr:nth-child(2) th{white-space:normal;line-height:1.2;overflow-wrap:anywhere;font-size:10px;letter-spacing:0}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(1){width:42px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2){width:92px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){width:145px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(4){width:68px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(n+5):nth-child(-n+17){width:105px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(18){width:145px}
-#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(19){width:112px}
-#collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2){position:sticky;left:0;min-width:92px;width:92px;z-index:9;background:#f0f5f1}
-#collectionSection .table-wrap tbody td:nth-child(3),#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){position:sticky;left:92px;min-width:145px;width:145px;z-index:9;background:#f0f5f1}
+#collectionSection .table-wrap thead .collection-no-head{width:42px;min-width:42px}
+#collectionSection .table-wrap thead .collection-id-head{width:92px;min-width:92px}
+#collectionSection .table-wrap thead .collection-name-head{width:145px;min-width:145px}
+#collectionSection .table-wrap thead .collection-status-head{width:68px;min-width:68px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(-n+13){width:105px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(14){width:145px}
+#collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(15){width:112px}
+#collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap thead .collection-id-head{position:sticky;left:0;min-width:92px;width:92px;z-index:9;background:#f0f5f1}
+#collectionSection .table-wrap tbody td:nth-child(3),#collectionSection .table-wrap thead .collection-name-head{position:sticky;left:92px;min-width:145px;width:145px;z-index:9;background:#f0f5f1}
 #collectionSection .table-wrap tbody td:nth-child(2),#collectionSection .table-wrap tbody td:nth-child(3){background:#fff;box-shadow:2px 0 3px #173b3610}
 #collectionSection .table-wrap thead tr:first-child th{z-index:10}
 #collectionSection .table-wrap tfoot td{position:static;background:#eaf1eb;color:#24483b;font-weight:800;border-top:2px solid #9db5a5;white-space:nowrap}
@@ -819,54 +819,50 @@ body{min-height:100vh}
 </style>
 
 
-<style id="konbe-mobile-collection-unfreeze-columns-v1">
-/* Keep ID/name frozen on wide screens only. On phones they must scroll with the table. */
+<style id="konbe-mobile-collection-header-structure-v3">
+/* Identity labels span both header rows; category bands scroll away on phones. */
+#collectionSection .table-wrap .collection-identity-head{vertical-align:middle!important;background:#f0f5f1!important}
 @media(max-width:700px){
-  #collectionSection .table-wrap tbody td:nth-child(2),
-  #collectionSection .table-wrap tbody td:nth-child(3),
-  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2),
-  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){
-    position:static!important;
-    left:auto!important;
-    z-index:auto!important;
-    box-shadow:none!important;
+  #collectionSection .table-wrap thead tr:first-child th:not([rowspan]){
+    position:static!important;top:auto!important;z-index:auto!important;
   }
-  #collectionSection .table-wrap tbody td:nth-child(2),
-  #collectionSection .table-wrap tbody td:nth-child(3){
-    background:#fff!important;
+  #collectionSection .table-wrap thead tr:first-child th[rowspan]{
+    position:sticky!important;top:0!important;z-index:18!important;
+    background:#f0f5f1!important;vertical-align:middle!important;
   }
-  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2),
-  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){
+  #collectionSection .table-wrap thead tr:nth-child(2) th{
+    position:sticky!important;top:0!important;z-index:14!important;
     background:#f0f5f1!important;
   }
+  /* Preserve natural horizontal movement on mobile while retaining vertical stickiness. */
+  #collectionSection .table-wrap thead .collection-identity-head{left:auto!important}
+  #collectionSection .table-wrap tbody td:nth-child(1),
+  #collectionSection .table-wrap tbody td:nth-child(2),
+  #collectionSection .table-wrap tbody td:nth-child(3){
+    position:static!important;left:auto!important;z-index:auto!important;
+    box-shadow:none!important;
+  }
+  #collectionSection .table-wrap tbody td:nth-child(1){background:#fff!important}
+  #collectionSection .table-wrap tbody td:nth-child(2),
+  #collectionSection .table-wrap tbody td:nth-child(3){background:#fff!important}
 }
 </style>
 
-
-<style id="konbe-mobile-collection-header-fix-v2">
-/* Let the category band scroll away, but keep the row-spanning identity headings visible. */
+<style id="konbe-monthly-collection-table-spacing-v1">
+/* Let the collection table size to its actual contents, capped only when scrolling is needed. */
+#collectionSection .monthly-collection-table-wrap{
+  height:fit-content!important;
+  min-height:0!important;
+  max-height:min(68vh,760px)!important;
+  margin-bottom:0!important;
+  padding-bottom:0!important;
+  align-self:start!important;
+}
+#collectionSection #editor{min-height:0!important;height:auto!important}
+#collectionSection .monthly-collection-table-wrap table{margin-bottom:0!important}
+#collectionSection .monthly-collection-table-wrap+ .small{margin-top:8px!important}
 @media(max-width:700px){
-  #collectionSection .table-wrap thead tr:first-child,
-  #collectionSection .table-wrap thead tr:first-child th:not([rowspan]){
-    position:static!important;
-    top:auto!important;
-    height:auto!important;
-    z-index:auto!important;
-  }
-  /* Member ID and Full Name span both header rows, so they must be pinned independently. */
-  #collectionSection .table-wrap thead tr:first-child th[rowspan]{
-    position:sticky!important;
-    top:0!important;
-    z-index:16!important;
-    background:#f0f5f1!important;
-    vertical-align:middle!important;
-  }
-  #collectionSection .table-wrap thead tr:nth-child(2) th{
-    position:sticky!important;
-    top:0!important;
-    z-index:12!important;
-    background:#f0f5f1!important;
-  }
+  #collectionSection .monthly-collection-table-wrap{max-height:min(64vh,620px)!important}
 }
 </style>
 
@@ -1153,20 +1149,19 @@ body{min-height:100vh}
         <b style="color:#168044">Green:</b> Cash received.
       </p>
 
-      <div class="table-wrap" style="margin-top:12px">
+      <div class="table-wrap monthly-collection-table-wrap" style="margin-top:12px">
         <table style="min-width:2250px">
           <thead>
             <tr>
-              <th colspan="4"></th>
+              <th rowspan="2" class="collection-identity-head collection-no-head">No.</th>
+              <th rowspan="2" class="collection-identity-head collection-id-head">Member ID</th>
+              <th rowspan="2" class="collection-identity-head collection-name-head">Full name</th>
+              <th rowspan="2" class="collection-identity-head collection-status-head">Status</th>
               <th colspan="6" class="group-dues-head">DUES</th>
               <th colspan="3" class="group-assess-head">ASSESSMENT</th>
               <th colspan="6" class="group-cash-head">CASH RECEIVED</th>
             </tr>
             <tr>
-              <th>No.</th>
-              <th>Member ID</th>
-              <th>Full name</th>
-              <th>Status</th>
               <th>Previous monthly arrears</th>
               <th>Current month due</th>
               <th>Total monthly due</th>

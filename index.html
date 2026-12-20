@@ -818,6 +818,30 @@ body{min-height:100vh}
 }
 </style>
 
+
+<style id="konbe-mobile-collection-unfreeze-columns-v1">
+/* Keep ID/name frozen on wide screens only. On phones they must scroll with the table. */
+@media(max-width:700px){
+  #collectionSection .table-wrap tbody td:nth-child(2),
+  #collectionSection .table-wrap tbody td:nth-child(3),
+  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2),
+  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){
+    position:static!important;
+    left:auto!important;
+    z-index:auto!important;
+    box-shadow:none!important;
+  }
+  #collectionSection .table-wrap tbody td:nth-child(2),
+  #collectionSection .table-wrap tbody td:nth-child(3){
+    background:#fff!important;
+  }
+  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(2),
+  #collectionSection .table-wrap thead tr:nth-child(2) th:nth-child(3){
+    background:#f0f5f1!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header">

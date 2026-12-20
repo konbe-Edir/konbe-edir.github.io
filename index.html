@@ -752,6 +752,24 @@ body{min-height:100vh}
 #app table thead th.konbe-sortable[aria-sort="ascending"]::after{content:"↑";color:#9a762f;font-weight:800}
 #app table thead th.konbe-sortable[aria-sort="descending"]::after{content:"↓";color:#9a762f;font-weight:800}
 </style>
+
+<style id="konbe-mobile-navigation-and-open-month-reminder-v1">
+/* On phones and tablets, keep navigation destinations and their labels visible without a reveal tap. */
+@media(max-width:1080px){
+ #app>.nav .nav-collapse-toggle{display:none!important}
+ #app>.nav .nav-items,
+ #app.nav-collapsed>.nav .nav-items{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;width:100%!important}
+ #app>.nav .nav-items button,
+ #app.nav-collapsed>.nav .nav-items button{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 145px!important;min-width:0!important;width:auto!important;height:auto!important;min-height:42px!important;padding:9px 11px!important;font-size:12px!important;white-space:normal!important;overflow:visible!important}
+ #app>.nav .nav-items button .nav-label,
+ #app.nav-collapsed>.nav .nav-items button .nav-label{display:inline!important;white-space:normal!important}
+ #app>.nav .nav-items button .nav-symbol{display:inline-flex!important;flex:0 0 18px!important;width:18px!important;height:18px!important}
+}
+.open-month-reminder{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0;padding:15px 18px;border:1px solid #d8b96f;border-left:5px solid #b78b3f;border-radius:13px;background:linear-gradient(110deg,#fff8e8,#fffdf7);box-shadow:0 4px 14px #72551a0c;color:#55431f}
+.open-month-reminder-copy{display:grid;gap:3px;min-width:0}.open-month-reminder-copy strong{font-size:14px;color:#60491f}.open-month-reminder-copy span{font-size:13px;color:#75633e}
+.open-month-reminder button{flex:0 0 auto;background:#285b49;color:#fff;border-radius:9px;padding:10px 14px;font-weight:700}
+@media(max-width:600px){.open-month-reminder{align-items:stretch;flex-direction:column;gap:10px;padding:13px}.open-month-reminder button{width:100%}}
+</style>
 </head>
 <body>
 <header class="brand-header">
@@ -820,6 +838,10 @@ body{min-height:100vh}
       <div class="welcome-emblem" aria-hidden="true">
         <img src="https://raw.githubusercontent.com/konbe-Edir/konbe-edir.github.io/main/assets/Konbe%20Abro%20Adeg%20EDIR%20Emblem%20(1).png" alt="Konbe Abro Adeg Edir official emblem" class="official-edir-logo dashboard-logo">
       </div>
+    </div>
+    <div id="openMonthReminder" class="open-month-reminder hidden" role="status" aria-live="polite">
+      <div class="open-month-reminder-copy"><strong>Monthly collection is still open</strong><span id="openMonthReminderText">An unfinished collection month needs your attention.</span></div>
+      <button type="button" id="goToOpenMonthButton">Continue collection <span aria-hidden="true">→</span></button>
     </div>
     <div class="stats dashboard-stats">
       <div class="stat"><span>Total members</span><strong id="totalMembers">—</strong><small>Registered members</small></div>
@@ -1462,7 +1484,7 @@ async function loadDashboardCounts(){
     db.from('members').select('id',{count:'exact',head:true}).eq('status','inactive'),
     db.from('member_payments').select('amount_received,collection_period_id').eq('status','recorded').limit(5000),
     db.rpc('get_member_arrears_summary'),
-    db.from('collection_periods').select('id,collection_year,collection_month,status').order('collection_year',{ascending:true}).order('collection_month',{ascending:true})
+    db.from('collection_periods').select('id,collection_year,collection_month,status,correction_locked').order('collection_year',{ascending:true}).order('collection_month',{ascending:true})
   ]);
   if(a.error||b.error||c.error){
     $('totalMembers').textContent=$('activeMembers').textContent=$('inactiveMembers').textContent='—';
@@ -1485,6 +1507,17 @@ async function loadDashboardCounts(){
   const periodRowsForSummary=periods.error?[]:(periods.data||[]);
   const closedPeriods=periodRowsForSummary.filter(cp=>cp.status==='closed');
   const openPeriods=periodRowsForSummary.filter(cp=>cp.status==='open');
+  const reminderPeriod=openPeriods[0]||null;
+  const reminder=$('openMonthReminder');
+  if(reminder){
+    reminder.classList.toggle('hidden',!reminderPeriod);
+    if(reminderPeriod){
+      $('openMonthReminderText').textContent=monthName(reminderPeriod.collection_year,reminderPeriod.collection_month)+' is '+(reminderPeriod.correction_locked?'open but temporarily frozen for correction.':'open and awaiting completion.');
+      $('goToOpenMonthButton').dataset.periodYear=String(reminderPeriod.collection_year);
+      $('goToOpenMonthButton').dataset.periodMonth=String(reminderPeriod.collection_month);
+      $('goToOpenMonthButton').dataset.periodLocked=String(Boolean(reminderPeriod.correction_locked));
+    }
+  }
   const firstClosed=closedPeriods[0]||null;
   const lastClosed=closedPeriods[closedPeriods.length-1]||null;
   const displayPeriod=cp=>cp?monthName(cp.collection_year,cp.collection_month):'—';
@@ -3054,6 +3087,16 @@ $('logoutButton').onclick=async()=>{
 };
 
 $('dashboardNav').onclick=()=>showView('dashboard');
+$('goToOpenMonthButton').onclick=async()=>{
+  const button=$('goToOpenMonthButton');
+  const y=Number(button.dataset.periodYear),m=Number(button.dataset.periodMonth);
+  if(!Number.isInteger(y)||!Number.isInteger(m))return;
+  $('year').value=String(y);
+  $('month').value=String(m);
+  showView('collection');
+  await loadMonth();
+  $('collectionSection').scrollIntoView({behavior:'smooth',block:'start'});
+};
 $('membersNav').onclick=async()=>{
   showView('members');
   if(!membersLoaded)await loadMembers();

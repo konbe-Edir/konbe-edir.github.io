@@ -2171,12 +2171,7 @@ async function loadMonth(){
     }
     period=r.data;
   }
-  if(period.status==='discarded'){
-    periodDiscardEligible=false;records=[];periodPayments=[];batchDirty=false;
-    $('editor').classList.add('hidden');
-    msg('collectionMessage','This monthly collection was discarded and cannot be reopened.');
-    return;
-  }
+  const discardedReady=period.status==='discarded';
   periodDiscardEligible=false;
   periodWasReopened=false;
   if(period.status==='open'&&!period.correction_locked){
@@ -2189,14 +2184,16 @@ async function loadMonth(){
     await loadPeriodRecords();
     await loadPeriodPayments();
     batchDirty=false;
-    $('collectionDateField').classList.toggle('hidden',period.status!=='draft');
-    $('collectionDate').value=period.collection_date?ethDateInput(period.collection_date):'';
-    $('collectionDate').disabled=period.status!=='draft';
+    const canOpenPeriod=period.status==='draft'||discardedReady;
+    $('collectionDateField').classList.toggle('hidden',!canOpenPeriod);
+    $('collectionDate').value=discardedReady?'':(period.collection_date?ethDateInput(period.collection_date):'');
+    $('collectionDate').disabled=!canOpenPeriod;
     const transactionOpen=period.status==='open'&&!period.correction_locked;
     const frozen=period.status==='open'&&period.correction_locked;
-    $('periodStatus').textContent=`${monthName(y,m)} — ${frozen?'OPEN · FROZEN FOR CORRECTION':period.status.toUpperCase()}${period.collection_date?' · Collection date: '+displayDate(period.collection_date):''}`;
+    const periodLabel=discardedReady?'DISCARDED — READY TO OPEN':frozen?'OPEN · FROZEN FOR CORRECTION':period.status.toUpperCase();
+    $('periodStatus').textContent=`${monthName(y,m)} — ${periodLabel}${!discardedReady&&period.collection_date?' · Collection date: '+displayDate(period.collection_date):''}`;
     $('periodStatus').className='muted '+(transactionOpen?'status-open':period.status==='closed'?'status-closed':'');
-    $('openPeriodButton').disabled=period.status!=='draft'||!parseEthDate($('collectionDate').value);
+    $('openPeriodButton').disabled=!canOpenPeriod||!parseEthDate($('collectionDate').value);
     $('closePeriodButton').disabled=!transactionOpen;
     $('reopenPeriodButton').disabled=period.status!=='closed';
     updateBatchControls();
@@ -2208,7 +2205,7 @@ async function loadMonth(){
     await loadReceiptLimits();
     renderCollection();
     $('editor').classList.remove('hidden');
-    msg('collectionMessage',transactionOpen?'Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.':frozen?'This month is temporarily frozen while an earlier month is being corrected.':period.status==='closed'?'Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.':'Draft period. Set the collection date and open it to prepare the batch.');
+    msg('collectionMessage',discardedReady?'This month was discarded. Enter a new collection date and open it to start a fresh collection process.':transactionOpen?'Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.':frozen?'This month is temporarily frozen while an earlier month is being corrected.':period.status==='closed'?'Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.':'Draft period. Set the collection date and open it to prepare the batch.');
   }catch(e){
     msg('collectionMessage','Could not load month: '+errText(e),'error');
   }
@@ -2635,13 +2632,18 @@ async function saveBatchDraft(){
 }
 
 async function openPeriod(){
-  if(!period||period.status!=='draft')return;
+  if(!period||!['draft','discarded'].includes(period.status))return;
+  const reopeningDiscarded=period.status==='discarded';
   let collectionDate=parseEthDate($('collectionDate').value);
   if(!collectionDate||collectionDate>localDateString()){
     await notify('Enter a valid collection date that is not in the future.','warning');
     return;
   }
-  let ok=await showModal('Open monthly collection',`Open ${monthName(period.collection_year,period.collection_month)} with collection date ${displayDate(collectionDate)}? This date will be fixed for the entire batch. You can save draft entries; obligations and official receipts will be created only when the batch is finalized.`,[
+  const openTitle=reopeningDiscarded?'Start a fresh collection month':'Open monthly collection';
+  const openDescription=reopeningDiscarded
+    ?`Start a fresh ${monthName(period.collection_year,period.collection_month)} collection with date ${displayDate(collectionDate)}? All entries and obligations from the discarded process were removed. Any old receipt records remain reversed for audit history. This will start with empty collection entries; new obligations and official receipts will be created only when this new batch is finalized.`
+    :`Open ${monthName(period.collection_year,period.collection_month)} with collection date ${displayDate(collectionDate)}? This date will be fixed for the entire batch. You can save draft entries; obligations and official receipts will be created only when the batch is finalized.`;
+  let ok=await showModal(openTitle,openDescription,[
     {label:'Cancel',kind:'secondary',value:false},
     {label:'Open month',value:true}
   ]);
@@ -3601,7 +3603,7 @@ $('memberInformationForm').onsubmit=saveMemberInformation;
 $('cancelMemberInformationButton').onclick=resetMemberInformationForm;
 $('loadButton').onclick=loadMonth;
 $('collectionDate').oninput=()=>{
-  if(period&&period.status==='draft')$('openPeriodButton').disabled=!parseEthDate($('collectionDate').value);
+  if(period&&['draft','discarded'].includes(period.status))$('openPeriodButton').disabled=!parseEthDate($('collectionDate').value);
 };
 $('openPeriodButton').onclick=openPeriod;
 $('closePeriodButton').onclick=finalizeBatch;
@@ -3801,6 +3803,15 @@ Object.assign(UI_TRANSLATIONS,{
   " collection process? This permanently deletes its saved draft entries (":" ወርሃዊ የመዋጮ ሂደት መሰረዝ ይፈልጋሉ? ይህ የተቀመጡ ጊዜያዊ ግቤቶችን (",
   " member rows) and any unsaved screen changes. The month will be marked Discarded, not Finalized. No obligations or official receipts will be created. This action cannot be undone.":" የአባላት ረድፎችን) እና ያልተቀመጡ የገጽ ለውጦችን በቋሚነት ይሰርዛል። ወሩ ከመጠናቀቁ ይልቅ ተሰርዟል ተብሎ ይመዘገባል። ምንም ግዴታ ወይም ይፋዊ ደረሰኝ አይፈጠርም። ይህ ተግባር መመለስ አይቻልም።",
   " was discarded completely. Its entries and obligations were removed; receipt records remain reversed in the Payment Register.":" ሙሉ በሙሉ ተሰርዟል። ግቤቶቹና ግዴታዎቹ ተወግደዋል፤ የደረሰኝ መዝገቦች በክፍያ መዝገብ ውስጥ እንደተሰረዙ ይቆያሉ።"
+});
+
+Object.assign(UI_TRANSLATIONS,{
+  "DISCARDED — READY TO OPEN":"ተሰርዟል — ለመክፈት ዝግጁ",
+  "This month was discarded. Enter a new collection date and open it to start a fresh collection process.":"ይህ ወር ተሰርዟል። አዲስ የመዋጮ ቀን ያስገቡና አዲስ የመዋጮ ሂደት ለመጀመር ወሩን ይክፈቱ።",
+  "Start a fresh collection month":"አዲስ የወር መዋጮ ሂደት ይጀምሩ",
+  "Start a fresh ":"አዲስ ",
+  " collection with date ":" የመዋጮ ሂደት በዚህ ቀን ይጀምሩ፦ ",
+  "? All entries and obligations from the discarded process were removed. Any old receipt records remain reversed for audit history. This will start with empty collection entries; new obligations and official receipts will be created only when this new batch is finalized.":"? ከተሰረዘው ሂደት የተመዘገቡ ግቤቶችና ግዴታዎች ተወግደዋል። የቀድሞ ደረሰኞች ለኦዲት በተሰረዘ ሁኔታ ይቆያሉ። አዲሱ ሂደት በባዶ የመዋጮ ግቤቶች ይጀምራል፤ አዲስ ግዴታዎችና ይፋዊ ደረሰኞች የሚፈጠሩት ይህ አዲስ ወር ሲጠናቀቅ ብቻ ነው።"
 });
 </script>
 </body>

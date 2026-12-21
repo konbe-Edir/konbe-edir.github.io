@@ -1125,7 +1125,7 @@ body{min-height:100vh}
   <form id="loginForm">
     <div class="field">
       <label>Email or phone number</label>
-      <input id="email" type="text" required autocomplete="username" inputmode="email" placeholder="Email or phone number">
+      <input id="email" type="text" required autocomplete="username" placeholder="Email or phone number">
     </div>
     <br>
     <div class="field">
@@ -3675,7 +3675,7 @@ $('createAppUserForm').onsubmit=async e=>{
   }});
   button.disabled=false;
   if(error||data?.error){
-    msg('createAppUserMessage',data?.error||error.message||'Could not create the account.','error');
+    msg('createAppUserMessage',data?.error||error?.message||'Could not create the account.','error');
     return;
   }
   $('newAppUserPassword').value='';

@@ -2627,7 +2627,11 @@ async function applyCollectionImport(){
  const prompt=invalid.length
   ?'There are '+invalid.length+' invalid row(s). Apply only the valid rows? Cash amounts for all members will be replaced; invalid and blank rows will be set to zero.'
   :'Apply this workbook to the current draft? Existing cash amounts for all members will be replaced by the workbook values.';
- if(!confirm(prompt))return;
+ const confirmed=await showModal('Confirm Excel import',prompt,[
+  {label:'Cancel',kind:'secondary',value:false},
+  {label:'Apply import',value:true}
+ ]);
+ if(!confirmed)return;
  const map=new Map(pendingCollectionImport.filter(x=>!x.errors.length).map(x=>[x.memberId,x]));
  document.querySelectorAll('#collectionRows tr').forEach(tr=>{
   const item=map.get(tr.dataset.id);

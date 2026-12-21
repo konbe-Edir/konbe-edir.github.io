@@ -3569,6 +3569,8 @@ $('membersNav').onclick=async()=>{
   if(!membersLoaded)await loadMembers();
 };
 $('collectionNav').onclick=async()=>{
+  $('collectionPeriodSelector').classList.remove('hidden');
+  $('changeCollectionMonthButton').classList.add('hidden');
   showView('collection');
   if(!membersLoaded)await loadMembers();
   const {data}=await db.from('collection_periods').select('collection_year,collection_month').eq('status','draft').order('collection_year',{ascending:true}).order('collection_month',{ascending:true}).limit(1).maybeSingle();

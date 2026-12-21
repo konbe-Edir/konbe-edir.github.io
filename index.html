@@ -2621,7 +2621,7 @@ async function previewCollectionImport(){
   renderCollectionImportPreview(parsed);
  }catch(error){pendingCollectionImport=null;$('collectionImportPreview').classList.add('hidden');notify('Could not read Excel file: '+(error.message||error),'error');}
 }
-function applyCollectionImport(){
+async function applyCollectionImport(){
  if(!pendingCollectionImport||!periodCanAcceptTransactions())return;
  const invalid=pendingCollectionImport.filter(x=>x.errors.length);
  const prompt=invalid.length

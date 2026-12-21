@@ -1089,7 +1089,61 @@ body{min-height:100vh}
  #dashboardSection .collection-period-overview{padding:8px}
 }
 </style>
-</head>
+<style id="konbe-monthly-collection-compact-layout-v1">
+#collectionSection{padding:16px 18px}
+#collectionSection .collection-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#collectionSection .collection-heading p{margin:3px 0 0;font-size:12px}
+#collectionSection .collection-rate{font-size:12px;color:#64766c;white-space:nowrap}
+#collectionSection .collection-period-picker{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:9px 11px;background:#f6f9f6;border:1px solid #e5ece6;border-radius:10px;margin:0 0 8px}
+#collectionSection .collection-period-picker .field{gap:3px}
+#collectionSection .collection-period-picker select{min-width:150px}
+#collectionSection .collection-period-picker input{width:105px}
+#collectionSection #collectionMessage{margin:5px 0 8px}
+#collectionSection .collection-status-line{display:flex;align-items:center;min-height:22px}
+#collectionSection #periodStatus{margin:3px 0;font-size:12px}
+#collectionSection .collection-quick-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:7px 0 9px}
+#collectionSection .collection-quick-stats .stat{padding:8px 11px;min-width:0}
+#collectionSection .collection-quick-stats .stat strong{font-size:17px;margin-top:2px;line-height:1.25}
+#collectionSection .collection-quick-stats .stat span{font-size:11px;line-height:1.25}
+#collectionSection details.collection-tools{margin:7px 0;border:1px solid #e1e9e2;border-radius:9px;background:#fafcf9}
+#collectionSection details.collection-tools>summary,#collectionSection details.collection-help>summary{cursor:pointer;list-style:none;padding:8px 11px;color:#36584a;font-size:12px;font-weight:700}
+#collectionSection details.collection-tools>summary::-webkit-details-marker,#collectionSection details.collection-help>summary::-webkit-details-marker{display:none}
+#collectionSection details.collection-tools>summary:after,#collectionSection details.collection-help>summary:after{content:"＋";float:right;color:#8a754a}
+#collectionSection details.collection-tools[open]>summary:after,#collectionSection details.collection-help[open]>summary:after{content:"−"}
+#collectionSection .collection-tools-content{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:9px 11px 11px;border-top:1px solid #e8eee8}
+#collectionSection .collection-tools-content .field{gap:3px}
+#collectionSection .collection-tools-content input[type=file]{max-width:230px}
+#collectionSection .collection-draft-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0 5px;padding:8px 10px;background:#f5f8f5;border:1px solid #e5ece6;border-radius:9px}
+#collectionSection .collection-draft-bar #saveBatchDraftButton{padding:8px 14px}
+#collectionSection .collection-draft-bar #batchDraftStatus{font-size:11px}
+#collectionSection details.collection-help{margin-left:auto}
+#collectionSection .collection-help-content{padding:0 10px 8px;max-width:850px}
+#collectionSection .collection-help-content .notice{margin:5px 0;padding:8px 10px;font-size:11px}
+#collectionSection .collection-help-content .monthly-group-note{margin:5px 0;font-size:11px}
+#collectionSection .collection-help-content .small{margin:4px 0}
+#collectionSection .monthly-collection-table-wrap{margin-top:8px!important}
+@media(max-width:760px){
+ #collectionSection{padding:12px}
+ #collectionSection .collection-heading{align-items:flex-start}
+ #collectionSection .collection-heading .page-title{font-size:19px}
+ #collectionSection .collection-rate{font-size:11px}
+ #collectionSection .collection-period-picker{gap:7px;padding:8px}
+ #collectionSection .collection-period-picker .field:first-child{flex:1;min-width:135px}
+ #collectionSection .collection-period-picker .field:nth-child(2){width:92px}
+ #collectionSection .collection-period-picker button{width:100%;padding:9px}
+ #collectionSection .collection-quick-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #collectionSection .collection-quick-stats .stat{padding:7px 9px}
+ #collectionSection .collection-tools-content{align-items:stretch}
+ #collectionSection .collection-tools-content>*{max-width:100%}
+ #collectionSection .collection-draft-bar{align-items:flex-start}
+ #collectionSection .collection-draft-bar #saveBatchDraftButton{width:auto}
+ #collectionSection details.collection-help{width:100%;margin-left:0}
+}
+@media(max-width:420px){
+ #collectionSection .collection-heading{display:block}
+ #collectionSection .collection-rate{display:block;margin-top:4px}
+}
+</style></head>
 <body>
 <header class="brand-header">
   <div class="brand-lockup">
@@ -1305,75 +1359,62 @@ body{min-height:100vh}
   </section>
 
   <section id="collectionSection" class="card hidden">
-    <div class="top">
-      <div>
-        <h2 class="page-title">Monthly Collection</h2>
-        <p class="muted">Prepare member assessments and cash entries, then finalize the batch.</p>
-      </div>
-      <b>Monthly contribution: ETB 200</b>
+    <div class="collection-heading">
+      <div><h2 class="page-title">Monthly Collection</h2><p class="muted">Prepare member assessments and cash entries, then finalize the batch.</p></div>
+      <b class="collection-rate">Monthly contribution: ETB 200</b>
     </div>
-
-    <div class="controls" style="margin:14px 0">
-      <div class="field">
-        <label>Month</label>
-        <select id="month"></select>
-      </div>
-      <div class="field">
-        <label>Ethiopian year</label>
-        <input id="year" type="number" min="2019" max="2100" style="width:115px">
-      </div>
+    <div class="collection-period-picker">
+      <div class="field"><label for="month">Month</label><select id="month"></select></div>
+      <div class="field"><label for="year">Ethiopian year</label><input id="year" type="number" min="2019" max="2100"></div>
       <button id="loadButton">Load month</button>
-      
     </div>
-
     <p id="collectionMessage"></p>
-
     <div id="editor" class="hidden">
-      <div class="top">
-        <p id="periodStatus" class="muted"></p>
-        <div class="controls">
+      <div class="collection-status-line"><p id="periodStatus" class="muted"></p></div>
+      <div class="collection-quick-stats">
+        <div class="stat"><span>Applicable members</span><strong id="applicableCount">0</strong></div>
+        <div class="stat"><span>Monthly obligations</span><strong id="monthlyTotal">ETB 0</strong></div>
+        <div class="stat"><span id="monthlyCashLabel">Monthly cash received</span><strong id="monthlyCashTotal">ETB 0</strong></div>
+        <div class="stat"><span id="totalCashLabel">Total cash received</span><strong id="cashTotal">ETB 0</strong></div>
+      </div>
+      <details class="collection-tools">
+        <summary>Month actions and collection date</summary>
+        <div class="collection-tools-content">
           <div id="collectionDateField" class="field hidden">
             <label>Collection date (Ethiopian) <span class="required">*</span></label>
             <div class="date-picker-wrap"><input id="collectionDate" type="text" placeholder="Choose Ethiopian date" readonly><button type="button" class="calendar-trigger" id="collectionDateCalendar" aria-label="Choose collection date">▦</button></div>
           </div>
-          <button id="openPeriodButton" class="success-btn">Open month</button>
-          <button id="closePeriodButton" class="success-btn">Finalize &amp; close month</button>
-          <button id="discardOpenMonthButton" class="secondary hidden" type="button" style="border-color:#b4533c;color:#9b3528">Discard open month</button>
-          <button id="reopenPeriodButton" class="secondary">Reopen month</button>
+          <div class="controls">
+            <button id="openPeriodButton" class="success-btn">Open month</button>
+            <button id="closePeriodButton" class="success-btn">Finalize &amp; close month</button>
+            <button id="discardOpenMonthButton" class="secondary hidden" type="button" style="border-color:#b4533c;color:#9b3528">Discard open month</button>
+            <button id="reopenPeriodButton" class="secondary">Reopen month</button>
+          </div>
         </div>
-      </div>
-
-      <div class="stats">
-        <div class="stat">Applicable members<strong id="applicableCount">0</strong></div>
-        <div class="stat">Monthly obligations<strong id="monthlyTotal">ETB 0</strong></div>
-        <div class="stat"><span id="monthlyCashLabel">Monthly cash received</span><strong id="monthlyCashTotal">ETB 0</strong></div>
-        <div class="stat"><span id="totalCashLabel">Total cash received</span><strong id="cashTotal">ETB 0</strong></div>
-      </div>
-
-      <p class="notice">Monthly dues show previous outstanding arrears separately from the selected month's due. Each paying member receives one official receipt when the batch is finalized. Monthly contributions must be full ETB 200 units and are allocated to the oldest unpaid months first. Record assessed penalty, registration and other dues where applicable.</p>
-
-      <div class="controls" style="margin:12px 0">
-        <div class="controls" style="margin:12px 0;align-items:end">
-        <button type="button" id="downloadCollectionTemplateButton" class="secondary">Download Excel Template</button>
-        <div class="field"><label for="collectionExcelFile">Import Excel collection</label><input id="collectionExcelFile" type="file" accept=".xlsx,.xls" disabled></div>
-        <button type="button" id="previewCollectionImportButton" class="secondary" disabled>Preview Excel</button>
-        <span class="muted small" id="collectionImportStatus">Open the month before importing.</span>
-      </div>
+      </details>
+      <details class="collection-tools">
+        <summary>Excel import and template</summary>
+        <div class="collection-tools-content">
+          <button type="button" id="downloadCollectionTemplateButton" class="secondary">Download Excel Template</button>
+          <div class="field"><label for="collectionExcelFile">Import Excel collection</label><input id="collectionExcelFile" type="file" accept=".xlsx,.xls" disabled></div>
+          <button type="button" id="previewCollectionImportButton" class="secondary" disabled>Preview Excel</button>
+          <span class="muted small" id="collectionImportStatus">Open the month before importing.</span>
+        </div>
+      </details>
       <div id="collectionImportPreview" class="card panel hidden" style="margin:12px 0">
         <div class="top"><div><h3 style="margin:0">Excel Import Preview</h3><p class="muted small" id="collectionImportSummary"></p></div><div class="controls"><button type="button" id="applyCollectionImportButton" class="success-btn" disabled>Apply valid rows</button><button type="button" id="cancelCollectionImportButton" class="secondary">Cancel</button></div></div>
         <p class="notice small">Applying the file replaces cash amounts for all members in the current on-screen draft with the values in this workbook. Existing assessment entries are retained. Nothing is saved to the database until you select Save draft.</p>
         <div class="table-wrap"><table style="min-width:950px"><thead><tr><th>Member ID</th><th>Member Name</th><th>Monthly</th><th>Penalty</th><th>Registration</th><th>Other</th><th>Total</th><th>Validation</th></tr></thead><tbody id="collectionImportPreviewRows"></tbody></table></div>
       </div>
-      <button id="saveBatchDraftButton" class="secondary" disabled>Save draft</button>
+      <div class="collection-draft-bar">
+        <button id="saveBatchDraftButton" class="secondary" disabled>Save draft</button>
         <span id="batchDraftStatus" class="muted small">Save your entries before finalizing.</span>
+        <details class="collection-help"><summary>Collection rules and color guide</summary><div class="collection-help-content">
+          <p class="notice">Monthly dues show previous outstanding arrears separately from the selected month's due. Each paying member receives one official receipt when the batch is finalized. Monthly contributions must be full ETB 200 units and are allocated to the oldest unpaid months first. Record assessed penalty, registration and other dues where applicable.</p>
+          <p class="monthly-group-note"><b style="color:#245b99">Blue:</b> Dues &nbsp; <b style="color:#9a6500">Amber:</b> Assessment &nbsp; <b style="color:#168044">Green:</b> Cash received.</p>
+          <p class="small muted">Receipt number format: KAE-YYYYMMDD-001. Daily sequence starts at 001.</p>
+        </div></details>
       </div>
-
-      <p class="monthly-group-note">
-        <b style="color:#245b99">Blue:</b> Dues &nbsp;
-        <b style="color:#9a6500">Amber:</b> Assessment &nbsp;
-        <b style="color:#168044">Green:</b> Cash received.
-      </p>
-
       <div class="table-wrap monthly-collection-table-wrap" style="margin-top:12px">
         <table style="min-width:2250px">
           <thead>

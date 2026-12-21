@@ -117,6 +117,11 @@ input[type=number]{width:105px}
 /* Clear, non-blocking feedback after user actions */
 #actionFeedbackToast{position:fixed;right:20px;bottom:20px;z-index:200000;max-width:min(440px,calc(100vw - 32px));padding:14px 18px;border-radius:12px;background:#173b36;color:#fff;box-shadow:0 12px 34px #102e2740;font-size:14px;font-weight:650;line-height:1.45;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s,transform .18s}
 #actionFeedbackToast.is-visible{opacity:1;transform:translateY(0)}
+#actionFeedbackToast:before{display:inline-grid;place-items:center;width:21px;height:21px;margin-right:10px;border-radius:50%;background:#ffffff24;font-size:14px;font-weight:800;vertical-align:middle}
+#actionFeedbackToast[data-kind="success"]:before{content:"✓"}
+#actionFeedbackToast[data-kind="error"]:before{content:"×"}
+#actionFeedbackToast[data-kind="warning"]:before{content:"!"}
+#actionFeedbackToast[data-kind="info"]:before{content:"i"}
 #actionFeedbackToast[data-kind="error"]{background:#9f3029;border-left:5px solid #f4b6a9}
 #actionFeedbackToast[data-kind="warning"]{background:#76551b;border-left:5px solid #f0d18c}
 #actionFeedbackToast[data-kind="success"]{background:#176044;border-left:5px solid #a6dfbd}
@@ -1608,7 +1613,7 @@ body{min-height:100vh}
 </main>
 
 <div id="modalBackdrop" class="modal-backdrop hidden">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
     <h3 id="modalTitle">Notice</h3>
     <div id="modalText"></div>
     <div class="modal-actions" id="modalActions"></div>
@@ -2058,7 +2063,7 @@ function printMemberStatement(){
 async function loadMemberInformation(){
  if(!selectedProfileMember)return;$('memberProfileMessage').textContent=translateAppText('Loading member information...');
  const {data,error}=await db.from('member_information_log').select('id,information_date,title,information,created_at,updated_at').eq('member_id',selectedProfileMember.id).order('information_date',{ascending:false}).order('created_at',{ascending:false});
- if(error){$('memberProfileMessage').textContent=translateAppText('Could not load member information: '+error.message);return;}
+ if(error){msg('memberProfileMessage','Could not load member information: '+error.message,'error');return;}
  const host=$('memberInformationEntries');host.replaceChildren();const rows=data||[];$('memberInformationCount').textContent=rows.length+' '+(rows.length===1?'entry':'entries');
  if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No additional information has been recorded for this member.';host.appendChild(empty);}
  rows.forEach(entry=>{const card=document.createElement('article');card.className='information-entry';const head=document.createElement('div');head.className='information-entry-head';const subject=document.createElement('div');const title=document.createElement('h4');title.textContent=entry.title;const date=document.createElement('div');date.className='muted small';date.textContent=displayDate(entry.information_date);subject.append(title,date);const actions=document.createElement('div');actions.className='controls';const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>editMemberInformation(entry);const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>deleteMemberInformation(entry);actions.append(edit,del);head.append(subject,actions);const body=document.createElement('p');body.textContent=entry.information;card.append(head,body);host.appendChild(card);});
@@ -2885,7 +2890,7 @@ async function loadPayments(){
   }
   paymentData=paymentData.map(p=>({...p,collection_month_label:periodLabels.get(p.collection_period_id)||'—'}));
   renderPayments();
-  msg('paymentsListMessage',paymentData.length+' receipt(s) loaded.');
+  msg('paymentsListMessage',paymentData.length+' receipt(s) loaded.','info');
 }
 
 function renderPayments(){
@@ -3200,7 +3205,7 @@ async function loadCommitteeReviews(){
     return byCode||String(b.review_date).localeCompare(String(a.review_date));
   });
   renderCommittee();
-  msg('committeeMessage',reviewData.length+' review record(s) loaded.');
+  msg('committeeMessage',reviewData.length+' review record(s) loaded.','info');
 }
 
 function renderCommittee(){
@@ -3404,7 +3409,7 @@ async function loadAuditTrail(){
     [...new Set(auditData.map(x=>x.table_name).filter(Boolean))].sort().forEach(x=>filter.add(new Option(auditRecordTypeLabel(x),x)));
     if([...filter.options].some(x=>x.value===previous))filter.value=previous;
     renderAuditTrail();
-    msg('auditMessage',auditData.length?'Audit records loaded.':'No audit records are available.','');
+    msg('auditMessage',auditData.length?'Audit records loaded.':'No audit records are available.','info');
   }catch(e){auditData=[];renderAuditTrail();msg('auditMessage','Unable to load audit records: '+errText(e),'error');}
   finally{b.disabled=false;}
 }

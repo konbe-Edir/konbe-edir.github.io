@@ -1322,10 +1322,6 @@ body{min-height:100vh}
         <label>Ethiopian year</label>
         <input id="year" type="number" min="2019" max="2100" style="width:115px">
       </div>
-      <div id="collectionDateField" class="field hidden">
-        <label>Collection date (Ethiopian) <span class="required">*</span></label>
-        <div class="date-picker-wrap"><input id="collectionDate" type="text" placeholder="Choose Ethiopian date" readonly><button type="button" class="calendar-trigger" id="collectionDateCalendar" aria-label="Choose collection date">▦</button></div>
-      </div>
       <button id="loadButton">Load month</button>
       
     </div>
@@ -1336,6 +1332,10 @@ body{min-height:100vh}
       <div class="top">
         <p id="periodStatus" class="muted"></p>
         <div class="controls">
+          <div id="collectionDateField" class="field hidden">
+            <label>Collection date (Ethiopian) <span class="required">*</span></label>
+            <div class="date-picker-wrap"><input id="collectionDate" type="text" placeholder="Choose Ethiopian date" readonly><button type="button" class="calendar-trigger" id="collectionDateCalendar" aria-label="Choose collection date">▦</button></div>
+          </div>
           <button id="openPeriodButton" class="success-btn">Open month</button>
           <button id="closePeriodButton" class="success-btn">Finalize &amp; close month</button>
           <button id="discardOpenMonthButton" class="secondary hidden" type="button" style="border-color:#b4533c;color:#9b3528">Discard open month</button>

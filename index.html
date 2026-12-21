@@ -1056,6 +1056,28 @@ body{min-height:100vh}
 #app #auditSection.hidden{display:none!important}
 </style>
 
+
+<style id="konbe-compact-dashboard-sections-v1">
+/* Compact the Dashboard overview and open-month reminder without hiding content. */
+#dashboardSection .dashboard-welcome{min-height:148px;padding:18px clamp(18px,3vw,34px)}
+#dashboardSection .dashboard-welcome h1{font-size:27px;margin:3px 0}
+#dashboardSection .welcome-emblem{width:170px;height:132px}
+#dashboardSection .open-month-reminder{padding:12px 17px;gap:14px;margin-bottom:12px;border-left-width:7px}
+#dashboardSection .open-month-reminder-copy{gap:3px}
+#dashboardSection .open-month-reminder-copy strong{font-size:14px;letter-spacing:.25px}
+#dashboardSection .open-month-reminder-copy strong:before{width:23px;height:23px;flex-basis:23px;font-size:16px}
+#dashboardSection .open-month-reminder-copy span{font-size:12px}
+#dashboardSection .open-month-reminder button{padding:9px 13px;font-size:11px}
+@media(max-width:700px){
+ #dashboardSection .dashboard-welcome{min-height:122px;padding:14px 16px}
+ #dashboardSection .dashboard-welcome h1{font-size:22px}
+ #dashboardSection .welcome-emblem{width:108px;height:88px}
+ #dashboardSection .open-month-reminder{padding:11px 12px;gap:9px}
+ #dashboardSection .open-month-reminder-copy strong{font-size:12px}
+ #dashboardSection .open-month-reminder-copy span{font-size:11px}
+ #dashboardSection .open-month-reminder button{padding:9px 10px}
+}
+</style>
 </head>
 <body>
 <header class="brand-header">
@@ -3327,6 +3349,22 @@ Object.assign(UI_TRANSLATIONS,{
  "Cancel":"ሰርዝ",
  "Preserve cash entries":"የተመዘገቡ የገንዘብ መጠኖችን አቆይ",
  "Clear cash entries":"የገንዘብ መጠኖችን አጽዳ"
+});
+Object.assign(UI_TRANSLATIONS,{
+ "Action required — monthly collection is open":"አስፈላጊ ማሳሰቢያ — ወርሃዊ መዋጮው ክፍት ነው",
+ "An unfinished collection month needs your attention.":"ያልተጠናቀቀው የመዋጮ ወር ትኩረትዎን ይፈልጋል።",
+ "RESUME COLLECTION":"መዋጮውን ቀጥል",
+ "Edir Overview":"የእድሩ አጠቃላይ እይታ",
+ "CONTRIBUTION PERIOD":"የመዋጮ ወቅት",
+ "Contribution Period":"የመዋጮ ወቅት",
+ "Ethiopian calendar":"የኢትዮጵያ የዘመን አቆጣጠር",
+ "Start Month":"የመጀመሪያ ወር",
+ "Last Closed Month":"በመጨረሻ የተዘጋ ወር",
+ "Open Month":"ክፍት ወር",
+ "Action required":"አስፈላጊ ማሳሰቢያ",
+ "Processing…":"በሂደት ላይ…",
+ "Draft saved. No official receipts were issued and arrears have not changed.":"ጊዜያዊ መዝገቡ ተቀምጧል። ይፋዊ ደረሰኝ አልተሰጠም፤ ውዝፍ ክፍያም አልተቀየረም።",
+ "Monthly batch opened. No obligations or official receipts have been created yet.":"ወርሃዊ የመዋጮ ሂደቱ ተከፍቷል። እስካሁን ምንም ግዴታ ወይም ይፋዊ ደረሰኝ አልተፈጠረም።"
 });
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';

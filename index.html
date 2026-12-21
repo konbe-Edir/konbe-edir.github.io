@@ -1314,7 +1314,7 @@ body{min-height:100vh}
       <b>Monthly contribution: ETB 200</b>
     </div>
 
-    <div class="controls" style="margin:14px 0">
+    <div id="collectionPeriodSelector" class="controls" style="margin:14px 0">
       <div class="field">
         <label>Month</label>
         <select id="month"></select>
@@ -1324,7 +1324,6 @@ body{min-height:100vh}
         <input id="year" type="number" min="2019" max="2100" style="width:115px">
       </div>
       <button id="loadButton">Load month</button>
-      
     </div>
 
     <p id="collectionMessage"></p>
@@ -1333,6 +1332,7 @@ body{min-height:100vh}
       <div class="top">
         <p id="periodStatus" class="muted"></p>
         <div class="controls">
+          <button id="changeCollectionMonthButton" class="secondary hidden" type="button">Change month</button>
           <div id="collectionDateField" class="field hidden">
             <label>Collection date (Ethiopian) <span class="required">*</span></label>
             <div class="date-picker-wrap"><input id="collectionDate" type="text" placeholder="Choose Ethiopian date" readonly><button type="button" class="calendar-trigger" id="collectionDateCalendar" aria-label="Choose collection date">▦</button></div>
@@ -2190,6 +2190,8 @@ async function loadMonth(){
     $('collectionDate').value=discardedReady?'':(period.collection_date?ethDateInput(period.collection_date):'');
     $('collectionDate').disabled=!canOpenPeriod;
     const transactionOpen=period.status==='open'&&!period.correction_locked;
+    $('collectionPeriodSelector').classList.toggle('hidden',transactionOpen);
+    $('changeCollectionMonthButton').classList.toggle('hidden',!transactionOpen);
     const frozen=period.status==='open'&&period.correction_locked;
     const periodLabel=discardedReady?'DISCARDED — READY TO OPEN':frozen?'OPEN · FROZEN FOR CORRECTION':period.status.toUpperCase();
     $('periodStatus').textContent=`${monthName(y,m)} — ${periodLabel}${!discardedReady&&period.collection_date?' · Collection date: '+displayDate(period.collection_date):''}`;
@@ -3567,6 +3569,8 @@ $('membersNav').onclick=async()=>{
   if(!membersLoaded)await loadMembers();
 };
 $('collectionNav').onclick=async()=>{
+  $('collectionPeriodSelector').classList.remove('hidden');
+  $('changeCollectionMonthButton').classList.add('hidden');
   showView('collection');
   if(!membersLoaded)await loadMembers();
   const {data}=await db.from('collection_periods').select('collection_year,collection_month').eq('status','draft').order('collection_year',{ascending:true}).order('collection_month',{ascending:true}).limit(1).maybeSingle();
@@ -3617,6 +3621,12 @@ $('printMemberStatementButton').onclick=printMemberStatement;
 $('memberInformationForm').onsubmit=saveMemberInformation;
 $('cancelMemberInformationButton').onclick=resetMemberInformationForm;
 $('loadButton').onclick=loadMonth;
+$('changeCollectionMonthButton').onclick=()=>{
+  $('editor').classList.add('hidden');
+  $('collectionPeriodSelector').classList.remove('hidden');
+  $('collectionMessage').textContent='Select another Ethiopian month and year, then load it.';
+  $('month').focus();
+};
 $('collectionDate').oninput=()=>{
   if(period&&['draft','discarded'].includes(period.status))$('openPeriodButton').disabled=!parseEthDate($('collectionDate').value);
 };
@@ -3801,6 +3811,8 @@ document.addEventListener('click',event=>{
 
 
 Object.assign(UI_TRANSLATIONS,{
+  "Change month":"ሌላ ወር ይምረጡ",
+  "Select another Ethiopian month and year, then load it.":"ሌላ የኢትዮጵያ ወርና ዓመት መርጠው ወሩን ይጫኑ።",
   "Discard open month":"ወሩን ይሰርዙ",
   "Discard month":"ወሩን ይሰርዙ",
   "Discard monthly collection?":"ወርሃዊ መዋጮውን ይሰርዙ?",

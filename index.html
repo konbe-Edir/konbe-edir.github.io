@@ -2202,7 +2202,11 @@ async function loadMonth(){
     $('downloadCollectionTemplateButton').disabled=!membersLoaded;
     $('collectionImportStatus').textContent=transactionOpen?'Download the template or preview an Excel file for this open month.':'Open the month before importing.';
     cancelCollectionImport();
-    await loadReceiptLimits();
+    // A discarded period is only a staging screen for a fresh opening. The
+    // receipt-limits RPC intentionally rejects discarded periods, so do not
+    // request per-member limits until the period has actually been opened.
+    if(discardedReady){receiptLimits.clear();}
+    else{await loadReceiptLimits();}
     renderCollection();
     $('editor').classList.remove('hidden');
     msg('collectionMessage',discardedReady?'This month was discarded. Enter a new collection date and open it to start a fresh collection process.':transactionOpen?'Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.':frozen?'This month is temporarily frozen while an earlier month is being corrected.':period.status==='closed'?'Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.':'Draft period. Set the collection date and open it to prepare the batch.');

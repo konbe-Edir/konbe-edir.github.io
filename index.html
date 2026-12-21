@@ -3371,12 +3371,32 @@ Object.assign(UI_TRANSLATIONS,{
  "Hide menu":"ምናሌውን ደብቅ",
  "Show menu":"ምናሌውን አሳይ"
 });
+Object.assign(UI_TRANSLATIONS,{
+ " is open but temporarily frozen for correction.":" ክፍት ቢሆንም ለእርማት ለጊዜው ታግዷል።",
+ " is open and awaiting completion.":" ክፍት ሲሆን መጠናቀቁን ይጠብቃል።",
+ "OPEN · FROZEN FOR CORRECTION":"ክፍት · ለእርማት ታግዷል",
+ "OPEN":"ክፍት",
+ "CLOSED":"ተዘግቷል",
+ "DRAFT":"ጊዜያዊ መዝገብ",
+ "Collection date: ":"የመዋጮ ቀን፦ ",
+ "Hide navigation":"ምናሌውን ደብቅ",
+ "Show navigation":"ምናሌውን አሳይ"
+});
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
 function translateUiValue(value){
  const trimmed=value.trim();
  if(!trimmed)return value;
- const translated=uiLanguage==='am'?(UI_TRANSLATIONS[trimmed]||trimmed):(UI_REVERSE_TRANSLATIONS[trimmed]||trimmed);
+ let translated=trimmed;
+ if(uiLanguage==='am'){
+  translated=translateAppText(trimmed);
+ }else{
+  translated=UI_REVERSE_TRANSLATIONS[trimmed]||trimmed;
+  if(translated===trimmed){
+   const entries=Object.entries(UI_REVERSE_TRANSLATIONS).filter(([am,en])=>am.length>0&&am!==en).sort((a,b)=>b[0].length-a[0].length);
+   for(const [am,en] of entries)if(translated.includes(am))translated=translated.split(am).join(en);
+  }
+ }
  if(translated===trimmed)return value;
  const leading=value.match(/^\\s*/)?.[0]||'',trailing=value.match(/\\s*$/)?.[0]||'';
  return leading+translated+trailing;
@@ -3386,7 +3406,7 @@ function applyUiLanguage(){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  let node;
  while(node=walker.nextNode()){const next=translateUiValue(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;}
- document.querySelectorAll('input[placeholder],button[title],input[aria-label],select[aria-label]').forEach(el=>{
+ document.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(el=>{
   for(const attr of ['placeholder','title','aria-label'])if(el.hasAttribute(attr)){const v=el.getAttribute(attr),n=translateUiValue(v);if(n!==v)el.setAttribute(attr,n);}
  });
  const toggle=document.getElementById('languageToggle');
@@ -3402,7 +3422,7 @@ new MutationObserver(()=>{
  if(uiTranslationQueued)return;
  uiTranslationQueued=true;
  requestAnimationFrame(()=>{uiTranslationQueued=false;if(uiLanguage==='am')applyUiLanguage();});
-}).observe(document.body,{subtree:true,childList:true,characterData:true});
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
 
 async function openApp(session){
   currentUserId=session.user.id;

@@ -1112,6 +1112,7 @@ body{min-height:100vh}
   <div class="brand-tag">EDIR MANAGEMENT</div>
   <span id="userEmail" hidden aria-hidden="true"></span>
   <div class="brand-account-controls" aria-label="Account controls">
+    <button id="accountAdminButton" type="button" class="secondary hidden">User accounts</button>
     <div class="language-control"><label for="languageToggle">Language</label><select id="languageToggle" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select></div>
     <button id="logoutButton" class="welcome-signout" type="button">Sign out</button>
   </div>
@@ -1123,8 +1124,8 @@ body{min-height:100vh}
   <p class="muted">Use your authorized Edir account.</p>
   <form id="loginForm">
     <div class="field">
-      <label>Email address</label>
-      <input id="email" type="email" required autocomplete="username">
+      <label>Email or phone number</label>
+      <input id="email" type="text" required autocomplete="username" placeholder="Email or phone number">
     </div>
     <br>
     <div class="field">
@@ -1153,6 +1154,19 @@ body{min-height:100vh}
     <button id="auditNav" class="secondary" data-nav-icon="☷" title="Audit Trail" aria-label="Audit Trail"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span class="nav-label">Audit Trail</span></button>
     </div>
   </nav>
+
+  <section id="accountAdminPanel" class="card hidden" aria-labelledby="accountAdminHeading">
+    <div class="top"><h2 id="accountAdminHeading">Create application user</h2><button id="closeAccountAdminButton" type="button" class="secondary">Close</button></div>
+    <p class="muted">Create a phone-and-password account with application access only. No SMS will be sent. The SuperAdmin confirms this number belongs to the intended user.</p>
+    <form id="createAppUserForm" class="controls">
+      <div class="field"><label for="newAppUserName">Display name</label><input id="newAppUserName" type="text" maxlength="80" value="Asnake" required></div>
+      <div class="field"><label for="newAppUserPhone">Phone number</label><input id="newAppUserPhone" type="tel" value="+251912039892" required autocomplete="tel"></div>
+      <div class="field"><label for="newAppUserPassword">Temporary password (at least 12 characters)</label><input id="newAppUserPassword" type="password" minlength="12" required autocomplete="new-password"></div>
+      <label class="field" style="display:flex;align-items:center;gap:8px"><input id="confirmPhoneOwnership" type="checkbox" required> I confirm this phone number belongs to the intended user.</label>
+      <button id="createAppUserButton" type="submit">Create user</button>
+    </form>
+    <p id="createAppUserMessage" class="muted" role="status" aria-live="polite"></p>
+  </section>
 
   <section id="dashboardSection" class="dashboard-page">
   <div id="openMonthReminder" class="open-month-reminder hidden" role="alert" aria-live="assertive">
@@ -1626,7 +1640,7 @@ SUPABASE_KEY='sb_publishable_pfOfWQyDEgNTXZzEV0YJ_A_BSX0TFqI',
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),
 $=id=>document.getElementById(id);
 
-let members=[],membersLoaded=false,period=null,periodDiscardEligible=false,periodWasReopened=false,records=[],paymentData=[],arrearsData=[],reviewData=[],receiptLimits=new Map(),periodPayments=[],paymentFilterInitialized=false,batchDirty=false,auditData=[],currentUserId='';
+let members=[],membersLoaded=false,period=null,periodDiscardEligible=false,periodWasReopened=false,records=[],paymentData=[],arrearsData=[],reviewData=[],receiptLimits=new Map(),periodPayments=[],paymentFilterInitialized=false,batchDirty=false,auditData=[],currentUserId='',isSuperAdmin=false;
 
 const msg=(id,s,c='')=>{
   if(c==='error'||c==='success'||c==='warning'||c==='info'){
@@ -3558,6 +3572,18 @@ Object.assign(UI_TRANSLATIONS,{
   "? All entries and obligations from the discarded process were removed. Any old receipt records remain reversed for audit history. This will start with empty collection entries; new obligations and official receipts will be created only when this new batch is finalized.":"? ከተሰረዘው ሂደት የተመዘገቡ ግቤቶችና ግዴታዎች ተወግደዋል። የቀድሞ ደረሰኞች ለኦዲት በተሰረዘ ሁኔታ ይቆያሉ። አዲሱ ሂደት በባዶ የመዋጮ ግቤቶች ይጀምራል፤ አዲስ ግዴታዎችና ይፋዊ ደረሰኞች የሚፈጠሩት ይህ አዲስ ወር ሲጠናቀቅ ብቻ ነው።",
   "A later Ethiopian month has already been finalized. Reopen or discard that later month before opening this month.":"ከዚህ በኋላ ያለ የኢትዮጵያ ወር ተጠናቋል። ይህን ወር ከመክፈትዎ በፊት ቀጣዩን ወር እንደገና ይክፈቱ ወይም ይሰርዙ።"
 });
+Object.assign(UI_TRANSLATIONS,{
+ "Email or phone number":"ኢሜይል ወይም ስልክ ቁጥር",
+ "User accounts":"የተጠቃሚ መለያዎች",
+ "Create application user":"የመተግበሪያ ተጠቃሚ ይፍጠሩ",
+ "Display name":"የሚታይ ስም",
+ "Temporary password (at least 12 characters)":"ጊዜያዊ የይለፍ ቃል (ቢያንስ 12 ቁምፊ)",
+ "Phone number":"ስልክ ቁጥር",
+ "I confirm this phone number belongs to the intended user.":"ይህ የስልክ ቁጥር ለታለመው ተጠቃሚ መሆኑን አረጋግጣለሁ።",
+ "Create user":"ተጠቃሚ ይፍጠሩ",
+ "Close":"ዝጋ",
+ "No SMS will be sent. The SuperAdmin confirms this number belongs to the intended user.":"SMS አይላክም። ሱፐር አድሚኑ ይህ ቁጥር ለታለመው ተጠቃሚ መሆኑን ያረጋግጣል።"
+});
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
 function translateUiValue(value){
@@ -3602,9 +3628,13 @@ new MutationObserver(()=>{
 
 async function openApp(session){
   currentUserId=session.user.id;
+  const {data:adminFlag,error:roleError}=await db.rpc('is_super_admin');
+  isSuperAdmin=!roleError&&adminFlag===true;
+  $('accountAdminButton').classList.toggle('hidden',!isSuperAdmin);
+  $('accountAdminPanel').classList.add('hidden');
   $('loginCard').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('userEmail').textContent=session.user.email||'Signed-in account';
+  $('userEmail').textContent=session.user.user_metadata?.display_name||session.user.email||session.user.phone||'Signed-in account';
   showView('dashboard');
   await loadDashboardCounts();
 }
@@ -3613,7 +3643,10 @@ $('loginForm').onsubmit=async e=>{
   e.preventDefault();
   $('loginButton').disabled=true;
   msg('loginMessage','Signing in...');
-  let {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  let identifier=$('email').value.trim();
+  if(/^0[79]\d{8}$/.test(identifier))identifier='+251'+identifier.slice(1);
+  const credentials=identifier.includes('@')?{email:identifier,password:$('password').value}:{phone:identifier,password:$('password').value};
+  let {data,error}=await db.auth.signInWithPassword(credentials);
   $('loginButton').disabled=false;
   if(error){
     msg('loginMessage',error.message,'error');
@@ -3624,11 +3657,40 @@ $('loginForm').onsubmit=async e=>{
 
 $('languageToggle').onchange=e=>setUiLanguage(e.target.value);
 
+$('accountAdminButton').onclick=()=>{$('accountAdminPanel').classList.toggle('hidden');};
+$('closeAccountAdminButton').onclick=()=>{$('accountAdminPanel').classList.add('hidden');};
+$('createAppUserForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!isSuperAdmin){msg('createAppUserMessage','Only the SuperAdmin can create application users.','error');return;}
+  const button=$('createAppUserButton');
+  button.disabled=true;
+  msg('createAppUserMessage','Creating account…');
+  let phone=$('newAppUserPhone').value.trim();
+  if(/^0[79]\d{8}$/.test(phone))phone='+251'+phone.slice(1);
+  const {data,error}=await db.functions.invoke('create-ed-app-user',{body:{
+    display_name:$('newAppUserName').value.trim(),
+    phone,
+    password:$('newAppUserPassword').value,
+    confirm_phone_ownership:$('confirmPhoneOwnership').checked
+  }});
+  button.disabled=false;
+  if(error||data?.error){
+    msg('createAppUserMessage',data?.error||error?.message||'Could not create the account.','error');
+    return;
+  }
+  $('newAppUserPassword').value='';
+  $('confirmPhoneOwnership').checked=false;
+  msg('createAppUserMessage','Account created. Share the temporary password securely with the user.','success');
+};
+
 $('logoutButton').onclick=async()=>{
   await db.auth.signOut();
   $('app').classList.add('hidden');
   $('loginCard').classList.remove('hidden');
   $('password').value='';
+  $('accountAdminPanel').classList.add('hidden');
+  $('accountAdminButton').classList.add('hidden');
+  isSuperAdmin=false;
   membersLoaded=false;
 };
 

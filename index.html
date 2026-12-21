@@ -111,6 +111,20 @@ input[type=number]{width:105px}
 .modal-backdrop{position:fixed;inset:0;background:#0b1b2bb8;display:flex;align-items:center;justify-content:center;padding:18px;z-index:100000}
 .modal{background:white;border-radius:12px;padding:22px;max-width:460px;width:100%;box-shadow:0 12px 45px #0004}
 .modal h3{margin-top:0}
+
+/* Clear, non-blocking feedback after user actions */
+#actionFeedbackToast{position:fixed;right:20px;bottom:20px;z-index:200000;max-width:min(440px,calc(100vw - 32px));padding:14px 18px;border-radius:12px;background:#173b36;color:#fff;box-shadow:0 12px 34px #102e2740;font-size:14px;font-weight:650;line-height:1.45;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s,transform .18s}
+#actionFeedbackToast.is-visible{opacity:1;transform:translateY(0)}
+#actionFeedbackToast[data-kind="error"]{background:#9f3029;border-left:5px solid #f4b6a9}
+#actionFeedbackToast[data-kind="warning"]{background:#76551b;border-left:5px solid #f0d18c}
+#actionFeedbackToast[data-kind="success"]{background:#176044;border-left:5px solid #a6dfbd}
+#actionFeedbackToast[data-kind="info"]{background:#244d70;border-left:5px solid #b8d7f0}
+button.action-processing{opacity:.82;cursor:wait;transform:none!important}
+button.action-processing:before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:actionFeedbackSpin .7s linear infinite}
+@keyframes actionFeedbackSpin{to{transform:rotate(360deg)}}
+@media(max-width:600px){#actionFeedbackToast{right:12px;bottom:12px;left:12px;max-width:none;text-align:center}}
+@media(prefers-reduced-motion:reduce){#actionFeedbackToast{transition:none}button.action-processing:before{animation:none}}
+
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .status-open{color:#168044;font-weight:bold}
 .status-closed{color:#64748b;font-weight:bold}
@@ -1720,8 +1734,29 @@ function showModal(title,text,buttons=[{label:'OK',kind:'primary'}]){
   });
 }
 
+let actionFeedbackTimer=null,actionButtonTimer=null,activeActionButton=null;
+function restoreActionButton(){
+  if(actionButtonTimer){clearTimeout(actionButtonTimer);actionButtonTimer=null;}
+  if(activeActionButton){
+    activeActionButton.innerHTML=activeActionButton.dataset.feedbackOriginalHtml||activeActionButton.innerHTML;
+    activeActionButton.classList.remove('action-processing');
+    activeActionButton.removeAttribute('aria-busy');
+    delete activeActionButton.dataset.feedbackOriginalHtml;
+    activeActionButton=null;
+  }
+}
 function notify(text,kind='success'){
-  showModal(kind==='error'?'Error':kind==='warning'?'Please note':kind==='info'?'Information':'Completed',text);
+  restoreActionButton();
+  let toast=document.getElementById('actionFeedbackToast');
+  if(!toast){
+    toast=document.createElement('div');toast.id='actionFeedbackToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
+    document.body.appendChild(toast);
+  }
+  toast.dataset.kind=['success','error','warning','info'].includes(kind)?kind:'success';
+  toast.textContent=translateAppText(String(text??''));
+  toast.classList.add('is-visible');
+  if(actionFeedbackTimer)clearTimeout(actionFeedbackTimer);
+  actionFeedbackTimer=setTimeout(()=>{toast.classList.remove('is-visible');actionFeedbackTimer=null;},6500);
 }
 
 function errText(e){
@@ -3478,6 +3513,19 @@ applyUiLanguage();
     else if(data.session)openApp(data.session);
   });
 })();
+
+/* Give clicked action buttons an immediate processing state; notify() restores them on completion. */
+document.addEventListener('click',event=>{
+  const button=event.target.closest?.('button');
+  if(!button||button.disabled||button.closest('#modalActions')||button.closest('.nav')||button.id==='navCollapseToggle'||button.dataset.noFeedback==='true')return;
+  restoreActionButton();
+  activeActionButton=button;
+  button.dataset.feedbackOriginalHtml=button.innerHTML;
+  button.classList.add('action-processing');
+  button.setAttribute('aria-busy','true');
+  button.innerHTML='Processing…';
+  actionButtonTimer=setTimeout(restoreActionButton,25000);
+},true);
 
 /* Accessible, reversible navigation collapse control */
 (()=>{

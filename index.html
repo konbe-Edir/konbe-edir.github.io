@@ -2193,11 +2193,26 @@ async function loadMonth(){
     return;
   }
   if(!Number.isInteger(m)||m<1||m>12)return;
-  // Never switch to another month while a different collection period is still open.
-  // The current open month itself may be reloaded safely.
-  const selectedKey=y*12+m;
+  // Block switching before any period lookup, draft creation, or editor reset.
+  // First check the period already loaded in this browser session; this protects
+  // the user even if a follow-up list query is temporarily stale or incomplete.
+  const isDifferentMonth=(p)=>p&&p.status==='open'&&
+    (Number(p.collection_year)!==y||Number(p.collection_month)!==m);
+  const blockMonth=(p)=>{
+    const blockedMonth=monthName(Number(p.collection_year),Number(p.collection_month));
+    const blockedMessage=uiLanguage==='am'
+      ?blockedMonth+' ወርን ከመጫንዎ በፊት ይዝጉ።'
+      :'Please close '+blockedMonth+' before loading another month.';
+    msg('collectionMessage',blockedMessage,'error');
+  };
+  if(isDifferentMonth(period)){
+    blockMonth(period);
+    return;
+  }
+  // Also check the database so the rule applies after refresh, navigation,
+  // or when this page has not yet loaded the currently open period.
   const openCheck=await db.from('collection_periods')
-    .select('id,collection_year,collection_month')
+    .select('id,collection_year,collection_month,status')
     .eq('status','open')
     .order('collection_year',{ascending:true})
     .order('collection_month',{ascending:true});
@@ -2205,11 +2220,9 @@ async function loadMonth(){
     msg('collectionMessage','Could not verify whether another month is still open. Please try again.','error');
     return;
   }
-  const blockingPeriod=(openCheck.data||[]).find(p=>p.collection_year*12+p.collection_month!==selectedKey);
+  const blockingPeriod=(openCheck.data||[]).find(isDifferentMonth);
   if(blockingPeriod){
-    const blockedMonth=monthName(blockingPeriod.collection_year,blockingPeriod.collection_month);
-    const blockedMessage=uiLanguage==='am'?`${blockedMonth} ወርን ከመጫንዎ በፊት ይዝጉ።`:`Please close ${blockedMonth} before loading another month.`;
-    msg('collectionMessage',blockedMessage,'error');
+    blockMonth(blockingPeriod);
     return;
   }
   $('editor').classList.add('hidden');

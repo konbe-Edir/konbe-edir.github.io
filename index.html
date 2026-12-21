@@ -2160,7 +2160,9 @@ async function loadMonth(){
   }
   const blockingPeriod=(openCheck.data||[]).find(p=>p.collection_year*12+p.collection_month!==selectedKey);
   if(blockingPeriod){
-    msg('collectionMessage',`Please close ${monthName(blockingPeriod.collection_year,blockingPeriod.collection_month)} before loading another month.`,'error');
+    const blockedMonth=monthName(blockingPeriod.collection_year,blockingPeriod.collection_month);
+    const blockedMessage=uiLanguage==='am'?`${blockedMonth} ወርን ከመጫንዎ በፊት ይዝጉ።`:`Please close ${blockedMonth} before loading another month.`;
+    msg('collectionMessage',blockedMessage,'error');
     return;
   }
   $('editor').classList.add('hidden');
@@ -3829,8 +3831,6 @@ document.addEventListener('click',event=>{
 
 Object.assign(UI_TRANSLATIONS,{
   "Could not verify whether another month is still open. Please try again.":"ሌላ ወር ክፍት መሆኑን ማረጋገጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
-  "Please close ":"እባክዎ ከመጫንዎ በፊት ይህን ወር ይዝጉ፦ ",
-  " before loading another month.":" ወርን ከመጫንዎ በፊት።",
   "Change month":"ሌላ ወር ይምረጡ",
   "Select another Ethiopian month and year, then load it.":"ሌላ የኢትዮጵያ ወርና ዓመት መርጠው ወሩን ይጫኑ።",
   "Discard open month":"ወሩን ይሰርዙ",

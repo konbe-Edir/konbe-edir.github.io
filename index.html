@@ -796,8 +796,16 @@ body{min-height:100vh}
 }
 .open-month-reminder button:hover:not(:disabled){background:#ffe49a;transform:translateY(-2px);box-shadow:0 6px 0 #9d6124,0 9px 18px rgba(0,0,0,.24)}
 @keyframes openCollectionUrgentBlink{
- 0%,100%{filter:brightness(1);box-shadow:0 9px 26px rgba(87,35,25,.25),0 0 0 3px rgba(224,169,61,.2)}
- 50%{filter:brightness(1.22);box-shadow:0 11px 32px rgba(87,35,25,.48),0 0 0 8px rgba(242,189,78,.48)}
+ 0%,100%{
+  background:linear-gradient(105deg,#762d20 0%,#963c25 48%,#68251f 100%);
+  border-color:#e2ad43;border-left-color:#f2bd4e;
+  box-shadow:0 9px 26px rgba(87,35,25,.25),0 0 0 3px rgba(224,169,61,.2)
+ }
+ 50%{
+  background:linear-gradient(105deg,#174c38 0%,#23694a 48%,#103d2e 100%);
+  border-color:#f4e4b4;border-left-color:#fff0c2;
+  box-shadow:0 11px 32px rgba(16,61,46,.48),0 0 0 8px rgba(244,228,180,.48)
+ }
 }
 @media(prefers-reduced-motion:reduce){.open-month-reminder{animation:none}}
 @media(max-width:600px){

@@ -2146,6 +2146,23 @@ async function loadMonth(){
     return;
   }
   if(!Number.isInteger(m)||m<1||m>12)return;
+  // Never switch to another month while a different collection period is still open.
+  // The current open month itself may be reloaded safely.
+  const selectedKey=y*12+m;
+  const openCheck=await db.from('collection_periods')
+    .select('id,collection_year,collection_month')
+    .eq('status','open')
+    .order('collection_year',{ascending:true})
+    .order('collection_month',{ascending:true});
+  if(openCheck.error){
+    msg('collectionMessage','Could not verify whether another month is still open. Please try again.','error');
+    return;
+  }
+  const blockingPeriod=(openCheck.data||[]).find(p=>p.collection_year*12+p.collection_month!==selectedKey);
+  if(blockingPeriod){
+    msg('collectionMessage',`Please close ${monthName(blockingPeriod.collection_year,blockingPeriod.collection_month)} before loading another month.`,'error');
+    return;
+  }
   $('editor').classList.add('hidden');
   let r=await db.from('collection_periods').select('*').eq('collection_year',y).eq('collection_month',m).maybeSingle();
   if(r.error){
@@ -3811,6 +3828,8 @@ document.addEventListener('click',event=>{
 
 
 Object.assign(UI_TRANSLATIONS,{
+  "Could not verify whether another month is still open. Please try again.":"ሌላ ወር ክፍት መሆኑን ማረጋገጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+  "Please close {month} before loading another month.":"ሌላ ወር ከመጫንዎ በፊት {month} ወርን ይዝጉ።",
   "Change month":"ሌላ ወር ይምረጡ",
   "Select another Ethiopian month and year, then load it.":"ሌላ የኢትዮጵያ ወርና ዓመት መርጠው ወሩን ይጫኑ።",
   "Discard open month":"ወሩን ይሰርዙ",

@@ -1056,6 +1056,34 @@ body{min-height:100vh}
 #app #auditSection.hidden{display:none!important}
 </style>
 
+
+<style id="konbe-dashboard-compact-and-collection-exit-v1">
+/* Compact the dashboard identity banner, open-month reminder and contribution-period overview. */
+#dashboardSection .dashboard-welcome{min-height:148px;padding:18px clamp(18px,3vw,32px)}
+#dashboardSection .dashboard-welcome h1{font-size:clamp(23px,2.4vw,29px);margin:3px 0 2px}
+#dashboardSection .dashboard-welcome p{font-size:12px;line-height:1.5}
+#dashboardSection .welcome-emblem{width:132px;height:112px;padding:5px}
+#dashboardSection .open-month-reminder{min-height:0;padding:9px 14px;margin:0 0 12px;gap:12px}
+#dashboardSection .open-month-reminder-copy{gap:2px}
+#dashboardSection .open-month-reminder-copy strong{font-size:13px;line-height:1.35}
+#dashboardSection .open-month-reminder-copy span{font-size:11px;line-height:1.35}
+#dashboardSection .open-month-reminder button{min-height:36px;padding:8px 13px;font-size:11px}
+#dashboardSection .collection-period-overview{margin:0 0 14px;padding:11px 14px;border-radius:12px}
+#dashboardSection .period-overview-heading{margin-bottom:8px}
+#dashboardSection .period-overview-heading h3{font-size:14px;margin:1px 0 0}
+#dashboardSection .period-overview-grid{gap:8px}
+#dashboardSection .period-overview-item{padding:7px 10px;border-radius:8px}
+#dashboardSection .period-overview-item span{font-size:10px;margin-bottom:2px}
+#dashboardSection .period-overview-item strong{font-size:13px}
+@media(max-width:700px){
+ #dashboardSection .dashboard-welcome{min-height:126px;padding:15px 14px}
+ #dashboardSection .welcome-emblem{width:88px;height:82px;padding:2px}
+ #dashboardSection .dashboard-welcome h1{font-size:21px}
+ #dashboardSection .open-month-reminder{align-items:flex-start;padding:9px 11px}
+ #dashboardSection .open-month-reminder button{width:100%;min-height:38px}
+ #dashboardSection .collection-period-overview{padding:10px}
+}
+</style>
 </head>
 <body>
 <header class="brand-header">
@@ -1294,6 +1322,7 @@ body{min-height:100vh}
         <div class="date-picker-wrap"><input id="collectionDate" type="text" placeholder="Choose Ethiopian date" readonly><button type="button" class="calendar-trigger" id="collectionDateCalendar" aria-label="Choose collection date">▦</button></div>
       </div>
       <button id="loadButton">Load month</button>
+      <button type="button" id="closeCollectionPageButton" class="secondary">Close page</button>
     </div>
 
     <p id="collectionMessage"></p>
@@ -3328,12 +3357,46 @@ Object.assign(UI_TRANSLATIONS,{
  "Preserve cash entries":"የተመዘገቡ የገንዘብ መጠኖችን አቆይ",
  "Clear cash entries":"የገንዘብ መጠኖችን አጽዳ"
 });
+Object.assign(UI_TRANSLATIONS,{
+ "Action required — monthly collection is open":"አስፈላጊ ማሳሰቢያ — ወርሃዊ መዋጮው ክፍት ነው",
+ "An unfinished collection month needs your attention.":"ያልተጠናቀቀ ወርሃዊ መዋጮ ትኩረትዎን ይፈልጋል።",
+ "RESUME COLLECTION":"ወደ መዋጮው ተመለስ",
+ "Close page":"ገጹን ዝጋ",
+ "Leave monthly collection?":"ከወርሃዊ መዋጮ ገጽ መውጣት?",
+ "You have unsaved changes on this screen. Leaving now will discard only those unsaved screen changes. Any previously saved draft and the open-month status will remain unchanged. This will not finalize or close the collection month.":"በዚህ ገጽ ላይ ያልተቀመጡ ለውጦች አሉ። አሁን ከወጡ እነዚህ ያልተቀመጡ ለውጦች ብቻ ይጣላሉ። ቀደም ሲል የተቀመጠ ጊዜያዊ መዝገብና የወሩ ክፍት ሁኔታ አይቀየሩም። ይህ ወሩን አያጠናቅቅም ወይም አይዘጋም።",
+ "Stay here":"እዚሁ ቆይ",
+ "Leave without saving":"ሳያስቀምጡ ይውጡ",
+ "Collection page closed. Any saved draft and open-month status are unchanged.":"የመዋጮ ገጹ ተዘግቷል። የተቀመጠ ጊዜያዊ መዝገብና የወሩ ክፍት ሁኔታ አልተቀየሩም።",
+ "Processing…":"በሂደት ላይ…",
+ "Hide menu":"ምናሌውን ደብቅ",
+ "Show menu":"ምናሌውን አሳይ"
+});
+Object.assign(UI_TRANSLATIONS,{
+ " is open but temporarily frozen for correction.":" ክፍት ቢሆንም ለእርማት ለጊዜው ታግዷል።",
+ " is open and awaiting completion.":" ክፍት ሲሆን መጠናቀቁን ይጠብቃል።",
+ "OPEN · FROZEN FOR CORRECTION":"ክፍት · ለእርማት ታግዷል",
+ "OPEN":"ክፍት",
+ "CLOSED":"ተዘግቷል",
+ "DRAFT":"ጊዜያዊ መዝገብ",
+ "Collection date: ":"የመዋጮ ቀን፦ ",
+ "Hide navigation":"ምናሌውን ደብቅ",
+ "Show navigation":"ምናሌውን አሳይ"
+});
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
 function translateUiValue(value){
  const trimmed=value.trim();
  if(!trimmed)return value;
- const translated=uiLanguage==='am'?(UI_TRANSLATIONS[trimmed]||trimmed):(UI_REVERSE_TRANSLATIONS[trimmed]||trimmed);
+ let translated=trimmed;
+ if(uiLanguage==='am'){
+  translated=translateAppText(trimmed);
+ }else{
+  translated=UI_REVERSE_TRANSLATIONS[trimmed]||trimmed;
+  if(translated===trimmed){
+   const entries=Object.entries(UI_REVERSE_TRANSLATIONS).filter(([am,en])=>am.length>0&&am!==en).sort((a,b)=>b[0].length-a[0].length);
+   for(const [am,en] of entries)if(translated.includes(am))translated=translated.split(am).join(en);
+  }
+ }
  if(translated===trimmed)return value;
  const leading=value.match(/^\\s*/)?.[0]||'',trailing=value.match(/\\s*$/)?.[0]||'';
  return leading+translated+trailing;
@@ -3343,7 +3406,7 @@ function applyUiLanguage(){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  let node;
  while(node=walker.nextNode()){const next=translateUiValue(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;}
- document.querySelectorAll('input[placeholder],button[title],input[aria-label],select[aria-label]').forEach(el=>{
+ document.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(el=>{
   for(const attr of ['placeholder','title','aria-label'])if(el.hasAttribute(attr)){const v=el.getAttribute(attr),n=translateUiValue(v);if(n!==v)el.setAttribute(attr,n);}
  });
  const toggle=document.getElementById('languageToggle');
@@ -3359,7 +3422,7 @@ new MutationObserver(()=>{
  if(uiTranslationQueued)return;
  uiTranslationQueued=true;
  requestAnimationFrame(()=>{uiTranslationQueued=false;if(uiLanguage==='am')applyUiLanguage();});
-}).observe(document.body,{subtree:true,childList:true,characterData:true});
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
 
 async function openApp(session){
   currentUserId=session.user.id;
@@ -3459,6 +3522,23 @@ $('printMemberStatementButton').onclick=printMemberStatement;
 $('memberInformationForm').onsubmit=saveMemberInformation;
 $('cancelMemberInformationButton').onclick=resetMemberInformationForm;
 $('loadButton').onclick=loadMonth;
+$('closeCollectionPageButton').onclick=async()=>{
+  if(batchDirty){
+    const leave=await showModal('Leave monthly collection?', 'You have unsaved changes on this screen. Leaving now will discard only those unsaved screen changes. Any previously saved draft and the open-month status will remain unchanged. This will not finalize or close the collection month.',[
+      {label:'Stay here',kind:'secondary',value:false},
+      {label:'Leave without saving',kind:'danger',value:true}
+    ]);
+    if(!leave)return;
+  }
+  batchDirty=false;
+  period=null;
+  records=[];
+  $('editor').classList.add('hidden');
+  $('collectionMessage').textContent='';
+  $('collectionRows').innerHTML='';
+  showView('dashboard');
+  await notify('Collection page closed. Any saved draft and open-month status are unchanged.');
+};
 $('collectionDate').oninput=()=>{
   if(period&&period.status==='draft')$('openPeriodButton').disabled=!parseEthDate($('collectionDate').value);
 };

@@ -769,32 +769,42 @@ body{min-height:100vh}
  #app.nav-collapsed>.nav .nav-items button .nav-label{display:inline!important;white-space:normal!important}
  #app>.nav .nav-items button .nav-symbol{display:inline-flex!important;flex:0 0 18px!important;width:18px!important;height:18px!important}
 }
-/* High-visibility open collection action: warm alert contrast with a restrained pulse. */
+/* Strong action banner: high-contrast alert panel that cannot be mistaken for a passive note. */
 .open-month-reminder{
- display:flex;align-items:center;justify-content:space-between;gap:16px;
- margin:16px 0;padding:17px 20px;border:1px solid #d5a642;border-left:6px solid #bd8420;
- border-radius:14px;background:linear-gradient(110deg,#fff0c9 0%,#fff8e8 58%,#fffdf6 100%);
- box-shadow:0 5px 18px rgba(143,96,18,.14),inset 0 1px rgba(255,255,255,.9);
- color:#4e3b18;animation:openCollectionNoticePulse 2.8s ease-in-out infinite;
+ display:flex;align-items:center;justify-content:space-between;gap:22px;
+ width:100%;box-sizing:border-box;margin:20px 0;padding:23px 26px;
+ border:2px solid #e2ad43;border-left:10px solid #f2bd4e;border-radius:12px;
+ background:linear-gradient(105deg,#762d20 0%,#963c25 48%,#68251f 100%);
+ color:#fff;box-shadow:0 9px 26px rgba(87,35,25,.28),0 0 0 4px rgba(224,169,61,.2);
+ animation:openCollectionUrgentPulse 1.9s ease-in-out infinite;
 }
-.open-month-reminder-copy{display:grid;gap:4px;min-width:0}
-.open-month-reminder-copy strong{font-size:15px;font-weight:850;color:#62430f;letter-spacing:.1px}
-.open-month-reminder-copy span{font-size:13px;color:#725b30}
+.open-month-reminder-copy{display:grid;gap:7px;min-width:0}
+.open-month-reminder-copy strong{
+ display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;
+ color:#fff4d6;letter-spacing:.55px;text-transform:uppercase;
+}
+.open-month-reminder-copy strong:before{
+ content:"!";display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;
+ border-radius:50%;background:#ffd66f;color:#68251f;font-size:21px;font-weight:950;
+}
+.open-month-reminder-copy span{font-size:14px;font-weight:600;color:#fff;line-height:1.5}
 .open-month-reminder button{
- flex:0 0 auto;background:linear-gradient(110deg,#a66b12,#c18a28);color:#fff;
- border:1px solid #9c6819;border-radius:10px;padding:11px 17px;font-weight:800;
- box-shadow:0 3px 9px rgba(115,75,14,.2);white-space:nowrap;
+ flex:0 0 auto;min-height:52px;padding:13px 23px;border:2px solid #ffe4a2;
+ border-radius:9px;background:linear-gradient(110deg,#ffd66f,#f2b83f);
+ color:#4b2816;font-size:15px;font-weight:950;letter-spacing:.2px;
+ box-shadow:0 4px 0 #9d6124,0 7px 16px rgba(0,0,0,.2);white-space:nowrap;
 }
-.open-month-reminder button:hover:not(:disabled){background:linear-gradient(110deg,#87540d,#a8751e);transform:translateY(-1px)}
-@keyframes openCollectionNoticePulse{
- 0%,100%{box-shadow:0 5px 18px rgba(143,96,18,.13),inset 0 1px rgba(255,255,255,.9)}
- 50%{box-shadow:0 7px 24px rgba(143,96,18,.28),0 0 0 4px rgba(213,166,66,.13),inset 0 1px rgba(255,255,255,.9)}
+.open-month-reminder button:hover:not(:disabled){background:#ffe49a;transform:translateY(-2px);box-shadow:0 6px 0 #9d6124,0 9px 18px rgba(0,0,0,.24)}
+@keyframes openCollectionUrgentPulse{
+ 0%,100%{box-shadow:0 9px 26px rgba(87,35,25,.25),0 0 0 3px rgba(224,169,61,.18)}
+ 50%{box-shadow:0 11px 30px rgba(87,35,25,.38),0 0 0 7px rgba(242,189,78,.32)}
 }
 @media(prefers-reduced-motion:reduce){.open-month-reminder{animation:none}}
 @media(max-width:600px){
- .open-month-reminder{align-items:stretch;flex-direction:column;gap:10px;padding:14px}
- .open-month-reminder-copy strong{font-size:14px}
- .open-month-reminder button{width:100%;min-height:46px}
+ .open-month-reminder{align-items:stretch;flex-direction:column;gap:17px;padding:19px 17px}
+ .open-month-reminder-copy strong{font-size:16px;line-height:1.35}
+ .open-month-reminder-copy span{font-size:14px}
+ .open-month-reminder button{width:100%;min-height:54px;font-size:16px}
 }
 </style>
 
@@ -1093,9 +1103,9 @@ body{min-height:100vh}
         <img src="https://raw.githubusercontent.com/konbe-Edir/konbe-edir.github.io/main/assets/Konbe%20Abro%20Adeg%20EDIR%20Emblem%20(1).png" alt="Konbe Abro Adeg Edir official emblem" class="official-edir-logo dashboard-logo">
       </div>
     </div>
-    <div id="openMonthReminder" class="open-month-reminder hidden" role="status" aria-live="polite">
-      <div class="open-month-reminder-copy"><strong>Monthly collection is still open</strong><span id="openMonthReminderText">An unfinished collection month needs your attention.</span></div>
-      <button type="button" id="goToOpenMonthButton">Continue collection <span aria-hidden="true">→</span></button>
+    <div id="openMonthReminder" class="open-month-reminder hidden" role="alert" aria-live="assertive">
+      <div class="open-month-reminder-copy"><strong>Action required — monthly collection is open</strong><span id="openMonthReminderText">An unfinished collection month needs your attention.</span></div>
+      <button type="button" id="goToOpenMonthButton">RESUME COLLECTION <span aria-hidden="true">→</span></button>
     </div>
     <div class="stats dashboard-stats">
       <div class="stat"><span>Total members</span><strong id="totalMembers">—</strong><small>Registered members</small></div>

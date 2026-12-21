@@ -1057,31 +1057,36 @@ body{min-height:100vh}
 </style>
 
 
-<style id="konbe-dashboard-compact-and-collection-exit-v1">
-/* Compact the dashboard identity banner, open-month reminder and contribution-period overview. */
-#dashboardSection .dashboard-welcome{min-height:148px;padding:18px clamp(18px,3vw,32px)}
-#dashboardSection .dashboard-welcome h1{font-size:clamp(23px,2.4vw,29px);margin:3px 0 2px}
-#dashboardSection .dashboard-welcome p{font-size:12px;line-height:1.5}
-#dashboardSection .welcome-emblem{width:132px;height:112px;padding:5px}
+<style id="konbe-dashboard-compact-and-collection-exit-v2">
+/* Keep the dashboard identity banner compact while preserving its emblem and readability. */
+#dashboardSection .dashboard-welcome{min-height:88px;padding:10px 18px;border-radius:13px}
+#dashboardSection .dashboard-welcome-content{min-width:0}
+#dashboardSection .dashboard-welcome .eyebrow{font-size:9px;letter-spacing:1.45px;line-height:1.2}
+#dashboardSection .dashboard-welcome h1{font-size:clamp(18px,1.8vw,22px);line-height:1.25;margin:1px 0}
+#dashboardSection .dashboard-welcome p{font-size:10px;line-height:1.3;margin:0}
+#dashboardSection .welcome-emblem{width:78px;height:68px;padding:2px}
 #dashboardSection .open-month-reminder{min-height:0;padding:9px 14px;margin:0 0 12px;gap:12px}
 #dashboardSection .open-month-reminder-copy{gap:2px}
 #dashboardSection .open-month-reminder-copy strong{font-size:13px;line-height:1.35}
 #dashboardSection .open-month-reminder-copy span{font-size:11px;line-height:1.35}
 #dashboardSection .open-month-reminder button{min-height:36px;padding:8px 13px;font-size:11px}
-#dashboardSection .collection-period-overview{margin:0 0 14px;padding:11px 14px;border-radius:12px}
-#dashboardSection .period-overview-heading{margin-bottom:8px}
-#dashboardSection .period-overview-heading h3{font-size:14px;margin:1px 0 0}
-#dashboardSection .period-overview-grid{gap:8px}
-#dashboardSection .period-overview-item{padding:7px 10px;border-radius:8px}
-#dashboardSection .period-overview-item span{font-size:10px;margin-bottom:2px}
-#dashboardSection .period-overview-item strong{font-size:13px}
+#dashboardSection .collection-period-overview{margin:0 0 14px;padding:9px 12px;border-radius:10px}
+#dashboardSection .period-overview-heading{margin-bottom:6px}
+#dashboardSection .period-overview-heading h3{font-size:13px;margin:0}
+#dashboardSection .period-overview-grid{gap:6px}
+#dashboardSection .period-overview-item{padding:6px 8px;border-radius:7px}
+#dashboardSection .period-overview-item span{font-size:9px;margin-bottom:1px}
+#dashboardSection .period-overview-item strong{font-size:12px;line-height:1.25}
+#collectionMessage:empty{display:none}
+#collectionMessage:not(:empty){display:block;width:100%;max-width:1000px;margin:10px auto 14px;padding:9px 14px;text-align:center;line-height:1.4;border:1px solid #dce8dd;border-radius:9px;background:#f0f6f0;color:#365b49;font-size:13px}
 @media(max-width:700px){
- #dashboardSection .dashboard-welcome{min-height:126px;padding:15px 14px}
- #dashboardSection .welcome-emblem{width:88px;height:82px;padding:2px}
- #dashboardSection .dashboard-welcome h1{font-size:21px}
+ #dashboardSection .dashboard-welcome{min-height:78px;padding:9px 11px}
+ #dashboardSection .welcome-emblem{width:60px;height:56px;padding:1px}
+ #dashboardSection .dashboard-welcome h1{font-size:17px}
+ #dashboardSection .dashboard-welcome p{font-size:9px;line-height:1.25}
  #dashboardSection .open-month-reminder{align-items:flex-start;padding:9px 11px}
  #dashboardSection .open-month-reminder button{width:100%;min-height:38px}
- #dashboardSection .collection-period-overview{padding:10px}
+ #dashboardSection .collection-period-overview{padding:8px}
 }
 </style>
 </head>
@@ -1613,7 +1618,7 @@ SUPABASE_KEY='sb_publishable_pfOfWQyDEgNTXZzEV0YJ_A_BSX0TFqI',
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),
 $=id=>document.getElementById(id);
 
-let members=[],membersLoaded=false,period=null,periodDiscardEligible=false,records=[],paymentData=[],arrearsData=[],reviewData=[],receiptLimits=new Map(),periodPayments=[],paymentFilterInitialized=false,batchDirty=false,auditData=[],currentUserId='';
+let members=[],membersLoaded=false,period=null,periodDiscardEligible=false,periodWasReopened=false,records=[],paymentData=[],arrearsData=[],reviewData=[],receiptLimits=new Map(),periodPayments=[],paymentFilterInitialized=false,batchDirty=false,auditData=[],currentUserId='';
 
 const msg=(id,s,c='')=>{
   if(c==='error'||c==='success'||c==='warning'||c==='info'){
@@ -2169,13 +2174,16 @@ async function loadMonth(){
   if(period.status==='discarded'){
     periodDiscardEligible=false;records=[];periodPayments=[];batchDirty=false;
     $('editor').classList.add('hidden');
-    msg('collectionMessage','This monthly collection was discarded and cannot be reopened.','warning');
+    msg('collectionMessage','This monthly collection was discarded and cannot be reopened.');
     return;
   }
   periodDiscardEligible=false;
+  periodWasReopened=false;
   if(period.status==='open'&&!period.correction_locked){
-    const history=await db.from('collection_approval_history').select('action').eq('period_id',period.id).in('action',['closed','reopened']).limit(1);
-    periodDiscardEligible=!history.error&&!(history.data||[]).length;
+    const history=await db.from('collection_approval_history').select('action').eq('period_id',period.id).in('action',['closed','reopened']);
+    const historyActions=(history.data||[]).map(item=>item.action);
+    periodWasReopened=historyActions.includes('reopened');
+    periodDiscardEligible=!history.error&&(!historyActions.includes('closed')||periodWasReopened);
   }
   try{
     await loadPeriodRecords();
@@ -2200,7 +2208,7 @@ async function loadMonth(){
     await loadReceiptLimits();
     renderCollection();
     $('editor').classList.remove('hidden');
-    msg('collectionMessage',transactionOpen?'Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.':frozen?'This month is temporarily frozen while an earlier month is being corrected.':period.status==='closed'?'Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.':'Draft period. Set the collection date and open it to prepare the batch.','success');
+    msg('collectionMessage',transactionOpen?'Monthly batch is open. Enter assessments and cash received, then save the draft. Obligations and receipts are created only when finalized.':frozen?'This month is temporarily frozen while an earlier month is being corrected.':period.status==='closed'?'Month finalized. Official receipts are available in the Payment Register. Reopen only if no later month has been closed.':'Draft period. Set the collection date and open it to prepare the batch.');
   }catch(e){
     msg('collectionMessage','Could not load month: '+errText(e),'error');
   }
@@ -2654,12 +2662,16 @@ async function openPeriod(){
 async function discardOpenMonth(){
   if(!periodCanAcceptTransactions()||!periodDiscardEligible)return;
   const savedRows=records.length;
+  const confirmationTitle=periodWasReopened?'Discard reopened month?':'Discard monthly collection?';
+  const confirmationText=periodWasReopened
+    ?`Discard the reopened ${monthName(period.collection_year,period.collection_month)} month completely? This permanently removes its saved collection entries (${savedRows} member rows), monthly contribution obligations, assessments and related payment allocations. Any receipts from this month will remain in the Payment Register marked Reversed for audit history. The month will be marked Discarded and cannot be restored.`
+    :`Discard the unfinalized ${monthName(period.collection_year,period.collection_month)} collection process? This permanently deletes its saved draft entries (${savedRows} member rows) and any unsaved screen changes. The month will be marked Discarded, not Finalized. No obligations or official receipts will be created. This action cannot be undone.`;
   const ok=await showModal(
-    'Discard monthly collection?',
-    `Discard the unfinalized ${monthName(period.collection_year,period.collection_month)} collection process? This permanently deletes its saved draft entries (${savedRows} member rows) and any unsaved screen changes. The month will be marked Discarded, not Finalized. No obligations or official receipts will be created. This action cannot be undone.`,
+    confirmationTitle,
+    confirmationText,
     [
       {label:'Keep month open',kind:'secondary',value:false},
-      {label:'Discard open month',kind:'danger',value:true}
+      {label:'Discard month',kind:'danger',value:true}
     ]
   );
   if(!ok)return;
@@ -2667,7 +2679,9 @@ async function discardOpenMonth(){
   button.disabled=true;
   const {data,error}=await db.rpc('discard_open_collection_period',{
     p_period_id:period.id,
-    p_remarks:'Unfinalized monthly collection discarded by the authorized user.'
+    p_remarks:periodWasReopened
+      ?'Reopened monthly collection discarded completely. Related obligations and allocations removed; reversed receipt records retained for audit.'
+      :'Unfinalized monthly collection discarded by the authorized user.'
   });
   if(error){
     button.disabled=false;
@@ -2683,7 +2697,9 @@ async function discardOpenMonth(){
   $('collectionMessage').textContent='';
   await loadDashboardCounts();
   showView('dashboard');
-  await notify(`${monthName(discardedPeriod.collection_year,discardedPeriod.collection_month)} was discarded. The month is no longer open; no receipts or obligations were created.`);
+  await notify(periodWasReopened
+    ?`${monthName(discardedPeriod.collection_year,discardedPeriod.collection_month)} was discarded completely. Its entries and obligations were removed; receipt records remain reversed in the Payment Register.`
+    :`${monthName(discardedPeriod.collection_year,discardedPeriod.collection_month)} was discarded. The month is no longer open; no receipts or obligations were created.`);
 }
 
 async function finalizeBatch(){
@@ -3766,6 +3782,16 @@ document.addEventListener('click',event=>{
  });
 })();
 
+
+Object.assign(UI_TRANSLATIONS,{
+  "Discard open month":"ወሩን ይሰርዙ",
+  "Discard month":"ወሩን ይሰርዙ",
+  "Discard monthly collection?":"ወርሃዊ መዋጮውን ይሰርዙ?",
+  "Discard reopened month?":"እንደገና የተከፈተውን ወር ይሰርዙ?",
+  "This monthly collection was discarded and cannot be reopened.":"ይህ ወርሃዊ መዋጮ ተሰርዟል፤ እንደገና መክፈት አይቻልም።",
+  "Keep month open":"ወሩን ክፍት ያቆዩ",
+  "Could not discard the open month: ":"ክፍት ወሩን መሰረዝ አልተቻለም፦ "
+});
 </script>
 </body>
 </html>

@@ -3462,6 +3462,15 @@ Object.assign(UI_TRANSLATIONS,{
  "was discarded. The month is no longer open; no receipts or obligations were created.":"ተሰርዟል። ወሩ ከአሁን በኋላ ክፍት አይደለም፤ ምንም ደረሰኝ ወይም ግዴታ አልተፈጠረም።",
  "DISCARDED":"ተሰርዟል"
 });
+Object.assign(UI_TRANSLATIONS,{
+  "DISCARDED — READY TO OPEN":"ተሰርዟል — ለመክፈት ዝግጁ",
+  "This month was discarded. Enter a new collection date and open it to start a fresh collection process.":"ይህ ወር ተሰርዟል። አዲስ የመዋጮ ቀን ያስገቡና አዲስ የመዋጮ ሂደት ለመጀመር ወሩን ይክፈቱ።",
+  "Start a fresh collection month":"አዲስ የወር መዋጮ ሂደት ይጀምሩ",
+  "Start a fresh ":"አዲስ ",
+  " collection with date ":" የመዋጮ ሂደት በዚህ ቀን ይጀምሩ፦ ",
+  "? All entries and obligations from the discarded process were removed. Any old receipt records remain reversed for audit history. This will start with empty collection entries; new obligations and official receipts will be created only when this new batch is finalized.":"? ከተሰረዘው ሂደት የተመዘገቡ ግቤቶችና ግዴታዎች ተወግደዋል። የቀድሞ ደረሰኞች ለኦዲት በተሰረዘ ሁኔታ ይቆያሉ። አዲሱ ሂደት በባዶ የመዋጮ ግቤቶች ይጀምራል፤ አዲስ ግዴታዎችና ይፋዊ ደረሰኞች የሚፈጠሩት ይህ አዲስ ወር ሲጠናቀቅ ብቻ ነው።"
+  "A later Ethiopian month has already been finalized. Reopen or discard that later month before opening this month.":"ከዚህ በኋላ ያለ የኢትዮጵያ ወር ተጠናቋል። ይህን ወር ከመክፈትዎ በፊት ቀጣዩን ወር እንደገና ይክፈቱ ወይም ይሰርዙ።"
+});
 const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,am])=>[am,en]));
 let uiLanguage=localStorage.getItem('edir-ui-language')==='am'?'am':'en';
 function translateUiValue(value){
@@ -3805,14 +3814,7 @@ Object.assign(UI_TRANSLATIONS,{
   " was discarded completely. Its entries and obligations were removed; receipt records remain reversed in the Payment Register.":" ሙሉ በሙሉ ተሰርዟል። ግቤቶቹና ግዴታዎቹ ተወግደዋል፤ የደረሰኝ መዝገቦች በክፍያ መዝገብ ውስጥ እንደተሰረዙ ይቆያሉ።"
 });
 
-Object.assign(UI_TRANSLATIONS,{
-  "DISCARDED — READY TO OPEN":"ተሰርዟል — ለመክፈት ዝግጁ",
-  "This month was discarded. Enter a new collection date and open it to start a fresh collection process.":"ይህ ወር ተሰርዟል። አዲስ የመዋጮ ቀን ያስገቡና አዲስ የመዋጮ ሂደት ለመጀመር ወሩን ይክፈቱ።",
-  "Start a fresh collection month":"አዲስ የወር መዋጮ ሂደት ይጀምሩ",
-  "Start a fresh ":"አዲስ ",
-  " collection with date ":" የመዋጮ ሂደት በዚህ ቀን ይጀምሩ፦ ",
-  "? All entries and obligations from the discarded process were removed. Any old receipt records remain reversed for audit history. This will start with empty collection entries; new obligations and official receipts will be created only when this new batch is finalized.":"? ከተሰረዘው ሂደት የተመዘገቡ ግቤቶችና ግዴታዎች ተወግደዋል። የቀድሞ ደረሰኞች ለኦዲት በተሰረዘ ሁኔታ ይቆያሉ። አዲሱ ሂደት በባዶ የመዋጮ ግቤቶች ይጀምራል፤ አዲስ ግዴታዎችና ይፋዊ ደረሰኞች የሚፈጠሩት ይህ አዲስ ወር ሲጠናቀቅ ብቻ ነው።"
-});
+
 </script>
 </body>
 </html>
